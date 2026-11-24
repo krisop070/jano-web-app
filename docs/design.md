@@ -1,0 +1,106 @@
+# Jano · Guía de estilo
+
+Fuente de verdad: archivo de Figma **Jano - UI kit** (v0.1). El código consume los tokens de
+`packages/design-tokens/tokens.css`. Para actualizar tras cambios en Figma, usar `/sync-design`.
+
+> Regla de oro: en el código **siempre tokens, nunca valores sueltos** (`var(--color-text-primary)`, no `#1b2b31`).
+
+## Marca y audiencia
+Escuela de filosofía en Managua (Los Robles). Cultura cercana, sin barreras: no hace falta saber filosofía.
+Idioma del sitio: español (`lang="es"`).
+
+## Color
+- **Marca:** petróleo `--color-petrol-600` (#016b87), arena `--color-sand-300` (#e0bd93), terracota `--color-terracota-500` (#d1573b).
+- **Fondo de página:** `--color-surface-page` (#fffbf3). Tarjetas: `--color-surface-card` (blanco).
+- **Usar semánticos, no primitivos:** `text-*`, `surface-*`, `border-*`, `action-*`, `icon-*`, `status-*`.
+- **Primitivos** (`--color-<familia>-<50…900>`) solo para definir semánticos o casos excepcionales.
+- Estados: success (verde), warning (ámbar), error (rojo), info (petróleo).
+
+## Tipografía
+| Rol | Familia | Mobile (<768px) | Desktop (≥768px) |
+|---|---|---|---|
+| Display hero | Playfair Display | 40 / 48 | 64 / 72 |
+| Display number | Playfair Display semibold | 36 / 44 | 44 / 52 |
+| H1 · H2 | Playfair Display | 32/40 · 28/36 | 48/56 · 36/44 |
+| H3 · H4 | Playfair Display semibold | 24/32 · 20/28 | 28/36 · 22/30 |
+| Body large · reading | Poppins · DM Sans (lectura larga) | 17 / 28 | 18 / 30 |
+| Body default · small | Poppins | 16/26 · 14/22 | igual |
+| Label large · default · small | Poppins medium | 16/24 · 14/20 · 12/16 | igual |
+| Eyebrow | Poppins medium, mayúsculas, tracking 0.06em | 13 / 20 | 14 / 20 |
+| Caption | Poppins | 12 / 18 | igual |
+
+- Mobile hasta 767px, desktop desde 768px (tablet usa la escala de desktop). Los tokens `--font-size-*` cambian solos con el breakpoint.
+- Campos y botones con 16px mínimo. Nunca texto clave en Caption.
+- Texto corrido: 65–75 caracteres por línea.
+
+## Espaciado
+Escala: 0, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 96, 120 (`--space-*`).
+Layout: `--layout-stack-gap` 24 · `--layout-block-gap` 48 · `--card-padding` 40 · `--card-gap` 16.
+
+## Grilla y breakpoints (mobile primero)
+| | Mobile | Tablet | Desktop |
+|---|---|---|---|
+| Rango | hasta 767px | 768–1023px | desde 1024px |
+| Columnas | 4 | 8 | 12 |
+| Gutter | 16 | 24 | 24 |
+| Margen | 20 | 32 | 120 |
+| Ancho máx. | 100% | 100% | 1200 |
+
+Usar la clase `.container` y los tokens `--grid-*`. Patrones: hero 6+6, texto corrido 7 col, ficha de curso 8 centradas,
+tarjetas 1/2/3 por fila, formulario 5 col junto al resumen en desktop, FAQ en acordeón. Un solo set de breakpoints.
+
+## Radios y bordes
+xs 4 · sm 8 · md 12 · lg 16 · xl 24 · 2xl 32 · full 999. Roles: botón y tag pill (999), input 12, tarjeta 32,
+tarjeta interna 16, imagen 24, alerta 24. Bordes: 1px (default), 1.5px (strong), 2px (foco).
+
+## Efectos
+Sombras: `--shadow-subtle`, `--shadow-card`, `--shadow-raised`, `--shadow-overlay`. Foco: `--focus-ring` + borde `--color-border-focus`.
+Vidrio: `--color-surface-glass` + blur 16. Opacidades: 1 / .64 / .4 / .24. Overlays: `--color-overlay-image|scrim|hover`.
+Texto sobre fotos siempre con overlay o gradiente.
+
+Degradados (`--gradient-*`, estilos de color en Figma):
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--gradient-marca` | 135°, petrol-500 → petrol-800 | Hero, bandas de CTA y portada |
+| `--gradient-petroleo-arena` | 135°, petrol-600 → sand-300 | Banners y piezas de campaña |
+| `--gradient-atardecer` | 135°, sand-300 → terracota-400 | Ilustraciones y resaltados cálidos |
+| `--gradient-papel` | 135°, neutral-0 → sand-100 | Fondos de sección sutiles |
+| `--gradient-noche` | 135°, neutral-900 → petrol-800 | Footer y bloques de cita |
+| `--gradient-overlay-foto` | 180°, alpha-ink-0 → alpha-ink-64 | Sobre fotos con texto encima |
+| `--gradient-neblina` | 180°, petrol-100 → neutral-0 | Fondos de ambiente con motivos botánicos |
+
+## Iconografía
+Trazo 1.75px, grilla 24px. Tamaños: 16 / 20 / 24 / 32 (`--icon-*`). Color con `--color-icon-*`. El área táctil se amplía con relleno, no con el ícono.
+
+## Movimiento
+Duraciones: instant 100 · fast 150 · base 250 · slow 400 · slower 600 ms · ambient 8000 ms. Curvas: standard, enter, exit, gentle (`--easing-*`).
+Patrones: hover de botón fast+standard; presionar botón instant (escala 98%); hover de tarjeta fast (sombra card→raised, sube 2px);
+acordeón base; confirmación base+enter (fundido y sube 8px); secciones al scroll slow+gentle (16px, una sola vez); menú móvil base/fast.
+Solo animar opacidad, color y transform. Respetar `prefers-reduced-motion`. Sin rebotes, giros ni carruseles automáticos. Nada pasa de 600ms, salvo el vaivén de ambiente de los motivos botánicos
+(`--duration-ambient`, en bucle, solo decorativo y desactivado con `prefers-reduced-motion`).
+
+## Lenguaje gráfico e ilustración
+Concepto "El umbral" (Jano, dios de las puertas): marcos, arcos y transiciones. Elementos de marca: greca y línea de recorrido,
+uno por vista. Mucho crema, poco color (60 % neutros · 25 % petróleo · 10 % arena). Mientras no haya fotos propias, la imagen
+principal es la ilustración botánica, que no cuenta como elemento de marca. Detalle en `docs/referencias.md`.
+
+## Accesibilidad (WCAG 2.1 AA)
+Contraste 4.5:1 (texto) y 3:1 (texto grande) · área táctil mínima 44px (`--touch-min`) · foco visible siempre · un solo H1 por página con títulos en orden ·
+alt descriptivo en fotos · formularios con etiqueta visible y errores en texto (no solo color) · botón de WhatsApp con texto, no solo ícono · navegación completa con Tab · `lang="es"`.
+
+## Tono y voz
+Cercana, clara, cálida y honesta: como alguien del equipo que te recibe en la puerta.
+1. **Voseo:** "Escribinos", "¿Tenés dudas?", "Sumate cuando quieras".
+2. **Frases cortas:** una idea por oración.
+3. **Datos con formato fijo:** `Lunes · 6:30 – 8:00 p. m. · C$850 al mes`.
+4. **Botones con verbo:** "Quiero inscribirme", "Escribir por WhatsApp". Nunca "Enviar" ni "Clic aquí".
+5. **Sin barreras:** repetir que no se necesita saber filosofía.
+6. **Opcional es opcional:** clubes, charlas y voluntariado siempre "si querés".
+
+Tono por momento: descubrir (inspirador y cotidiano) · evaluar (directo y concreto) · decidir (tranquilizador) · confirmar (agradecido, con próximo paso) · error (calmo, sin culpas).
+Solo prometer lo que Jano cumple hoy.
+
+## Componentes del MVP (pendientes en Figma)
+Botón primario y secundario, botón de WhatsApp, campo y formulario breve (3 campos), ficha de curso y dato logístico,
+confirmación, preguntas frecuentes, header y footer. Se construyen solo con los fundamentos de arriba.

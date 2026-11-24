@@ -1,0 +1,26 @@
+---
+import "@fontsource/poppins/400.css";
+import "@fontsource/poppins/500.css";
+import "@fontsource-variable/playfair-display";
+import "@fontsource-variable/dm-sans";
+import "@jano/design-tokens/tokens.css";
+import "@jano/design-tokens/base.css";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = "Escuela de Filosofía Jano Espacio Cultural" } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

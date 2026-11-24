@@ -1,0 +1,32 @@
+---
+// Motivo botánico decorativo (ver docs/referencias.md).
+// El color se hereda: aplicá `color: var(--color-…)` en el contenedor o con `class`.
+// Es decorativo: queda oculto para lectores de pantalla.
+import { motivo, type Motivo } from "../../lib/botanica";
+
+interface Props {
+  motivo: Motivo;
+  semilla?: number;
+  class?: string;
+}
+
+const { motivo: nombre, semilla = 1, class: clase } = Astro.props;
+const { viewBox, contenido } = motivo(nombre, semilla);
+---
+<svg
+  class:list={["botanica", clase]}
+  viewBox={viewBox}
+  aria-hidden="true"
+  focusable="false"
+  set:html={contenido}
+/>
+
+<style>
+  .botanica {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+</style>

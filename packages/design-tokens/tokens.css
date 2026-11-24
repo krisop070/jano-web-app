@@ -1,0 +1,297 @@
+/*
+ * Jano UI Kit · tokens de diseño
+ * Fuente de verdad: Figma "Jano - UI kit" (v0.1).
+ * Archivo generado/actualizado con /sync-design. No editar a mano: los cambios se hacen en Figma.
+ */
+:root {
+  /* ── Color · primitivos ─────────────────────────────── */
+  --color-neutral-0: #fffbf3;
+  --color-neutral-50: #f7f4ec;
+  --color-neutral-100: #eeebe4;
+  --color-neutral-200: #dddcd6;
+  --color-neutral-300: #c1c3bf;
+  --color-neutral-400: #9fa4a2;
+  --color-neutral-500: #7f8786;
+  --color-neutral-600: #646e6f;
+  --color-neutral-700: #4b575a;
+  --color-neutral-800: #324044;
+  --color-neutral-900: #1b2b31;
+
+  --color-petrol-50: #f0f6f8;
+  --color-petrol-100: #cde2e8;
+  --color-petrol-200: #aaced7;
+  --color-petrol-300: #85b8c6;
+  --color-petrol-400: #5fa2b3;
+  --color-petrol-500: #3589a0;
+  --color-petrol-600: #016b87;
+  --color-petrol-700: #03566c;
+  --color-petrol-800: #064151;
+  --color-petrol-900: #082c36;
+
+  --color-sand-50: #fdfbf9;
+  --color-sand-100: #f5e9db;
+  --color-sand-200: #ebd5bb;
+  --color-sand-300: #e0bd93;
+  --color-sand-400: #c4a884;
+  --color-sand-500: #a89375;
+  --color-sand-600: #8d7d66;
+  --color-sand-700: #716857;
+  --color-sand-800: #555348;
+  --color-sand-900: #393e39;
+
+  --color-terracota-50: #fcf5f3;
+  --color-terracota-100: #f5dad3;
+  --color-terracota-200: #edbdb2;
+  --color-terracota-300: #e59f90;
+  --color-terracota-400: #dc7f6a;
+  --color-terracota-500: #d1573b;
+  --color-terracota-600: #aa4b36;
+  --color-terracota-700: #833f30;
+  --color-terracota-800: #5d332b;
+  --color-terracota-900: #362725;
+
+  --color-green-50: #f3f7f4;
+  --color-green-100: #d6e6dc;
+  --color-green-200: #bad4c4;
+  --color-green-300: #9bc1aa;
+  --color-green-400: #7cad8f;
+  --color-green-500: #5a9872;
+  --color-green-600: #2f7d4e;
+  --color-green-700: #256342;
+  --color-green-800: #1c4a36;
+  --color-green-900: #123029;
+
+  --color-amber-50: #fcf8f1;
+  --color-amber-100: #f3e5cc;
+  --color-amber-200: #ead1a6;
+  --color-amber-300: #e0bc7d;
+  --color-amber-400: #d6a652;
+  --color-amber-500: #c98a1b;
+  --color-amber-600: #a4741c;
+  --color-amber-700: #7f5e1d;
+  --color-amber-800: #59481d;
+  --color-amber-900: #34331e;
+
+  --color-red-50: #faf2f3;
+  --color-red-100: #f0d4d8;
+  --color-red-200: #e6b6bc;
+  --color-red-300: #db969e;
+  --color-red-400: #d07480;
+  --color-red-500: #c3505e;
+  --color-red-600: #b42335;
+  --color-red-700: #88212f;
+  --color-red-800: #5c1e2a;
+  --color-red-900: #2f1c24;
+
+  --color-alpha-ink-0: #1b2b3100;
+  --color-alpha-ink-64: #1b2b31a3;
+
+  /* ── Color · semánticos ─────────────────────────────── */
+  --color-text-primary: #1b2b31;
+  --color-text-secondary: #646e6f;
+  --color-text-muted: #7f8786;
+  --color-text-brand: #016b87;
+  --color-text-link: #03566c;
+  --color-text-accent: #aa4b36;
+  --color-text-inverse: #fffbf3;
+  --color-text-on-secondary: #1b2b31;
+  --color-text-success: #256342;
+  --color-text-warning: #59481d;
+  --color-text-error: #88212f;
+  --color-text-info: #03566c;
+
+  --color-surface-page: #fffbf3;
+  --color-surface-card: #ffffff;
+  --color-surface-subtle: #f7f4ec;
+  --color-surface-muted: #eeebe4;
+  --color-surface-inverse: #1b2b31;
+  --color-surface-brand: #016b87;
+  --color-surface-brand-subtle: #f0f6f8;
+  --color-surface-secondary: #e0bd93;
+  --color-surface-secondary-subtle: #fdfbf9;
+  --color-surface-accent: #d1573b;
+  --color-surface-accent-subtle: #fcf5f3;
+  --color-surface-glass: #ffffffcc;
+
+  --color-border-subtle: #eeebe4;
+  --color-border-default: #dddcd6;
+  --color-border-strong: #9fa4a2;
+  --color-border-brand: #016b87;
+  --color-border-focus: #3589a0;
+  --color-border-focus-ring: #016b873d;
+  --color-border-success: #2f7d4e;
+  --color-border-warning: #a4741c;
+  --color-border-error: #b42335;
+
+  --color-action-primary: #016b87;
+  --color-action-primary-hover: #03566c;
+  --color-action-primary-pressed: #064151;
+  --color-action-secondary: #e0bd93;
+  --color-action-secondary-hover: #c4a884;
+  --color-action-accent: #d1573b;
+  --color-action-accent-hover: #aa4b36;
+  --color-action-disabled: #dddcd6;
+
+  --color-icon-default: #1b2b31;
+  --color-icon-muted: #7f8786;
+  --color-icon-brand: #016b87;
+  --color-icon-secondary: #e0bd93;
+  --color-icon-inverse: #ffffff;
+
+  --color-status-success: #2f7d4e;
+  --color-status-success-subtle: #f3f7f4;
+  --color-status-warning: #c98a1b;
+  --color-status-warning-subtle: #fcf8f1;
+  --color-status-error: #b42335;
+  --color-status-error-subtle: #faf2f3;
+  --color-status-info: #016b87;
+  --color-status-info-subtle: #f0f6f8;
+
+  --color-overlay-image: #1b2b3166;
+  --color-overlay-scrim: #1b2b31a3;
+  --color-overlay-hover: #1b2b3114;
+
+  /* ── Tipografía · familias y pesos ──────────────────── */
+  --font-family-heading: "Playfair Display", Georgia, serif;
+  --font-family-body: "Poppins", system-ui, sans-serif;
+  --font-family-reading: "DM Sans", system-ui, sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* ── Tipografía · escala (mobile < 768px; desktop en el bloque @media) ── */
+  --font-size-display-hero: 2.5rem;     --line-height-display-hero: 3rem;       --tracking-display-hero: -0.015em;
+  --font-size-display-number: 2.25rem;  --line-height-display-number: 2.75rem;  --tracking-display-number: -0.01em;
+  --font-size-heading-h1: 2rem;         --line-height-heading-h1: 2.5rem;       --tracking-heading-h1: -0.01em;
+  --font-size-heading-h2: 1.75rem;      --line-height-heading-h2: 2.25rem;      --tracking-heading-h2: -0.005em;
+  --font-size-heading-h3: 1.5rem;       --line-height-heading-h3: 2rem;         --tracking-heading-h3: -0.005em;
+  --font-size-heading-h4: 1.25rem;      --line-height-heading-h4: 1.75rem;      --tracking-heading-h4: 0;
+  --font-size-body-large: 1.0625rem;    --line-height-body-large: 1.75rem;
+  --font-size-body-reading: 1.0625rem;  --line-height-body-reading: 1.75rem;
+  --font-size-body-default: 1rem;       --line-height-body-default: 1.625rem;
+  --font-size-body-small: 0.875rem;     --line-height-body-small: 1.375rem;
+  --font-size-label-large: 1rem;        --line-height-label-large: 1.5rem;
+  --font-size-label-default: 0.875rem;  --line-height-label-default: 1.25rem;
+  --font-size-label-small: 0.75rem;     --line-height-label-small: 1rem;        --tracking-label-small: 0.005em;
+  --font-size-label-eyebrow: 0.8125rem; --line-height-label-eyebrow: 1.25rem;   --tracking-label-eyebrow: 0.06em;
+  --font-size-caption: 0.75rem;         --line-height-caption: 1.125rem;
+
+  /* ── Espaciado ──────────────────────────────────────── */
+  --space-0: 0;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-96: 96px;
+  --space-120: 120px;
+
+  --layout-stack-gap: 24px;
+  --layout-block-gap: 48px;
+  --card-padding: 40px;
+  --card-gap: 16px;
+
+  /* ── Grilla (mobile primero; ver bloques @media abajo) ─ */
+  --grid-columns: 4;
+  --grid-gutter: 16px;
+  --grid-margin: 20px;
+  --grid-max-width: 100%;
+
+  /* ── Radios y bordes ────────────────────────────────── */
+  --radius-none: 0;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-full: 999px;
+  --radius-button: 999px;
+  --radius-input: 12px;
+  --radius-tag: 999px;
+  --radius-card: 32px;
+  --radius-card-inner: 16px;
+  --radius-image: 24px;
+  --radius-alert: 24px;
+  --border-width-default: 1px;
+  --border-width-strong: 1.5px;
+  --border-width-focus: 2px;
+
+  /* ── Efectos ────────────────────────────────────────── */
+  --shadow-subtle: 0 2px 8px #0a3a480f;
+  --shadow-card: 0 16px 48px #0a3a4812;
+  --shadow-raised: 0 24px 64px #0a3a481f;
+  --shadow-overlay: 0 32px 80px #0a3a4829;
+  --focus-ring: 0 0 0 4px var(--color-border-focus-ring);
+  --blur-glass: 16px;
+
+  /* Degradados (estilos de color de Figma, enlazados a primitivos) */
+  --gradient-marca: linear-gradient(135deg, var(--color-petrol-500) 0%, var(--color-petrol-800) 100%);
+  --gradient-petroleo-arena: linear-gradient(135deg, var(--color-petrol-600) 0%, var(--color-sand-300) 100%);
+  --gradient-atardecer: linear-gradient(135deg, var(--color-sand-300) 0%, var(--color-terracota-400) 100%);
+  --gradient-papel: linear-gradient(135deg, var(--color-neutral-0) 0%, var(--color-sand-100) 100%);
+  --gradient-noche: linear-gradient(135deg, var(--color-neutral-900) 0%, var(--color-petrol-800) 100%);
+  --gradient-overlay-foto: linear-gradient(180deg, var(--color-alpha-ink-0) 0%, var(--color-alpha-ink-64) 100%);
+  --gradient-neblina: linear-gradient(180deg, var(--color-petrol-100) 0%, var(--color-neutral-0) 100%);
+
+  --opacity-full: 1;
+  --opacity-muted: 0.64;
+  --opacity-disabled: 0.4;
+  --opacity-decorative: 0.24;
+
+  /* ── Accesibilidad ──────────────────────────────────── */
+  --touch-min: 44px;
+
+  /* ── Iconos ─────────────────────────────────────────── */
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --icon-xl: 32px;
+
+  /* ── Motion ─────────────────────────────────────────── */
+  --duration-instant: 100ms;
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+  --duration-slower: 600ms;
+  --duration-ambient: 8000ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --easing-enter: cubic-bezier(0, 0, 0.2, 1);
+  --easing-exit: cubic-bezier(0.4, 0, 1, 1);
+  --easing-gentle: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* Tablet: 768 – 1023px · 8 columnas */
+@media (min-width: 768px) {
+  :root {
+    /* Tipografía desktop */
+    --font-size-display-hero: 4rem;      --line-height-display-hero: 4.5rem;
+    --font-size-display-number: 2.75rem; --line-height-display-number: 3.25rem;
+    --font-size-heading-h1: 3rem;        --line-height-heading-h1: 3.5rem;
+    --font-size-heading-h2: 2.25rem;     --line-height-heading-h2: 2.75rem;
+    --font-size-heading-h3: 1.75rem;     --line-height-heading-h3: 2.25rem;
+    --font-size-heading-h4: 1.375rem;    --line-height-heading-h4: 1.875rem;
+    --font-size-body-large: 1.125rem;    --line-height-body-large: 1.875rem;
+    --font-size-body-reading: 1.125rem;  --line-height-body-reading: 1.875rem;
+    --font-size-label-eyebrow: 0.875rem;
+    --grid-columns: 8;
+    --grid-gutter: 24px;
+    --grid-margin: 32px;
+    --grid-max-width: 100%;
+  }
+}
+
+/* Desktop: desde 1024px · 12 columnas */
+@media (min-width: 1024px) {
+  :root {
+    --grid-columns: 12;
+    --grid-gutter: 24px;
+    --grid-margin: 120px;
+    --grid-max-width: 1200px;
+  }
+}
