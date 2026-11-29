@@ -1,0 +1,57 @@
+---
+// Footer (#contacto): dirección de referencia, horario de atención, redes y cierre institucional.
+import { Image } from "astro:assets";
+import logo from "../../assets/logo-jano.png";
+import Icon from "../ui/Icon.astro";
+import { escuela } from "../../content/curso";
+import { enlaceWhatsApp } from "../../lib/whatsapp";
+const anio = new Date().getFullYear();
+---
+<footer id="contacto" class="footer">
+  <div class="container grilla">
+    <div class="marca" data-revelar>
+      <Image src={logo} alt="Jano – Espacio Cultural" width={170} densities={[1, 2, 3]} quality={95} />
+      <p class="lectura">Filosofía para la vida diaria, en el corazón de Managua.</p>
+    </div>
+    <div data-revelar style="--i: 1">
+      <h2>Visitanos</h2>
+      <p class="dato"><Icon nombre="map-pin" tamano="md" /> {escuela.direccion}</p>
+    </div>
+    <div data-revelar style="--i: 2">
+      <h2>Horario de atención</h2>
+      <p class="dato"><Icon nombre="clock" tamano="md" /> {escuela.atencion}</p>
+    </div>
+    <div data-revelar style="--i: 3">
+      <h2>Seguinos</h2>
+      <ul class="redes">
+        <li><a href={enlaceWhatsApp()} target="_blank" rel="noopener">WhatsApp<span class="sr-only"> (se abre en otra pestaña)</span></a></li>
+        {escuela.redes.map((r) => <li><a href={r.url} target="_blank" rel="noopener">{r.nombre}<span class="sr-only"> (se abre en otra pestaña)</span></a></li>)}
+      </ul>
+    </div>
+  </div>
+  <div class="container cierre">
+    <p>© {anio} {escuela.nombre}. Hecho con calma en Managua.</p>
+    <a href="#hero">Volver arriba</a>
+  </div>
+</footer>
+
+<style>
+  .footer { padding-block: var(--space-96) var(--space-32); background: var(--color-surface-card); border-block-start: var(--border-width-default) solid var(--color-border-subtle); }
+  .grilla { display: grid; gap: var(--space-32); }
+  .marca { display: grid; gap: var(--space-12); }
+  .marca :global(img) { width: 150px; height: auto; }
+  h2 { font-family: var(--font-family-body); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); letter-spacing: var(--tracking-label-eyebrow); text-transform: uppercase; font-weight: var(--font-weight-medium); color: var(--color-text-secondary); margin-block-end: var(--space-12); }
+  .dato { display: flex; gap: var(--space-8); align-items: flex-start; }
+  .dato :global(.icono) { color: var(--color-icon-brand); margin-block-start: var(--space-2); }
+  .redes { display: grid; list-style: none; margin: 0; padding: 0; }
+  .redes a { display: inline-flex; align-items: center; min-height: var(--touch-min); color: var(--color-text-link); text-underline-offset: 4px; }
+  .cierre {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-12);
+    margin-block-start: var(--layout-block-gap); padding-block-start: var(--space-24);
+    border-block-start: var(--border-width-default) solid var(--color-border-subtle);
+    color: var(--color-text-secondary); font-size: var(--font-size-body-small);
+  }
+  .cierre a { color: var(--color-text-link); }
+  @media (min-width: 768px) { .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .grilla { grid-template-columns: 1.4fr 1fr 1fr 0.8fr; gap: var(--grid-gutter); } }
+</style>

@@ -1,0 +1,12 @@
+---
+// Planta de la suite con fondo transparente. Decorativa (alt vacío); se coloca con CSS desde quien la usa.
+import { Image } from "astro:assets";
+import { recortes, type Recorte } from "../../lib/suite";
+interface Props { pieza: Recorte; class?: string; ancho?: number; sizes?: string }
+const { pieza, class: clase, ancho = 420, sizes } = Astro.props;
+---
+<Image src={recortes[pieza]} alt="" class:list={["recorte", clase]} widths={[ancho / 2, ancho, ancho * 2]} sizes={sizes ?? `${ancho}px`} loading="lazy" decoding="async" />
+
+<style>
+  .recorte { display: block; inline-size: 100%; block-size: auto; pointer-events: none; user-select: none; }
+</style>

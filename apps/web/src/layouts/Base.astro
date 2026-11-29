@@ -1,16 +1,20 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import "@fontsource/poppins/400.css";
 import "@fontsource/poppins/500.css";
 import "@fontsource-variable/playfair-display";
+import "@fontsource-variable/playfair-display/wght-italic.css";
 import "@fontsource-variable/dm-sans";
 import "@jano/design-tokens/tokens.css";
 import "@jano/design-tokens/base.css";
+import "../styles/jano.css";
 
 interface Props {
   title: string;
   description?: string;
+  noindex?: boolean;
 }
-const { title, description = "Escuela de Filosofía Jano Espacio Cultural" } = Astro.props;
+const { title, description = "Escuela de Filosofía Jano Espacio Cultural", noindex = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="es">
@@ -18,9 +22,51 @@ const { title, description = "Escuela de Filosofía Jano Espacio Cultural" } = A
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <title>{title}</title>
+    <!-- Transiciones suaves entre páginas (fundido). Astro respeta prefers-reduced-motion. -->
+    <ClientRouter fallback="none" />
+    <!-- Activa el revelado al hacer scroll solo si hay JavaScript, antes de pintar: sin parpadeo. -->
+    <script is:inline>document.documentElement.classList.add("js-revelar");</script>
   </head>
   <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
     <slot />
   </body>
 </html>
+
+<script>
+  // Revela los elementos [data-revelar] al entrar en pantalla, una sola vez.
+  function revelar() {
+    document.documentElement.classList.add("js-revelar");
+    const elementos = document.querySelectorAll<HTMLElement>("[data-revelar]");
+    const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducir || !("IntersectionObserver" in window)) {
+      elementos.forEach((el) => el.classList.add("visible"));
+      return;
+    }
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        for (const entrada of entradas) {
+          if (!entrada.isIntersecting) continue;
+          const el = entrada.target as HTMLElement;
+          el.classList.add("visible");
+          observador.unobserve(el);
+          // Al terminar, se libera del estilo de revelado (así el hover no hereda el retraso).
+          el.addEventListener("transitionend", () => el.removeAttribute("data-revelar"), { once: true });
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+    );
+    elementos.forEach((el) => observador.observe(el));
+  }
+  document.addEventListener("astro:page-load", revelar);
+</script>
+
+<style is:global>
+  /* Transición entre páginas: fundido con la curva y duración de la guía de motion. */
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: var(--duration-slow);
+    animation-timing-function: var(--easing-gentle);
+  }
+</style>

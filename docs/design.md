@@ -34,8 +34,9 @@ Idioma del sitio: español (`lang="es"`).
 - Texto corrido: 65–75 caracteres por línea.
 
 ## Espaciado
-Escala: 0, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 96, 120 (`--space-*`).
-Layout: `--layout-stack-gap` 24 · `--layout-block-gap` 48 · `--card-padding` 40 · `--card-gap` 16.
+Escala: 0, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 120 (`--space-*`).
+Layout: `--layout-section-gap` 64 / 80 / 120 (mobile / tablet / desktop) · `--layout-stack-gap` 24 · `--layout-block-gap` 48 · `--card-padding` 40 · `--card-gap` 16.
+Controles: alto 40 / 48 / 56 (`--control-sm|md|lg`).
 
 ## Grilla y breakpoints (mobile primero)
 | | Mobile | Tablet | Desktop |
@@ -85,6 +86,10 @@ Concepto "El umbral" (Jano, dios de las puertas): marcos, arcos y transiciones. 
 uno por vista. Mucho crema, poco color (60 % neutros · 25 % petróleo · 10 % arena). Mientras no haya fotos propias, la imagen
 principal es la ilustración botánica, que no cuenta como elemento de marca. Detalle en `docs/referencias.md`.
 
+Suite clásico-botánica: 18 láminas de trazo clásico en 5 grupos (personajes, escenas, culturas y paisajes, botánica, iconos), cada una con
+número de archivo. En Figma están en "Suite" (Styles & Foundations) con el componente `Suite/Tarjeta`; en código, `apps/web/src/lib/suite.ts`
+y `components/ui/Suite.astro`. El papel de la lámina coincide con el de la tarjeta (`mix-blend-mode: multiply`).
+
 ## Accesibilidad (WCAG 2.1 AA)
 Contraste 4.5:1 (texto) y 3:1 (texto grande) · área táctil mínima 44px (`--touch-min`) · foco visible siempre · un solo H1 por página con títulos en orden ·
 alt descriptivo en fotos · formularios con etiqueta visible y errores en texto (no solo color) · botón de WhatsApp con texto, no solo ícono · navegación completa con Tab · `lang="es"`.
@@ -100,6 +105,18 @@ Cercana, clara, cálida y honesta: como alguien del equipo que te recibe en la p
 
 Tono por momento: descubrir (inspirador y cotidiano) · evaluar (directo y concreto) · decidir (tranquilizador) · confirmar (agradecido, con próximo paso) · error (calmo, sin culpas).
 Solo prometer lo que Jano cumple hoy.
+
+## Estándar visual del sitio (referencia "Atenea")
+Lo define `apps/web/src/styles/jano.css` (variables al inicio) y se aplica a todas las secciones; todo deriva de tokens del UI kit.
+No cambia contenido, tipografía ni colores: solo jerarquía, tamaños y espaciado.
+
+- **Título de sección:** etiqueta en mayúscula (`.eyebrow`, espaciado `--tracking-etiqueta` = 3× el token) → título serif → **línea dorada corta** (`--regla-color` = sand-400, 48 × 3 px) → bajada en DM Sans. Se obtiene con `.encabezado` (o `.regla` en títulos sueltos).
+- **Superficies** (tarjetas, fichas, paneles, modal, menú móvil): radio `--radius-superficie` (= `--radius-lg`, 16 px), borde fino `--color-border-subtle` y sombra muy suave `--sombra-superficie` (= `--shadow-subtle`). Sombras mayores solo para elementos que flotan (botón primario al pasar el cursor, botón de WhatsApp).
+- **Botones:** rectángulo redondeado `--radius-boton` (= `--radius-md`, 12 px). Etiquetas, píldoras y estados siguen en píldora (`--radius-full`).
+- **Ritmo vertical:** secciones con `padding-block` 48 px en móvil y 96 / 48 px desde 768 px; bloque de encabezado a `--layout-block-gap` (48 px) del contenido.
+- **Excepciones deliberadas:** marcos tipo polaroid y cuadros colgados (radio `--radius-xs`), certificado y hero.
+
+Para cambiar el estándar de todo el sitio basta editar esas variables.
 
 ## Componentes del MVP (pendientes en Figma)
 Botón primario y secundario, botón de WhatsApp, campo y formulario breve (3 campos), ficha de curso y dato logístico,

@@ -3,9 +3,9 @@
 // Se ejecuta al compilar: el navegador recibe SVG estático, sin JavaScript.
 // Todo usa currentColor: el color lo decide quien lo usa, con un token.
 
-export type Motivo = "olivo" | "laurel" | "bambu" | "loto" | "pipal" | "separador";
+export type Motivo = "olivo" | "laurel" | "bambu" | "loto" | "pipal" | "separador" | "hojarasca";
 
-export const MOTIVOS: Motivo[] = ["olivo", "laurel", "bambu", "loto", "pipal", "separador"];
+export const MOTIVOS: Motivo[] = ["olivo", "laurel", "bambu", "loto", "pipal", "separador", "hojarasca"];
 
 type Punto = [number, number];
 type Curva = [Punto, Punto, Punto, Punto];
@@ -229,6 +229,30 @@ function separador(semilla: number): Resultado {
   return { viewBox: "0 0 600 48", contenido: salida };
 }
 
+// Hojas sueltas que viajan en bandada a lo largo de una curva (como los peces de las referencias).
+function hojarasca(semilla: number): Resultado {
+  const azar = aleatorio(semilla);
+  const camino: Curva = [[20, 360], [180, 380], [360, 60], [580, 40]];
+  let salida = "";
+  const cantidad = 26;
+  for (let i = 0; i < cantidad; i++) {
+    const t = i / (cantidad - 1);
+    const [x, y] = punto(camino, t);
+    const dir = angulo(camino, t);
+    // Desvío perpendicular: más disperso en el centro de la bandada.
+    const dispersion = 70 * Math.sin(Math.PI * t) + 12;
+    const rad = ((dir + 90) * Math.PI) / 180;
+    const d = (azar() - 0.5) * 2 * dispersion;
+    const px = x + Math.cos(rad) * d + (azar() - 0.5) * 20;
+    const py = y + Math.sin(rad) * d;
+    const ancha = azar() > 0.55;
+    const escala = 0.45 + azar() * 0.7;
+    const opacidad = n(0.1 + azar() * 0.22);
+    salida += colocar(px, py, dir + (azar() - 0.5) * 110, escala, hoja(ancha ? 46 : 54, ancha ? 12 : 7, (azar() - 0.5) * 0.8, opacidad));
+  }
+  return { viewBox: "0 0 600 400", contenido: salida };
+}
+
 export function motivo(nombre: Motivo, semilla = 1): Resultado {
   switch (nombre) {
     case "olivo": return olivo(semilla);
@@ -237,6 +261,7 @@ export function motivo(nombre: Motivo, semilla = 1): Resultado {
     case "loto": return loto();
     case "pipal": return pipal();
     case "separador": return separador(semilla);
+    case "hojarasca": return hojarasca(semilla);
   }
 }
 

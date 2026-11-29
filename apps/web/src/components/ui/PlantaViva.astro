@@ -1,0 +1,51 @@
+---
+// Planta decorativa con vida propia, sutil como un detalle de videojuego:
+//  · se mece sola, a ritmos distintos (viento suave);
+//  · al hacer scroll se desplaza y se inclina apenas (parallax con animation-timeline, donde hay soporte).
+// Todo se apaga con prefers-reduced-motion. Se coloca desde el contenedor: ocupa el 100% de su ancho.
+// Usa una lámina botánica con su fondo de arcos (webp transparente, sin papel blanco) o un recorte.
+import { Image } from "astro:assets";
+import { fondos, type Fondo } from "../../lib/suite";
+import Recorte from "./Recorte.astro";
+import type { Recorte as RecorteId } from "../../lib/suite";
+interface Props {
+  pieza?: Fondo;            // lámina botánica con su fondo de arcos (transparente)
+  recorte?: RecorteId;      // planta recortada, sin fondo
+  ancho?: number;
+  sizes?: string;
+  giro?: number;            // inclinación base, en grados
+  prof?: number;            // profundidad: 0.5 lejos · 1 normal · 1.6 cerca (más parallax y más seguimiento del cursor)
+  dur?: number;             // segundos de un ciclo de balanceo
+  retraso?: number;         // desfase del balanceo, para que no se muevan todas a la vez
+}
+const { pieza, recorte, ancho = 480, sizes, giro = 0, prof = 1, dur = 9, retraso = 0 } = Astro.props;
+---
+<span class="pv" data-planta-viva aria-hidden="true" style={`--giro: ${giro}deg; --prof: ${prof}; --dur: ${dur}s; --ret: -${retraso}s`}>
+  <span class="viva">
+    {pieza ? <Image src={fondos[pieza]} alt="" widths={[ancho / 2, ancho, ancho * 2]} sizes={sizes ?? `${ancho}px`} loading="lazy" decoding="async" /> : recorte ? <Recorte pieza={recorte} ancho={ancho} sizes={sizes} /> : null}
+  </span>
+</span>
+
+<style>
+  .pv { display: block; inline-size: 100%; opacity: .7; pointer-events: none; }
+  .viva { display: block; rotate: var(--giro); transform-origin: 50% 92%; }
+  .viva :global(img) { display: block; inline-size: 100%; block-size: auto; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Balanceo continuo, suave y a su propio ritmo. */
+    .viva { animation: brisa var(--dur) ease-in-out var(--ret) infinite alternate; }
+    @keyframes brisa {
+      from { transform: rotate(calc(-1.4deg * var(--prof))) translateY(0); }
+      to   { transform: rotate(calc(1.6deg * var(--prof))) translateY(calc(var(--space-4) * -1)); }
+    }
+
+    /* Al hacer scroll: se desliza y se inclina un poco mientras cruza la pantalla. */
+    @supports (animation-timeline: view()) {
+      .pv { animation: deriva linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+      @keyframes deriva {
+        from { translate: 0 calc(var(--space-24) * var(--prof)); rotate: calc(-3deg * var(--prof)); }
+        to   { translate: 0 calc(var(--space-24) * var(--prof) * -1); rotate: calc(3deg * var(--prof)); }
+      }
+    }
+  }
+</style>

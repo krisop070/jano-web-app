@@ -1,0 +1,83 @@
+---
+// Botón del UI kit, en píldora. Con `href` es un enlace; sin `href`, un <button>.
+// Variantes: primario, secundario (arena), whatsapp (contorno con ícono), texto (enlace con flecha).
+// Cualquier otro atributo (data-*, aria-*) pasa directo al elemento.
+import Icon from "./Icon.astro";
+
+interface Props {
+  variante?: "primario" | "secundario" | "whatsapp" | "texto";
+  tamano?: "normal" | "grande";
+  href?: string;
+  type?: "button" | "submit";
+  externo?: boolean;
+  bloque?: boolean;
+  class?: string;
+  [atributo: string]: unknown;
+}
+
+const { variante = "primario", tamano = "normal", href, type = "button", externo = false, bloque = false, class: clase, ...resto } = Astro.props;
+const clases = ["boton", `boton-${variante}`, tamano === "grande" && "boton-grande", bloque && "boton-bloque", clase];
+const destino = externo ? { target: "_blank", rel: "noopener" } : {};
+---
+{href ? (
+  <a class:list={clases} href={href} {...destino} {...resto}>
+    {variante === "whatsapp" && <Icon nombre="whatsapp" tamano="md" />}
+    <slot />
+    {variante === "texto" && <Icon nombre="arrow-right" tamano="md" />}
+    {externo && <span class="sr-only">(se abre en otra pestaña)</span>}
+  </a>
+) : (
+  <button class:list={clases} type={type} {...resto}>
+    {variante === "whatsapp" && <Icon nombre="whatsapp" tamano="md" />}
+    <slot />
+  </button>
+)}
+
+<style>
+  .boton {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8);
+    min-height: var(--touch-min);
+    padding: var(--space-12) var(--space-24);
+    border: var(--border-width-default) solid transparent;
+    border-radius: var(--radius-boton, var(--radius-button));
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-label-large); line-height: var(--line-height-label-large);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none; text-align: center; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; /* el estado de presión propio reemplaza el destello gris del móvil */
+    transition:
+      background-color var(--duration-fast) var(--easing-standard),
+      border-color var(--duration-fast) var(--easing-standard),
+      box-shadow var(--duration-fast) var(--easing-standard),
+      transform var(--duration-fast) var(--easing-gentle);
+  }
+  /* Presión: confirma el toque. Deshabilitado no reacciona. */
+  .boton:not(:disabled):active { transform: scale(0.97); }
+  .boton:disabled { cursor: progress; opacity: var(--opacity-muted); }
+  .boton-grande { min-height: 56px; padding-inline: var(--space-32); }
+  .boton-bloque { width: 100%; }
+
+  .boton-primario {
+    background: var(--color-action-primary-pressed); color: var(--color-text-inverse);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--color-petrol-800) 24%, transparent);
+  }
+  .boton-secundario { background: var(--color-action-secondary); color: var(--color-text-on-secondary); }
+
+  .boton-whatsapp {
+    background: var(--color-surface-card); color: var(--color-text-link);
+    border-color: color-mix(in srgb, var(--color-border-brand) 45%, transparent);
+  }
+
+  .boton-texto { padding-inline: var(--space-12); color: var(--color-text-link); text-underline-offset: 4px; }
+  .boton-texto :global(.icono) { transition: transform var(--duration-fast) var(--easing-gentle); }
+
+  /* Hover solo con mouse: en táctil el hover queda "pegado" después del toque. */
+  @media (hover: hover) and (pointer: fine) {
+    .boton-primario:not(:disabled):hover { background: var(--color-action-primary-hover); box-shadow: var(--shadow-raised); }
+    .boton-secundario:not(:disabled):hover { background: var(--color-action-secondary-hover); }
+    .boton-whatsapp:not(:disabled):hover { background: var(--color-surface-brand-subtle); border-color: var(--color-border-brand); }
+    .boton-texto:hover { text-decoration: underline; }
+    /* La flecha avanza un poco: indica hacia dónde lleva el enlace. */
+    .boton-texto:hover :global(.icono) { transform: translateX(var(--space-4)); }
+  }
+</style>

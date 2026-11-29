@@ -1,0 +1,112 @@
+/* Piezas visuales compartidas del sitio. Estilo editorial, cálido y limpio. Solo tokens. */
+
+/* @fontsource-variable registra las familias como "… Variable": se anteponen a las de los tokens (que Figma define sin el sufijo). */
+:root {
+  --font-family-heading: "Playfair Display Variable", "Playfair Display", Georgia, serif;
+  --font-family-reading: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
+  --alto-header: 72px;
+
+  /* ── Estándar visual (referencia "Atenea": jerarquía compacta, tarjetas suaves, línea dorada) ──
+     Todo deriva de tokens del UI kit; cambiar aquí cambia todo el sitio. */
+  --radius-superficie: var(--radius-lg);        /* tarjetas, fichas, paneles, modal */
+  --radius-boton: var(--radius-md);             /* botones: rectángulo redondeado */
+  --sombra-superficie: var(--shadow-subtle);    /* tarjetas en reposo: borde fino + sombra muy suave */
+  --regla-color: var(--color-sand-400);         /* línea dorada corta bajo los títulos */
+  --regla-ancho: var(--space-48);
+  --tracking-etiqueta: calc(var(--tracking-label-eyebrow) * 3); /* etiquetas en mayúscula, bien espaciadas */
+}
+@media (min-width: 1024px) { :root { --alto-header: 84px; } }
+
+/* Las anclas se detienen debajo del header fijo. */
+html { scroll-padding-top: calc(var(--alto-header) + var(--space-16)); }
+
+/* Lienzo general: niebla muy suave. */
+.lienzo { background: linear-gradient(180deg, var(--color-neutral-0) 0%, var(--color-surface-subtle) 50%, var(--color-neutral-0) 100%); }
+
+/* ── Ritmo y encabezados de sección ───────────────────────────────────────── */
+.seccion { position: relative; overflow-x: clip; padding-block: var(--space-48); }
+.seccion > .container { position: relative; z-index: 1; }
+/* Plantas decorativas con vida (ver PlantaViva): asoman por los bordes de la sección, detrás del contenido. */
+.adorno { position: absolute; z-index: 0; inset-block-start: var(--space-48); inline-size: clamp(6rem, 14vw, 12rem); opacity: .7; pointer-events: none; }
+.adorno.izq { inset-inline-start: calc(var(--space-24) * -1); }
+.adorno.der { inset-inline-end: calc(var(--space-24) * -1); }
+.adorno.bajo { inset-block-start: auto; inset-block-end: var(--space-48); }
+/* En móvil no hay margen libre: las plantas decorativas de borde solo aparecen desde tablet, para no quedar detrás del texto. */
+@media (max-width: 767px) { .adorno { display: none; } }
+@media (min-width: 1024px) { .adorno { opacity: .95; } }
+@media (min-width: 768px) { .seccion { padding-block: var(--space-96) var(--space-48); } }
+
+.encabezado { display: grid; gap: var(--space-16); max-width: 44rem; margin-block-end: var(--layout-block-gap); }
+.encabezado-centro { justify-items: center; text-align: center; margin-inline: auto; }
+.encabezado h2 { font-size: var(--font-size-heading-h1); line-height: var(--line-height-heading-h1); letter-spacing: var(--tracking-heading-h1); text-wrap: balance; }
+/* Línea dorada corta bajo cada título de sección (marca de la referencia). */
+.encabezado h2::after, .regla::after { content: ""; display: block; inline-size: var(--regla-ancho); block-size: 3px; margin-block-start: var(--space-16); border-radius: var(--radius-full); background: var(--regla-color); }
+.encabezado-centro h2::after, .regla-centro::after { margin-inline: auto; }
+
+/* Etiquetas en mayúscula: más espaciado entre letras, como en la referencia. */
+.eyebrow { letter-spacing: var(--tracking-etiqueta); }
+.encabezado p:not(.eyebrow) { font-family: var(--font-family-reading); font-size: var(--font-size-body-reading); line-height: var(--line-height-body-reading); color: var(--color-text-secondary); }
+
+/* Número editorial de sección: "01 —— El curso". */
+.indice { display: inline-flex; align-items: center; gap: var(--space-12); }
+.indice::before { content: attr(data-n); font-family: var(--font-family-heading); font-size: var(--font-size-heading-h4); line-height: 1; color: var(--color-text-accent); letter-spacing: 0; text-transform: none; }
+
+/* Texto de lectura (DM Sans) para descripciones y respuestas. */
+.lectura { font-family: var(--font-family-reading); font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); color: var(--color-text-secondary); }
+
+/* ── Superficies ─────────────────────────────────────────────────────────── */
+.panel { position: relative; overflow: hidden; isolation: isolate; border-radius: var(--radius-superficie); }
+.panel > .panel-arte { position: absolute; inset: 0; z-index: -1; }
+
+.tarjeta {
+  position: relative;
+  border-radius: var(--radius-superficie);
+  background: var(--color-surface-card);
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--sombra-superficie);
+}
+
+.vidrio {
+  background: var(--color-surface-glass);
+  backdrop-filter: blur(var(--blur-glass));
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  box-shadow: inset 0 0 0 1px var(--color-surface-card), var(--shadow-subtle);
+}
+
+/* Píldora informativa. */
+.pildora {
+  display: inline-flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; justify-content: center;
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-body-small); line-height: var(--line-height-body-small);
+  color: var(--color-text-primary);
+}
+.pildora .icono { color: var(--color-icon-brand); }
+
+/* Sello circular con glifo botánico. */
+.sello {
+  display: grid; place-items: center; flex: none;
+  width: 56px; height: 56px; padding: var(--space-8); border-radius: var(--radius-full);
+  background: var(--color-surface-brand-subtle);
+  box-shadow: inset 0 0 0 1px var(--color-surface-card), 0 0 16px var(--color-petrol-100);
+}
+
+/* ── Movimiento ─────────────────────────────────────────────────────────────
+   Revelar al hacer scroll (guía de motion: slow + gentle, sube 16px, una sola vez).
+   Solo se oculta con JavaScript activo (.js-revelar): sin JS todo queda visible.
+   --i escalona elementos hermanos. */
+.js-revelar [data-revelar] {
+  opacity: 0;
+  transform: translateY(var(--space-16));
+  transition: opacity var(--duration-slow) var(--easing-gentle), transform var(--duration-slow) var(--easing-gentle);
+  transition-delay: calc(var(--i, 0) * var(--duration-instant));
+}
+.js-revelar [data-revelar].visible { opacity: 1; transform: none; }
+
+/* Tarjetas que se elevan al pasar el cursor (guía: hover fast, sombra → raised, sube 2px). */
+.elevar { transition: transform var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard); }
+.elevar:hover { transform: translateY(calc(var(--space-2) * -1)); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-raised); }
+
+@media (prefers-reduced-motion: reduce) {
+  .js-revelar [data-revelar] { opacity: 1; transform: none; }
+  .elevar:hover { transform: none; }
+}

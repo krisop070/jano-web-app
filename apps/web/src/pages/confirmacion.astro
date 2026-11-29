@@ -1,0 +1,44 @@
+---
+// Confirmación sin JavaScript: el formulario llega aquí si el modal no pudo usarse.
+// Con JavaScript, el éxito se muestra dentro del mismo modal o sección.
+import Base from "../layouts/Base.astro";
+import Header from "../components/sections/Header.astro";
+import Footer from "../components/sections/Footer.astro";
+import Button from "../components/ui/Button.astro";
+import Paisaje from "../components/ui/Paisaje.astro";
+import { confirmacion } from "../content/curso";
+import { enlaceWhatsApp } from "../lib/whatsapp";
+---
+<Base title="Recibimos tus datos · Jano – Espacio Cultural" noindex>
+  <div class="lienzo">
+    <Header conNavegacion={false} />
+    <main id="contenido" class="seccion">
+      <div class="container">
+        <div class="panel pulso">
+          <p class="eyebrow">Solicitud recibida</p>
+          <h1>¡Listo! Recibimos tus datos</h1>
+          <p class="lectura">Te escribimos por WhatsApp {confirmacion.tiempoRespuesta} para confirmar tu horario y responder tus dudas.</p>
+          <div class="luna" aria-hidden="true"><Paisaje escena="luna" formato="cuadrado" semilla={2} /></div>
+          <div class="botones">
+            <Button variante="whatsapp" href={enlaceWhatsApp("Hola, acabo de dejar mis datos para inscribirme al curso.")} externo>Escribir por WhatsApp ahora</Button>
+            <Button variante="texto" href={import.meta.env.BASE_URL.replace(/\/?$/, "/")}>Volver al inicio</Button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <Footer />
+  </div>
+</Base>
+
+<style>
+  .seccion { padding-block-start: calc(var(--alto-header) + var(--space-48)); }
+  .pulso {
+    display: grid; justify-items: center; gap: var(--space-16); max-width: 40rem; margin-inline: auto;
+    padding: var(--space-48) var(--space-24); text-align: center;
+    background: linear-gradient(180deg, var(--color-petrol-100), var(--color-surface-brand-subtle));
+  }
+  h1 { font-size: var(--font-size-heading-h1); line-height: var(--line-height-heading-h1); }
+  .lectura { max-width: 30rem; }
+  .luna { width: min(220px, 60%); aspect-ratio: 1; -webkit-mask-image: radial-gradient(closest-side, black 55%, transparent); mask-image: radial-gradient(closest-side, black 55%, transparent); }
+  .botones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8); }
+</style>

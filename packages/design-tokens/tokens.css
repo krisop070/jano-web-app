@@ -83,8 +83,13 @@
   --color-red-800: #5c1e2a;
   --color-red-900: #2f1c24;
 
+  --color-white: #ffffff;
   --color-alpha-ink-0: #1b2b3100;
+  --color-alpha-ink-8: #1b2b3114;
+  --color-alpha-ink-40: #1b2b3166;
   --color-alpha-ink-64: #1b2b31a3;
+  --color-alpha-white-80: #ffffffcc;
+  --color-alpha-petrol-24: #016b873d;
 
   /* ── Color · semánticos ─────────────────────────────── */
   --color-text-primary: #1b2b31;
@@ -188,9 +193,12 @@
   --space-32: 32px;
   --space-40: 40px;
   --space-48: 48px;
+  --space-64: 64px;
+  --space-80: 80px;
   --space-96: 96px;
   --space-120: 120px;
 
+  --layout-section-gap: 64px;
   --layout-stack-gap: 24px;
   --layout-block-gap: 48px;
   --card-padding: 40px;
@@ -253,6 +261,11 @@
   --icon-lg: 24px;
   --icon-xl: 32px;
 
+  /* ── Controles ──────────────────────────────────────── */
+  --control-sm: 40px;
+  --control-md: 48px;
+  --control-lg: 56px;
+
   /* ── Motion ─────────────────────────────────────────── */
   --duration-instant: 100ms;
   --duration-fast: 150ms;
@@ -279,6 +292,7 @@
     --font-size-body-large: 1.125rem;    --line-height-body-large: 1.875rem;
     --font-size-body-reading: 1.125rem;  --line-height-body-reading: 1.875rem;
     --font-size-label-eyebrow: 0.875rem;
+    --layout-section-gap: 80px;
     --grid-columns: 8;
     --grid-gutter: 24px;
     --grid-margin: 32px;
@@ -289,6 +303,7 @@
 /* Desktop: desde 1024px · 12 columnas */
 @media (min-width: 1024px) {
   :root {
+    --layout-section-gap: 120px;
     --grid-columns: 12;
     --grid-gutter: 24px;
     --grid-margin: 120px;

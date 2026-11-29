@@ -1,0 +1,451 @@
+---
+// Horarios y costos (#horarios): ficha del curso como onboarding de herbario, en pasos.
+// 1) El curso y sus costos · 2) Elegí tu horario · 3) Resumen con "Quiero inscribirme" y WhatsApp.
+// Una sola tarjeta de papel arena; cada paso cambia la lámina de la suite botánica. Se avanza con botones,
+// con los puntos o deslizando en pantallas táctiles. Sin JavaScript se ven los tres pasos seguidos.
+import Icon from "../ui/Icon.astro";
+import Button from "../ui/Button.astro";
+import Recorte from "../ui/Recorte.astro";
+import { curso, horarios, incluye, etiquetaHorario, opcionOrientacion, convocatoria, horarioConvocatoria, tipoHorario, grupoDe, textoConvocatoria, textoInicio, hayUrgencia, textoCupos } from "../../content/curso";
+import { enlaceWhatsApp } from "../../lib/whatsapp";
+
+const pasos = [
+  { titulo: "El curso", pieza: "olivo" as const },
+  { titulo: "Tu horario", pieza: "pipal" as const },
+  { titulo: "Resumen", pieza: "bambu" as const },
+];
+// Convocatoria vigente: su horario va primero y preseleccionado; los demás quedan como "Quiero que me avisen".
+const abre = horarioConvocatoria();
+const ordenados = [...horarios].sort((a, b) => Number(tipoHorario(b) === "convocatoria") - Number(tipoHorario(a) === "convocatoria"));
+const consultaGeneral = "Hola, quiero consultar sobre los horarios, la sede y los costos del curso de filosofía.";
+const datos = [
+  { icono: "book-open", rotulo: "Duración", valor: curso.duracion },
+  { icono: "users", rotulo: "Modalidad", valor: `${curso.modalidad}, en grupo pequeño` },
+  { icono: "map-pin", rotulo: "Sede", valor: curso.sede },
+  { icono: "calendar", rotulo: "Próximo inicio", valor: textoInicio() },
+] as const;
+---
+<section id="horarios" class="seccion horarios" aria-labelledby="horarios-titulo">
+  <div class="container">
+    <header class="encabezado encabezado-centro" data-revelar>
+      <p class="eyebrow indice" data-n="03">Horarios y costos</p>
+      <h2 id="horarios-titulo">Elegí el horario que encaja con tu semana</h2>
+      <p>Un solo programa, el mismo precio y los mismos contenidos. Solo cambia el día. Todo claro desde el principio, en córdobas y en dólares.</p>
+    </header>
+
+    <article class="ficha" data-revelar data-ficha data-mes={convocatoria.mes} aria-labelledby="ficha-titulo">
+      <!-- Láminas de la suite botánica: una por paso, cambian con un fundido suave -->
+      <div class="laminas" aria-hidden="true">
+        {pasos.map((p, i) => (
+          <div class:list={["lamina", { activa: i === 0 }]} data-lamina={i}>
+            <Recorte pieza={p.pieza} ancho={520} sizes="(min-width: 768px) 340px, 300px" />
+          </div>
+        ))}
+      </div>
+
+      <div class="barra">
+        <p class="rotulo-ficha" id="ficha-titulo">Ficha del curso</p>
+        <ol class="puntos" aria-label="Pasos">
+          {pasos.map((p, i) => (
+            <li>
+              <button type="button" class="punto" data-ir={i} aria-current={i === 0 ? "step" : undefined}>
+                <span class="punto-num" aria-hidden="true">{i + 1}</span>
+                <span class="punto-texto">{p.titulo}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <p class="sr-only" aria-live="polite" data-anuncio></p>
+
+      <div class="pasos" data-pasos>
+        <!-- Paso 1: el curso y los costos -->
+        <section class="paso activo" data-paso="0" aria-labelledby="paso-0-titulo">
+          <p class="numero">01</p>
+          <p class:list={["convocatoria", { cerrada: !abre }]}>{hayUrgencia() && <span class="punto-vivo" aria-hidden="true"></span>}{textoConvocatoria()}{hayUrgencia() && <span class="cupos"> · {textoCupos()}</span>}</p>
+          <h3 id="paso-0-titulo" tabindex="-1">{curso.nombre}</h3>
+          <ul class="datos" role="list">
+            {datos.map((d) => (
+              <li>
+                <span class="dato-icono"><Icon nombre={d.icono} tamano="md" /></span>
+                <span class="dato-rotulo">{d.rotulo}</span>
+                <span class="dato-valor">{d.valor}</span>
+              </li>
+            ))}
+          </ul>
+          <div class="precios">
+            <div>
+              <p class="precio-rotulo">Mensualidad</p>
+              <p class="precio-valor">{curso.mensualidad.cs}</p>
+              <p class="precio-usd">{curso.mensualidad.usd}</p>
+            </div>
+            <div>
+              <p class="precio-rotulo">Matrícula · una vez</p>
+              <p class="precio-valor menor">{curso.matricula.cs}</p>
+              <p class="precio-usd">{curso.matricula.usd}</p>
+            </div>
+          </div>
+          <div class="incluye">
+            <p class="incluye-titulo">Qué incluye</p>
+            <ul role="list">{incluye.map((i) => <li><Icon nombre="check" tamano="sm" /> {i}</li>)}</ul>
+          </div>
+          <div class="acciones">
+            <span></span>
+            <Button tamano="grande" data-siguiente>Elegir horario <Icon nombre="arrow-right" tamano="md" /></Button>
+          </div>
+        </section>
+
+        <!-- Paso 2: elegir horario -->
+        <section class="paso" data-paso="1" aria-labelledby="paso-1-titulo">
+          <p class="numero">02</p>
+          <h3 id="paso-1-titulo" tabindex="-1">¿Qué día te queda mejor?</h3>
+          <p class="bajada">{abre
+            ? `Ahora abrimos el ${grupoDe(abre)}, en ${convocatoria.mes}. Si te queda mejor otro día, te anotamos y te avisamos cuando abra.`
+            : "Por ahora no hay un grupo abierto. Elegí el día que te queda mejor y te avisamos apenas abra la próxima convocatoria."}</p>
+          <fieldset class="eleccion">
+            <legend class="sr-only">Elegí tu horario</legend>
+            <div class="opciones">
+              {ordenados.map((h) => {
+                const tipo = tipoHorario(h);
+                return (
+                  <label class:list={["opcion", `opcion-${tipo}`]}>
+                    <input type="radio" name="horario-ficha" value={etiquetaHorario(h)} data-dia={h.dia} data-grupo={grupoDe(h)} data-tipo={tipo} checked={tipo === "convocatoria"} data-horario-opcion />
+                    {h.nota && tipo === "convocatoria" && <span class="nota">{h.nota}</span>}
+                    <span class="dia">{h.dia}</span>
+                    <span class="hora">{h.hora}</span>
+                    <span class="franja">{tipo === "convocatoria" ? `Empieza en ${convocatoria.mes}${hayUrgencia() ? ` · ${textoCupos()}` : ""}` : h.franja}</span>
+                    <span class:list={["estado", tipo === "convocatoria" ? "estado-abierto" : "estado-por-confirmar"]}>{tipo === "convocatoria" ? `Abre en ${convocatoria.mes}` : "Quiero que me avisen"}</span>
+                  </label>
+                );
+              })}
+              <label class="opcion opcion-dudas">
+                <input type="radio" name="horario-ficha" value={opcionOrientacion} data-dia="Orientación" data-tipo="orientacion" data-horario-opcion />
+                <span class="dia menor">Todavía no sé</span>
+                <span class="franja">Te ayudamos a elegir el horario que mejor te quede.</span>
+              </label>
+            </div>
+          </fieldset>
+          <p class="aviso-apertura">
+            <Icon nombre="info" tamano="md" />
+            <span>Los horarios son fijos, pero abrimos un grupo por convocatoria. Si elegís un día que todavía no abre, te anotamos y te avisamos apenas abra.</span>
+          </p>
+          <div class="acciones">
+            <button type="button" class="atras" data-anterior><Icon nombre="arrow-right" tamano="md" class="volver" /> Atrás</button>
+            <Button tamano="grande" data-siguiente data-requiere-horario disabled={!abre}>Continuar <Icon nombre="arrow-right" tamano="md" /></Button>
+          </div>
+          <p class="pista" data-pista hidden={!!abre}>Elegí un horario para continuar.</p>
+        </section>
+
+        <!-- Paso 3: resumen -->
+        <section class="paso" data-paso="2" aria-labelledby="paso-2-titulo">
+          <p class="numero">03</p>
+          <h3 id="paso-2-titulo" tabindex="-1">Tu resumen</h3>
+          <p class="bajada" data-resumen-bajada>Así queda tu inscripción. Dejarnos tus datos no te compromete a pagar.</p>
+          <dl class="resumen">
+            <div><dt>Curso</dt><dd>{curso.nombre}</dd></div>
+            <div><dt>Horario</dt><dd data-resumen-horario>Por elegir</dd></div>
+            <div><dt>Inicio</dt><dd data-resumen-inicio>{textoInicio()}</dd></div>
+            <div><dt>Sede</dt><dd>{curso.sede}</dd></div>
+            <div><dt>Mensualidad</dt><dd>{curso.mensualidad.cs} <span>({curso.mensualidad.usd})</span></dd></div>
+            <div><dt>Matrícula</dt><dd>{curso.matricula.cs} <span>({curso.matricula.usd})</span></dd></div>
+          </dl>
+          <div class="cierre">
+            <Button tamano="grande" data-inscribir="General" data-reservar><span data-reservar-texto>Quiero inscribirme</span></Button>
+            <Button variante="whatsapp" tamano="grande" href={enlaceWhatsApp(consultaGeneral)} externo data-consultar>Escribir por WhatsApp</Button>
+          </div>
+          <div class="acciones">
+            <button type="button" class="atras" data-anterior><Icon nombre="arrow-right" tamano="md" class="volver" /> Cambiar horario</button>
+            <span></span>
+          </div>
+        </section>
+      </div>
+    </article>
+  </div>
+</section>
+
+<script>
+  function iniciarFicha() {
+    document.querySelectorAll<HTMLElement>("[data-ficha]").forEach((ficha) => {
+      if (ficha.dataset.listo) return;
+      ficha.dataset.listo = "1";
+      ficha.classList.add("con-js");
+      const pasos = [...ficha.querySelectorAll<HTMLElement>("[data-paso]")];
+      const laminas = [...ficha.querySelectorAll<HTMLElement>("[data-lamina]")];
+      const puntos = [...ficha.querySelectorAll<HTMLButtonElement>("[data-ir]")];
+      const anuncio = ficha.querySelector<HTMLElement>("[data-anuncio]")!;
+      const continuar = ficha.querySelector<HTMLButtonElement>("[data-requiere-horario]")!;
+      const pista = ficha.querySelector<HTMLElement>("[data-pista]")!;
+      const reservar = ficha.querySelector<HTMLElement>("[data-reservar]")!;
+      const consultar = ficha.querySelector<HTMLAnchorElement>("[data-consultar]")!;
+      const resumenHorario = ficha.querySelector<HTMLElement>("[data-resumen-horario]")!;
+      const resumenBajada = ficha.querySelector<HTMLElement>("[data-resumen-bajada]")!;
+      const resumenInicio = ficha.querySelector<HTMLElement>("[data-resumen-inicio]")!;
+      const reservarTexto = ficha.querySelector<HTMLElement>("[data-reservar-texto]")!;
+      const inicioConvocatoria = resumenInicio.textContent ?? "";
+      const mes = ficha.dataset.mes ?? "";
+      let actual = 0, horario = "";
+
+      // Solo se puede saltar al resumen si ya hay horario elegido.
+      const permitido = (k: number) => k < 2 || !!horario;
+      const ir = (k: number, enfocar = true) => {
+        if (k < 0 || k >= pasos.length || !permitido(k)) return;
+        const atras = k < actual;
+        actual = k;
+        pasos.forEach((p, j) => { p.classList.toggle("activo", j === k); p.classList.toggle("desde-atras", atras); p.inert = j !== k; });
+        laminas.forEach((l, j) => l.classList.toggle("activa", j === k));
+        puntos.forEach((b, j) => {
+          if (j === k) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+          b.classList.toggle("hecho", j < k);
+          b.disabled = !permitido(j);
+        });
+        anuncio.textContent = `Paso ${k + 1} de ${pasos.length}: ${pasos[k].querySelector("h3")?.textContent ?? ""}`;
+        if (enfocar) {
+          pasos[k].querySelector<HTMLElement>("h3")?.focus({ preventScroll: true });
+          const r = ficha.getBoundingClientRect();
+          if (r.top < 0) ficha.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+        }
+      };
+
+      ficha.querySelectorAll("[data-siguiente]").forEach((b) => b.addEventListener("click", () => ir(actual + 1)));
+      ficha.querySelectorAll("[data-anterior]").forEach((b) => b.addEventListener("click", () => ir(actual - 1)));
+      puntos.forEach((b, j) => b.addEventListener("click", () => ir(j)));
+
+      // El resumen cambia según la elección: inscripción al grupo que abre, aviso para otro día u orientación.
+      const elegir = (op: HTMLInputElement) => {
+        horario = op.value;
+        const tipo = op.dataset.tipo;
+        continuar.disabled = false;
+        pista.hidden = true;
+        reservar.dataset.inscribir = horario;
+        let texto = "", bajada = "", boton = "Quiero inscribirme";
+        if (tipo === "convocatoria") {
+          resumenHorario.textContent = horario;
+          resumenInicio.textContent = inicioConvocatoria;
+          bajada = `Te anotás en el ${op.dataset.grupo}, que empieza en ${mes}. Dejarnos tus datos no te compromete a pagar.`;
+          texto = `Hola, quiero inscribirme al curso de filosofía en el ${op.dataset.grupo} (${horario}), que abre en ${mes}.`;
+        } else if (tipo === "aviso") {
+          resumenHorario.textContent = horario;
+          resumenInicio.textContent = "Cuando abra este grupo";
+          bajada = `Te anotamos para el ${op.dataset.grupo} y te avisamos apenas abra. No te compromete a nada.`;
+          texto = `Hola, quiero que me avisen cuando abra el ${op.dataset.grupo} (${horario}) del curso de filosofía.`;
+          boton = "Quiero que me avisen";
+        } else {
+          resumenHorario.textContent = "Quiero orientación para elegir";
+          resumenInicio.textContent = inicioConvocatoria;
+          bajada = "Te escribimos para ayudarte a elegir el horario que mejor te quede.";
+          texto = "Hola, quiero inscribirme al curso de filosofía y necesito orientación para elegir el horario.";
+        }
+        resumenBajada.textContent = bajada;
+        reservarTexto.textContent = boton;
+        const url = new URL(consultar.href);
+        url.searchParams.set("text", texto);
+        consultar.href = url.toString();
+        puntos.forEach((b, j) => (b.disabled = !permitido(j)));
+      };
+      const opciones = [...ficha.querySelectorAll<HTMLInputElement>("[data-horario-opcion]")];
+      opciones.forEach((op) => op.addEventListener("change", () => op.checked && elegir(op)));
+      const preelegida = opciones.find((op) => op.checked);
+      if (preelegida) elegir(preelegida);
+
+      // Enlaces de otras secciones que abren la ficha en un paso (data-ficha-paso="1").
+      document.addEventListener("click", (e) => {
+        const a = (e.target as HTMLElement).closest<HTMLElement>("[data-ficha-paso]");
+        if (a) ir(Number(a.dataset.fichaPaso), false);
+      });
+
+      // Deslizar en pantallas táctiles: izquierda avanza, derecha retrocede.
+      let x0 = 0, y0 = 0;
+      const area = ficha.querySelector<HTMLElement>("[data-pasos]")!;
+      area.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      area.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        if (dx < 0 && (actual !== 1 || horario)) ir(actual + 1); else if (dx > 0) ir(actual - 1);
+      }, { passive: true });
+
+      ir(0, false);
+    });
+  }
+  document.addEventListener("astro:page-load", iniciarFicha);
+</script>
+
+<style>
+  .horarios { background: linear-gradient(180deg, transparent, var(--color-surface-brand-subtle) 30%, transparent); }
+
+  /* ── Ficha de herbario: papel arena, paspartú fino, lámina en la esquina ── */
+  .ficha {
+    --papel: var(--color-sand-50);
+    position: relative; isolation: isolate; overflow: hidden;
+    max-inline-size: 52rem; margin-inline: auto; padding: var(--space-24) var(--space-20) var(--space-32);
+    border-radius: var(--radius-superficie); background: var(--papel); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--sombra-superficie);
+  }
+  .ficha::after {
+    content: ""; position: absolute; inset: var(--space-8); z-index: -1; pointer-events: none;
+    border-radius: calc(var(--radius-superficie) - var(--space-8)); box-shadow: inset 0 0 0 1px var(--color-sand-200);
+  }
+  .laminas { position: absolute; inset-block-start: -40px; inset-inline-end: -60px; inline-size: min(52vw, 300px); aspect-ratio: 1; z-index: -1; }
+  .lamina { position: absolute; inset: 0; opacity: 0; scale: .96; rotate: 4deg; transition: opacity var(--duration-slower) var(--easing-gentle), scale var(--duration-slower) var(--easing-gentle), rotate var(--duration-slower) var(--easing-gentle); }
+  .lamina.activa { opacity: .9; scale: 1; rotate: 0deg; }
+  .lamina :global(.recorte) { inline-size: 100%; block-size: 100%; object-fit: contain; object-position: 100% 0; }
+  .ficha:not(.con-js) .lamina:first-child { opacity: .9; }
+
+  /* ── Barra de pasos ── */
+  .barra { display: grid; gap: var(--space-16); margin-block-end: var(--space-24); padding-inline-end: var(--space-96); }
+  .rotulo-ficha { margin: 0; font-family: var(--font-family-heading); font-style: italic; color: var(--color-sand-700); }
+  .puntos { display: flex; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+  .puntos li { flex: 1; }
+  .ficha:not(.con-js) .puntos { display: none; }
+  .punto {
+    position: relative; inline-size: 100%; min-block-size: 44px; display: flex; align-items: center; gap: var(--space-8);
+    padding: var(--space-12) 0 var(--space-8); border: 0; background: none; cursor: pointer; font: inherit; text-align: start;
+    color: var(--color-sand-600); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default);
+  }
+  /* Línea de progreso arriba de cada paso. */
+  .punto::before { content: ""; position: absolute; inset: 0 0 auto; block-size: 2px; border-radius: var(--radius-full); background: var(--color-sand-200); }
+  .punto::after { content: ""; position: absolute; inset: 0 0 auto; block-size: 2px; border-radius: var(--radius-full); background: var(--color-petrol-700); transform: scaleX(0); transform-origin: left; transition: transform var(--duration-slow) var(--easing-gentle); }
+  .punto.hecho::after, .punto[aria-current="step"]::after { transform: scaleX(1); }
+  .punto-num {
+    display: grid; place-items: center; flex: none; inline-size: 24px; block-size: 24px; border-radius: 50%;
+    box-shadow: inset 0 0 0 1px currentColor; font-size: var(--font-size-label-small);
+  }
+  .punto[aria-current="step"] { color: var(--color-petrol-800); font-weight: var(--font-weight-medium); }
+  .punto[aria-current="step"] .punto-num { background: var(--color-petrol-700); color: var(--color-text-inverse); box-shadow: none; }
+  .punto.hecho { color: var(--color-petrol-700); }
+  .punto:disabled { cursor: default; opacity: .55; }
+  .punto:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; border-radius: var(--radius-xs); }
+
+  /* ── Pasos: solo el activo, con entrada suave hacia el costado ── */
+  .ficha.con-js .pasos { display: grid; }
+  .ficha.con-js .paso { grid-area: 1 / 1; visibility: hidden; opacity: 0; translate: var(--space-24) 0; transition: opacity var(--duration-slow) var(--easing-gentle), translate var(--duration-slow) var(--easing-gentle), visibility 0s linear var(--duration-slow); }
+  .ficha.con-js .paso.desde-atras:not(.activo) { translate: calc(var(--space-24) * -1) 0; }
+  .ficha.con-js .paso.activo { visibility: visible; opacity: 1; translate: 0 0; transition-delay: 60ms, 60ms, 0s; }
+  .ficha:not(.con-js) .paso + .paso { margin-block-start: var(--space-48); }
+  .paso { display: grid; gap: var(--space-16); align-content: start; }
+
+  /* Aviso de convocatoria: un punto que late suave junto al texto. */
+  .convocatoria {
+    justify-self: start; display: inline-flex; align-items: center; gap: var(--space-8); margin: 0;
+    padding: var(--space-4) var(--space-12); border-radius: var(--radius-full);
+    background: var(--color-green-50); color: var(--color-green-700); box-shadow: inset 0 0 0 1px var(--color-green-100);
+    font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium);
+  }
+  .convocatoria.cerrada { background: var(--color-sand-100); color: var(--color-sand-700); box-shadow: inset 0 0 0 1px var(--color-sand-200); }
+  .cupos { font-weight: var(--font-weight-regular); }
+  .punto-vivo { inline-size: 8px; block-size: 8px; border-radius: 50%; background: currentColor; }
+  @media (prefers-reduced-motion: no-preference) { .convocatoria:not(.cerrada) .punto-vivo { animation: latir 2.4s ease-in-out infinite; } }
+  @keyframes latir { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 18%, transparent); } }
+  .opcion-aviso:not(:has(input:checked)) .dia, .opcion-aviso:not(:has(input:checked)) .hora { color: var(--color-text-secondary); }
+  .numero { margin: 0; font-family: var(--font-family-heading); font-style: italic; font-size: var(--font-size-heading-h3); line-height: 1; color: var(--color-sand-500); }
+  .paso h3 { max-inline-size: 16ch; font-weight: var(--font-weight-regular); font-size: var(--font-size-heading-h2); line-height: var(--line-height-heading-h2); }
+  .paso h3:focus { outline: none; }
+  .bajada { max-inline-size: 42ch; color: var(--color-text-secondary); }
+
+  /* Paso 1 */
+  .datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); margin: var(--space-8) 0 0; padding: 0; list-style: none; }
+  .datos li {
+    display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-12); align-items: center;
+    padding: var(--space-12) var(--space-16); border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-surface-card) 70%, transparent); box-shadow: inset 0 0 0 1px var(--color-sand-200);
+  }
+  .dato-icono { grid-row: span 2; display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: 50%; background: var(--color-sand-100); color: var(--color-petrol-700); }
+  .dato-rotulo { font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
+  .dato-valor { font-weight: var(--font-weight-medium); }
+  .precios { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-16); padding-block: var(--space-16); border-block: 1px solid var(--color-sand-200); }
+  .precio-rotulo { color: var(--color-text-secondary); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); }
+  .precio-valor { font-family: var(--font-family-heading); font-size: var(--font-size-display-number); line-height: var(--line-height-display-number); letter-spacing: var(--tracking-display-number); }
+  .precio-valor.menor { font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); margin-block-start: var(--space-8); }
+  .precio-usd { color: var(--color-text-secondary); font-size: var(--font-size-body-small); }
+  .incluye-titulo { font-weight: var(--font-weight-medium); margin-block-end: var(--space-8); }
+  .incluye ul { display: flex; flex-wrap: wrap; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+  .incluye li {
+    display: inline-flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-12); border-radius: var(--radius-full);
+    background: var(--color-green-50); box-shadow: inset 0 0 0 1px var(--color-green-100);
+    font-size: var(--font-size-label-default); line-height: var(--line-height-label-default);
+  }
+  .incluye :global(.icono) { color: var(--color-text-success); }
+
+  /* Paso 2: horarios como tarjetas de radio */
+  .eleccion { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .opciones { display: grid; gap: var(--space-12); }
+  .opcion {
+    position: relative; display: grid; gap: var(--space-2); align-content: start;
+    padding: var(--space-16) var(--space-48) var(--space-16) var(--space-20);
+    border-radius: var(--radius-card-inner); background: var(--color-surface-card);
+    box-shadow: inset 0 0 0 1.5px var(--color-sand-200); cursor: pointer;
+    transition: box-shadow var(--duration-fast) var(--easing-standard), background-color var(--duration-fast) var(--easing-standard);
+  }
+  .opcion:hover { box-shadow: inset 0 0 0 1.5px var(--color-sand-400); }
+  .opcion:has(input:checked) { background: var(--color-surface-brand-subtle); box-shadow: inset 0 0 0 2px var(--color-border-brand), var(--shadow-subtle); }
+  .opcion:has(input:focus-visible) { outline: var(--border-width-focus) solid var(--color-border-focus); outline-offset: 2px; }
+  .opcion input { position: absolute; inset-block-start: var(--space-16); inset-inline-end: var(--space-16); width: var(--icon-md); height: var(--icon-md); margin: 0; accent-color: var(--color-action-primary); }
+  .opcion-dudas { background: transparent; }
+  .nota {
+    justify-self: start; margin-block-end: var(--space-4); padding: var(--space-2) var(--space-12); border-radius: var(--radius-full);
+    background: var(--color-action-accent-hover); color: var(--color-text-inverse);
+    font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium);
+  }
+  .dia { font-family: var(--font-family-heading); font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); }
+  .dia.menor { font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); white-space: nowrap; }
+  .punto-texto { white-space: nowrap; }
+  .hora { font-weight: var(--font-weight-medium); white-space: nowrap; }
+  .franja { color: var(--color-text-secondary); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
+  .estado {
+    justify-self: start; margin-block-start: var(--space-8); white-space: nowrap; display: inline-flex; align-items: center; gap: var(--space-8);
+    padding: var(--space-2) var(--space-12); border-radius: var(--radius-full);
+    font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium);
+  }
+  .estado::before { content: ""; width: 8px; height: 8px; border-radius: var(--radius-full); background: currentColor; }
+  .estado-abierto { background: var(--color-green-100); color: var(--color-text-success); }
+  .estado-proximo { background: var(--color-sand-100); color: var(--color-text-warning); }
+  .estado-por-confirmar { background: var(--color-surface-muted); color: var(--color-text-secondary); }
+  .aviso-apertura {
+    display: flex; gap: var(--space-12); align-items: flex-start; margin: 0; padding: var(--space-16); border-radius: var(--radius-card-inner);
+    background: color-mix(in srgb, var(--color-sand-100) 70%, transparent); color: var(--color-text-secondary);
+    font-size: var(--font-size-body-small); line-height: var(--line-height-body-small);
+  }
+  .aviso-apertura :global(.icono) { flex: none; color: var(--color-icon-brand); }
+  .pista { margin: 0; text-align: end; color: var(--color-text-secondary); font-size: var(--font-size-label-small); }
+  .ficha:not(.con-js) .pista, .ficha:not(.con-js) .acciones { display: none; }
+
+  /* Paso 3: resumen */
+  .resumen { display: grid; margin: 0; border-block-start: 1px solid var(--color-sand-200); }
+  .resumen div { display: flex; justify-content: space-between; gap: var(--space-16); padding-block: var(--space-12); border-block-end: 1px solid var(--color-sand-200); }
+  .resumen dt { color: var(--color-text-secondary); }
+  .resumen dd { margin: 0; text-align: end; font-weight: var(--font-weight-medium); }
+  .resumen dd span { font-weight: var(--font-weight-regular); color: var(--color-text-secondary); }
+  .cierre { display: flex; flex-wrap: wrap; gap: var(--space-12); margin-block-start: var(--space-8); }
+
+  /* Navegación */
+  .acciones { display: flex; justify-content: space-between; align-items: center; gap: var(--space-12); margin-block-start: var(--space-8); }
+  .atras {
+    display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: 44px; padding: 0 var(--space-4);
+    border: 0; background: none; cursor: pointer; font: inherit; color: var(--color-text-secondary);
+  }
+  .atras:hover { color: var(--color-text-primary); }
+  .atras:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; border-radius: var(--radius-xs); }
+  .atras :global(.volver) { rotate: 180deg; }
+
+  @media (max-width: 599px) {
+    .datos { grid-template-columns: 1fr; }
+    .punto-texto { display: none; }
+    .punto[aria-current="step"] .punto-texto { display: inline; }
+    .cierre :global(a), .cierre :global(button) { flex: 1 1 100%; }
+  }
+  @media (min-width: 768px) {
+    .ficha { padding: var(--space-40) var(--space-48) var(--space-48); }
+    .laminas { inline-size: 340px; inset-block-start: -50px; inset-inline-end: -70px; }
+    .barra { padding-inline-end: 220px; }
+    .opcion {
+      grid-template-columns: 7.5rem 1fr auto; grid-template-areas: "dia hora estado" "dia franja estado";
+      column-gap: var(--space-24); align-items: center;
+    }
+    .opcion input { inset-block-start: 50%; translate: 0 -50%; }
+    .dia { grid-area: dia; } .hora { grid-area: hora; } .franja { grid-area: franja; }
+    .estado { grid-area: estado; margin: 0; margin-inline-end: var(--space-16); }
+    .nota { position: absolute; inset-block-start: calc(var(--space-12) * -1); inset-inline-start: var(--space-20); margin: 0; }
+    .opcion-dudas { grid-template-areas: "dia franja estado"; }
+    .opciones { gap: var(--space-16); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lamina, .ficha.con-js .paso, .punto::after { transition: none; }
+  }
+</style>

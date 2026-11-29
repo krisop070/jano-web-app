@@ -1,0 +1,26 @@
+---
+// Ilustración pictórica a sangre (ver lib/paisaje.ts). Llena su contenedor; es decorativa.
+import { escena, type Escena, type Formato } from "../../lib/paisaje";
+
+interface Props {
+  escena: Escena;
+  formato?: Formato;
+  semilla?: number;
+  class?: string;
+}
+
+const { escena: nombre, formato = "vertical", semilla = 1, class: clase } = Astro.props;
+const { viewBox, contenido } = escena(nombre, formato, semilla);
+---
+<svg
+  class:list={["paisaje", clase]}
+  viewBox={viewBox}
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+  focusable="false"
+  set:html={contenido}
+/>
+
+<style>
+  .paisaje { display: block; width: 100%; height: 100%; }
+</style>

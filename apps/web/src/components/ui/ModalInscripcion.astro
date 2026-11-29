@@ -1,0 +1,88 @@
+---
+// Modal de inscripción (<dialog> nativo: foco atrapado, Esc para cerrar, foco devuelto al botón que lo abrió).
+// Se abre con cualquier elemento [data-inscribir="…"]: el valor define el título y el horario preseleccionado.
+import FormularioInscripcion from "./FormularioInscripcion.astro";
+import Icon from "./Icon.astro";
+---
+<dialog class="modal" aria-labelledby="modal-titulo" data-modal>
+  <div class="contenido">
+    <header class="cabecera">
+      <div>
+        <h2 id="modal-titulo" data-modal-titulo>Quiero inscribirme</h2>
+        <p class="subtitulo" data-modal-subtitulo hidden></p>
+      </div>
+      <button class="cerrar" type="button" data-cerrar-modal>
+        <span class="sr-only">Cerrar</span>
+        <Icon nombre="x" tamano="lg" />
+      </button>
+    </header>
+    <FormularioInscripcion prefijo="modal" />
+  </div>
+</dialog>
+
+<script>
+  import "../../scripts/inscripcion";
+</script>
+
+<style>
+  /* Abrir y cerrar con transiciones (interrumpibles): entra en 250 ms y sale en 150 ms, ambos con ease-out.
+     display/overlay con allow-discrete mantienen el diálogo visible mientras se anima la salida.
+     Navegadores sin soporte: abre y cierra igual, sin animar la salida. */
+  .modal {
+    --modal-desde: translateY(var(--space-8)) scale(0.97);
+    width: min(100% - 2 * var(--space-16), 34rem);
+    max-height: calc(100dvh - 2 * var(--space-16));
+    padding: 0; border: 0; border-radius: var(--radius-superficie);
+    background: var(--color-surface-card); color: var(--color-text-primary);
+    box-shadow: var(--shadow-overlay);
+    overflow: auto; overscroll-behavior: contain;
+    opacity: 0;
+    transform: var(--modal-desde);
+    transition:
+      opacity var(--duration-fast) var(--easing-gentle),
+      transform var(--duration-fast) var(--easing-gentle),
+      overlay var(--duration-fast) allow-discrete,
+      display var(--duration-fast) allow-discrete;
+  }
+  .modal[open] { opacity: 1; transform: none; transition-duration: var(--duration-base); }
+  @starting-style {
+    .modal[open] { opacity: 0; transform: var(--modal-desde); }
+  }
+
+  .modal::backdrop {
+    background: color-mix(in srgb, var(--color-petrol-800) 45%, transparent);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    transition:
+      opacity var(--duration-fast) var(--easing-gentle),
+      overlay var(--duration-fast) allow-discrete,
+      display var(--duration-fast) allow-discrete;
+  }
+  .modal[open]::backdrop { opacity: 1; transition-duration: var(--duration-base); }
+  @starting-style {
+    .modal[open]::backdrop { opacity: 0; }
+  }
+
+  /* Movimiento reducido: solo fundido, sin desplazamiento ni escala. */
+  @media (prefers-reduced-motion: reduce) {
+    .modal { --modal-desde: none; }
+    .modal, .modal::backdrop { transition-duration: var(--duration-fast) !important; }
+  }
+  .contenido { display: grid; gap: var(--space-24); padding: var(--space-24); }
+  .cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-16); }
+  .cabecera .eyebrow { margin-block-end: var(--space-4); }
+  h2 { font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); text-wrap: balance; }
+  .subtitulo { margin-block-start: var(--space-4); color: var(--color-text-secondary); font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); }
+  .cerrar {
+    display: grid; place-items: center; flex: none; width: var(--touch-min); height: var(--touch-min);
+    border: 0; border-radius: var(--radius-full); background: var(--color-surface-subtle); color: var(--color-text-primary); cursor: pointer;
+    transition:
+      transform var(--duration-fast) var(--easing-gentle),
+      background-color var(--duration-fast) var(--easing-standard);
+  }
+  .cerrar:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .cerrar:hover { background: var(--color-surface-muted); }
+  }
+  @media (min-width: 768px) { .contenido { padding: var(--space-40); } }
+</style>

@@ -1,0 +1,334 @@
+---
+// Además del curso: una sala con cuadros colgados en la pared y un escritorio real debajo.
+// Al hacer clic en un cuadro (o tocarlo) los cuadros se desvanecen y su texto aparece en el centro de la pared;
+// los cuadros vecinos se asoman por los bordes. Con mouse, se cierra al sacar el cursor de la franja de los cuadros.
+import { Image } from "astro:assets";
+import Suite from "../ui/Suite.astro";
+import type { Pieza } from "../../lib/suite";
+
+// Cada actividad sin foto muestra una lámina de la suite clásico-botánica.
+const lamina: Record<string, Pieza> = { charlas: "dialogo", lectura: "lector", ajedrez: "libro", astronomia: "pergamino", historia: "egipto", yoga: "loto" };
+import Icon from "../ui/Icon.astro";
+import { ademas } from "../../content/curso";
+import salaEscritorio from "../../assets/sala-escritorio.png";
+---
+<div class="sala" data-sala data-revelar>
+  <div class="cabecera">
+    <div class="texto">
+      <p class="eyebrow">{ademas.antetitulo}</p>
+      <h3>{ademas.titulo}</h3>
+      <p class="nota">{ademas.nota}</p>
+    </div>
+    <div class="controles">
+      <button type="button" class="control" data-dir="-1" aria-label="Anterior"><Icon nombre="chevron-down" tamano="md" class="izq" /></button>
+      <button type="button" class="control" data-dir="1" aria-label="Siguiente"><Icon nombre="chevron-down" tamano="md" class="der" /></button>
+      <button type="button" class="control" data-cerrar hidden aria-label="Cerrar"><Icon nombre="x" tamano="md" /></button>
+    </div>
+  </div>
+
+  <div class="escenario">
+    <ul class="cuadros" role="list" aria-label="Actividades opcionales">
+      {ademas.actividades.map((a, i) => (
+        <li>
+          <button type="button" class:list={["cuadro", `tono-${a.tipo}`]} data-abrir={i} aria-controls={`actividad-${a.tipo}`} aria-expanded="false">
+            {a.proximamente && <span class="pronto">Próximamente</span>}
+            <span class="cuadro-titulo">{a.titulo}</span>
+            <span class="cuadro-texto">{a.texto}</span>
+            {a.imagen
+              ? <span class="cuadro-imagen con-foto"><Image src={a.imagen} alt={a.alt ?? ""} widths={[320, 480, 640]} sizes="20rem" /></span>
+              : <span class="cuadro-imagen con-lamina" aria-hidden="true"><Suite pieza={lamina[a.tipo]} ancho={480} sizes="20rem" /></span>}
+            <span class="pista" aria-hidden="true"><Icon nombre="plus" tamano="sm" /></span>
+          </button>
+        </li>
+      ))}
+    </ul>
+
+    <div class="detalle">
+      <button type="button" class="asomo izq" data-asomo tabindex="-1" aria-hidden="true"></button>
+      {ademas.actividades.map((a) => (
+        <section id={`actividad-${a.tipo}`} class:list={["panel", `tono-${a.tipo}`]} hidden aria-labelledby={`actividad-${a.tipo}-titulo`}>
+          {a.imagen && <div class="foto-fondo" aria-hidden="true"><Image src={a.imagen} alt="" widths={[768, 1280]} sizes="80vw" /></div>}
+          <div class="revelado">
+            {a.proximamente && <span class="pronto en-detalle">Próximamente</span>}
+            <h4 id={`actividad-${a.tipo}-titulo`} tabindex="-1">{a.titulo}</h4>
+            <p>{a.detalle}</p>
+          </div>
+        </section>
+      ))}
+      <button type="button" class="asomo der" data-asomo tabindex="-1" aria-hidden="true"></button>
+    </div>
+  </div>
+
+  <Image src={salaEscritorio} alt="" class="mueble" widths={[768, 1280, 1536]} sizes="(min-width: 768px) 60vw, 100vw" loading="lazy" />
+</div>
+
+<style>
+  /* ── La sala: una pantalla de alto, a sangre, con la pared del sitio ── */
+  .sala {
+    --borde: max(var(--grid-margin), calc(50vw - var(--grid-max-width) / 2));
+    --alto-cuadro: clamp(13rem, 32svh, 18rem);
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; grid-template-rows: auto auto 1fr; grid-template-columns: minmax(0, 1fr); align-content: start;
+    margin-inline: calc(50% - 50vw);
+    block-size: clamp(40rem, calc(100svh - var(--alto-header)), 56rem);
+    padding-block-start: var(--space-32);
+    background: radial-gradient(ellipse 90% 80% at 50% 42%, color-mix(in srgb, var(--color-neutral-0) 80%, transparent), transparent);
+  }
+
+  /* Encabezado centrado; en escritorio los controles a la derecha, en móvil debajo de los cuadros. */
+  .cabecera { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: var(--space-16); padding-inline: var(--borde); }
+  .texto { grid-column: 2; display: grid; justify-items: center; gap: var(--space-4); text-align: center; }
+  .texto h3::after { content: ""; display: block; inline-size: var(--regla-ancho); block-size: 3px; margin: var(--space-8) auto 0; border-radius: var(--radius-full); background: var(--regla-color); }
+  .texto .eyebrow { margin: 0; }
+  .nota { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-secondary); }
+  .controles { grid-column: 3; justify-self: end; display: flex; gap: var(--space-8); }
+  .control {
+    display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%; cursor: pointer;
+    border: 1px solid var(--color-border-default); background: var(--color-surface-card); color: var(--color-text-primary);
+    box-shadow: var(--shadow-subtle);
+  }
+  .control:disabled { opacity: .4; cursor: default; }
+  .control[hidden] { display: none; }
+  .control :global(.izq) { rotate: 90deg; }
+  .control :global(.der) { rotate: -90deg; }
+
+  /* ── Cuadros colgados ── */
+  .escenario { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .cuadros, .detalle { grid-area: 1 / 1; }
+  .cuadros {
+    display: flex; gap: clamp(var(--space-20), 5vw, var(--space-96)); margin: 0; list-style: none;
+    padding: var(--space-24) var(--borde) var(--space-48);
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--borde); scrollbar-width: none;
+    transition: opacity var(--duration-base) var(--easing-standard), scale var(--duration-base) var(--easing-standard), visibility 0s linear;
+  }
+  .cuadros::-webkit-scrollbar { display: none; }
+  .cuadros li { flex: none; scroll-snap-align: start; }
+  .cuadro {
+    position: relative; display: grid; grid-template-rows: auto auto 1fr; justify-items: center; align-content: start;
+    block-size: var(--alto-cuadro); aspect-ratio: 23 / 31; padding: calc(var(--alto-cuadro) * 0.1) var(--space-12) 0; overflow: hidden;
+    border: 0; border-radius: var(--radius-xs); cursor: pointer; text-align: center; color: inherit; font: inherit;
+    background: var(--color-surface-card);
+    box-shadow:
+      0 42px 34px -30px color-mix(in srgb, var(--color-neutral-900) 34%, transparent),
+      0 20px 56px -12px color-mix(in srgb, var(--color-neutral-900) 10%, transparent);
+    transition: translate var(--duration-base) var(--easing-standard);
+  }
+  .cuadro:hover { translate: 0 calc(var(--space-8) * -1); }
+  .cuadro:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 4px; }
+  .cuadro-titulo { position: relative; z-index: 1; font-family: var(--font-family-heading); font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); color: var(--color-text-primary); }
+  .cuadro-texto { position: relative; z-index: 1; margin-block-start: var(--space-4); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); text-wrap: balance; }
+  /* La imagen ocupa toda la parte de abajo y se funde con el blanco, como una foto impresa. */
+  .cuadro-imagen {
+    position: absolute; inset: 34% 0 0; display: grid; place-items: end center; padding: 0 12% 18%;
+    background: linear-gradient(180deg, transparent, var(--tono) 46%);
+  }
+  /* Lámina de la suite: ocupa la parte de abajo; su papel blanco se funde con la tarjeta (multiply) y se desvanece hacia el título. */
+  .cuadro-imagen.con-lamina { padding: 0; background: none; display: block; }
+  .cuadro-imagen.con-lamina :global(.suite) {
+    inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 62%;
+    -webkit-mask-image: linear-gradient(180deg, transparent, black 34%); mask-image: linear-gradient(180deg, transparent, black 34%);
+  }
+  /* Foto real: ocupa la parte de abajo y se funde con el blanco de arriba, así el título se lee siempre. */
+  .cuadro-imagen.con-foto { padding: 0; background: none; place-items: stretch; }
+  .cuadro-imagen.con-foto :global(img) {
+    inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 42%;
+    -webkit-mask-image: linear-gradient(180deg, transparent, black 38%); mask-image: linear-gradient(180deg, transparent, black 38%);
+  }
+  /* Pista sutil de que el cuadro se puede abrir. */
+  .pista {
+    position: absolute; inset-inline-end: var(--space-12); inset-block-end: var(--space-12);
+    display: grid; place-items: center; inline-size: var(--space-32); block-size: var(--space-32); border-radius: 50%;
+    background: color-mix(in srgb, var(--color-surface-card) 80%, transparent); color: var(--color-text-secondary);
+    box-shadow: inset 0 0 0 1px var(--color-border-default);
+  }
+  .tono-charlas { --tono: var(--color-terracota-100); --tinta: var(--color-terracota-600); }
+  .tono-yoga { --tono: var(--color-green-100); --tinta: var(--color-green-700); }
+  /* Sello "Próximamente" */
+  .pronto {
+    position: absolute; z-index: 2; inset-block-start: var(--space-12); inset-inline-start: var(--space-12);
+    padding: var(--space-2) var(--space-12); border-radius: var(--radius-full);
+    background: var(--color-surface-card); color: var(--color-green-700); box-shadow: inset 0 0 0 1px var(--color-green-200);
+    font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium);
+  }
+  .pronto.en-detalle { position: static; justify-self: center; }
+  .cuadro:has(.pronto) .cuadro-titulo { margin-block-start: var(--space-12); }
+  .tono-lectura { --tono: var(--color-sand-100); --tinta: var(--color-sand-700); }
+  .tono-ajedrez { --tono: var(--color-neutral-100); --tinta: var(--color-neutral-700); }
+  .tono-astronomia { --tono: var(--color-petrol-100); --tinta: var(--color-petrol-700); }
+  .tono-historia { --tono: var(--color-sand-200); --tinta: var(--color-sand-800); }
+
+  /* ── Detalle: los cuadros se desvanecen y el texto aparece en el centro de la pared ── */
+  .detalle { position: relative; block-size: calc(var(--alto-cuadro) + var(--space-48) + var(--space-24)); visibility: hidden; pointer-events: none; }
+  .sala.abierta .cuadros { opacity: 0; scale: .96; visibility: hidden; transition-delay: 0s, 0s, var(--duration-base); }
+  .sala.abierta .detalle { visibility: visible; pointer-events: auto; }
+  .panel { position: absolute; inset: 0; display: grid; place-items: center; padding-block-end: var(--space-24); }
+  .panel[hidden] { display: none; }
+  /* Detalle con foto: la imagen de fondo, fundida en la pared, y un velo de color detrás del texto. */
+  .foto-fondo {
+    position: absolute; inset: 0 var(--borde) var(--space-24); overflow: hidden; border-radius: var(--radius-md);
+    -webkit-mask-image: radial-gradient(closest-side, black 35%, transparent 100%);
+    mask-image: radial-gradient(closest-side, black 35%, transparent 100%);
+    animation: aparecer var(--duration-slower) var(--easing-gentle) both;
+  }
+  .foto-fondo :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 45%; opacity: .6; }
+  .foto-fondo + .revelado {
+    position: relative;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-sand-50) 96%, transparent) 55%, color-mix(in srgb, var(--tono) 85%, transparent) 78%, transparent);
+  }
+  .revelado {
+    display: grid; justify-items: center; gap: var(--space-12); max-inline-size: min(34rem, 100% - 2 * var(--space-96)); text-align: center;
+    padding: var(--space-48) var(--space-96);
+    /* La luz de color va detrás del texto. */
+    background: radial-gradient(closest-side, var(--tono), color-mix(in srgb, var(--tono) 45%, transparent) 60%, transparent);
+    animation: aparecer var(--duration-slow) var(--easing-gentle) both;
+  }
+  .revelado h4 { font-weight: var(--font-weight-regular); font-size: var(--font-size-heading-h2); line-height: var(--line-height-heading-h2); animation: subir var(--duration-slow) var(--easing-gentle) 80ms both; }
+  .revelado h4:focus { outline: none; }
+  .revelado p { max-inline-size: 32ch; font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); color: var(--color-text-secondary); text-wrap: pretty; animation: subir var(--duration-slow) var(--easing-gentle) 160ms both; }
+
+  /* Los cuadros vecinos se asoman en los bordes, como en una pared más larga. */
+  .asomo {
+    position: absolute; inset-block-start: var(--space-24); z-index: 1; padding: 0; border: 0; background: none; cursor: pointer;
+    transition: translate var(--duration-slow) var(--easing-gentle);
+  }
+  .asomo .cuadro { pointer-events: none; }
+  .asomo.izq { inset-inline-start: 0; translate: calc(-100% + var(--space-96)) 0; }
+  .asomo.der { inset-inline-end: 0; translate: calc(100% - var(--space-96)) 0; }
+  .sala:not(.abierta) .asomo.izq { translate: -110% 0; }
+  .sala:not(.abierta) .asomo.der { translate: 110% 0; }
+  .asomo:empty { display: none; }
+
+  /* ── El escritorio real: abajo y al centro, con los bordes fundidos en la pared ── */
+  .sala :global(.mueble) {
+    position: absolute; z-index: -1; inset-block-end: 0; inset-inline-start: 50%; translate: -50% 0;
+    block-size: 40%; inline-size: auto; max-inline-size: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 24%, black 76%, transparent), linear-gradient(to bottom, transparent, black 30%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent, black 24%, black 76%, transparent), linear-gradient(to bottom, transparent, black 30%);
+    mask-composite: intersect;
+  }
+
+  @keyframes aparecer { from { opacity: 0; scale: .94; } }
+  @keyframes subir { from { opacity: 0; translate: 0 var(--space-12); } }
+
+  /* Móvil: sin cuadros asomados; el texto, centrado y con menos margen. */
+  @media (max-width: 767px) {
+    /* El encabezado se "disuelve" en la grilla de la sala para poder llevar los controles abajo. */
+    .cabecera { display: contents; }
+    .texto { grid-row: 1; grid-column: 1; padding-inline: var(--borde); }
+    .escenario { grid-column: 1; }
+    .escenario { grid-row: 2; }
+    .controles { grid-row: 3; grid-column: 1; justify-self: center; align-self: start; position: relative; z-index: 1; }
+    .revelado { max-inline-size: calc(100% - 2 * var(--borde)); padding: var(--space-32) var(--space-24); }
+    .asomo { display: none; }
+  }
+  @media (min-width: 768px) {
+    .sala { padding-block-start: var(--space-48); }
+    .sala :global(.mueble) { block-size: 50%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cuadro, .cuadros, .asomo { transition: none; }
+    .cuadro:hover { translate: none; }
+    .revelado, .revelado h4, .revelado p { animation: none; }
+  }
+</style>
+
+<script>
+  // Se abre solo con clic (o toque / Enter). Si se abrió con el mouse, se cierra al sacar el cursor de la franja de los cuadros.
+  // Clic en un cuadro asomado cambia de actividad. La ✕ o Escape cierran.
+  function iniciar() {
+    document.querySelectorAll<HTMLElement>("[data-sala]").forEach((sala) => {
+      if (sala.dataset.listo) return;
+      sala.dataset.listo = "1";
+      const lista = sala.querySelector<HTMLElement>(".cuadros")!;
+      const escenario = sala.querySelector<HTMLElement>(".escenario")!;
+      const cuadros = [...sala.querySelectorAll<HTMLButtonElement>("[data-abrir]")];
+      const paneles = [...sala.querySelectorAll<HTMLElement>(".panel")];
+      const [anterior, siguiente] = sala.querySelectorAll<HTMLButtonElement>("[data-dir]");
+      const cerrar = sala.querySelector<HTMLButtonElement>("[data-cerrar]")!;
+      const asomos = [...sala.querySelectorAll<HTMLButtonElement>("[data-asomo]")];
+      const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const conMouse = matchMedia("(hover: hover) and (pointer: fine)");
+      let activo = -1;
+      let porCursor = false;
+
+      const estado = () => {
+        if (activo >= 0) {
+          anterior.disabled = activo === 0;
+          siguiente.disabled = activo === cuadros.length - 1;
+          return;
+        }
+        anterior.disabled = lista.scrollLeft < 8;
+        siguiente.disabled = lista.scrollLeft + lista.clientWidth >= lista.scrollWidth - 8;
+        anterior.hidden = siguiente.hidden = lista.scrollWidth <= lista.clientWidth + 8;
+      };
+
+      const copiar = (boton: HTMLButtonElement, i: number) => {
+        boton.replaceChildren();
+        delete boton.dataset.destino;
+        if (i < 0 || i >= cuadros.length) return;
+        const envoltura = document.createElement("span");
+        // Copiar clase y atributos de estilo (incluye el atributo de alcance de Astro).
+        [...cuadros[i].attributes].forEach((at) => { if (at.name === "class" || at.name.startsWith("data-astro")) envoltura.setAttribute(at.name, at.value); });
+        envoltura.innerHTML = cuadros[i].innerHTML;
+        boton.append(envoltura);
+        boton.dataset.destino = String(i);
+      };
+
+      const abrir = (i: number, enfocar: boolean) => {
+        if (i === activo) return;
+        activo = i;
+        sala.classList.add("abierta");
+        paneles.forEach((p, j) => (p.hidden = j !== i));
+        cuadros.forEach((c, j) => c.setAttribute("aria-expanded", String(j === i)));
+        copiar(asomos[0], i - 1);
+        copiar(asomos[1], i + 1);
+        cerrar.hidden = false;
+        anterior.hidden = siguiente.hidden = false;
+        estado();
+        if (enfocar) paneles[i].querySelector<HTMLElement>("h4")?.focus({ preventScroll: true });
+      };
+
+      const cerrarDetalle = (devolverFoco: boolean) => {
+        if (activo < 0) return;
+        const volver = cuadros[activo];
+        sala.classList.remove("abierta");
+        cuadros.forEach((c) => c.setAttribute("aria-expanded", "false"));
+        activo = -1;
+        porCursor = false;
+        cerrar.hidden = true;
+        setTimeout(() => { if (activo < 0) paneles.forEach((p) => (p.hidden = true)); }, reducido ? 0 : 250);
+        estado();
+        if (devolverFoco) volver.focus({ preventScroll: true });
+      };
+
+      cuadros.forEach((c, i) => {
+        // e.detail > 0: clic con el mouse (no teclado). Así sabemos si cerrarlo al sacar el cursor.
+        c.addEventListener("click", (e) => { porCursor = conMouse.matches && e.detail > 0; abrir(i, !porCursor); });
+      });
+      asomos.forEach((a) => {
+        a.addEventListener("click", () => a.dataset.destino && abrir(Number(a.dataset.destino), false));
+      });
+      // Abierto con el cursor: se cierra al salir del escenario o de la franja de los cuadros (±16px), sin tener que alejarse.
+      escenario.addEventListener("pointerleave", () => { if (porCursor) cerrarDetalle(false); });
+      escenario.addEventListener("pointermove", (e) => {
+        if (!porCursor) return;
+        const r = lista.getBoundingClientRect(), cs = getComputedStyle(lista);
+        const arriba = r.top + parseFloat(cs.paddingTop) - 16, abajo = r.bottom - parseFloat(cs.paddingBottom) + 16;
+        if (e.clientY < arriba || e.clientY > abajo) cerrarDetalle(false);
+      });
+      cerrar.addEventListener("click", () => cerrarDetalle(true));
+      [anterior, siguiente].forEach((b) => b.addEventListener("click", () => {
+        const dir = Number(b.dataset.dir);
+        if (activo >= 0) { porCursor = false; return abrir(Math.min(cuadros.length - 1, Math.max(0, activo + dir)), true); }
+        const paso = (cuadros[0]?.offsetWidth ?? 240) + parseFloat(getComputedStyle(lista).columnGap || "24");
+        lista.scrollBy({ left: dir * paso, behavior: reducido ? "auto" : "smooth" });
+      }));
+      sala.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarDetalle(true); });
+      lista.addEventListener("scroll", estado, { passive: true });
+      new ResizeObserver(estado).observe(lista);
+      estado();
+    });
+  }
+  document.addEventListener("astro:page-load", iniciar);
+</script>

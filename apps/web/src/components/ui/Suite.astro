@@ -1,0 +1,13 @@
+---
+// Lámina de la suite clásico-botánica. Decorativa (alt vacío).
+// El papel de la imagen es casi blanco: con `multiply` se funde con cualquier fondo claro del sitio.
+import { Image } from "astro:assets";
+import { suite, type Pieza } from "../../lib/suite";
+interface Props { pieza: Pieza; class?: string; ancho?: number; sizes?: string }
+const { pieza, class: clase, ancho = 480, sizes } = Astro.props;
+---
+<Image src={suite[pieza]} alt="" class:list={["suite", clase]} widths={[ancho / 2, ancho, ancho * 2]} sizes={sizes ?? `${ancho}px`} loading="lazy" decoding="async" />
+
+<style>
+  .suite { display: block; mix-blend-mode: multiply; pointer-events: none; user-select: none; }
+</style>

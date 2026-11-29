@@ -1,0 +1,335 @@
+---
+// El curso (#el-curso): la narrativa "así se vive Jano" en cinco momentos y un cierre práctico.
+// Tres escenas de fotos tipo polaroid, superpuestas e inclinadas, con pequeñas láminas botánicas alrededor.
+import { Image } from "astro:assets";
+import Suite from "../ui/Suite.astro";
+import PlantaViva from "../ui/PlantaViva.astro";
+import type { Pieza } from "../../lib/suite";
+
+// Lámina de cada momento: desde cero (brote), grupos pequeños (ramillete), una vez por semana (rama de 7 hojas, una marcada), Los Robles (roble).
+const lamina: Record<string, Pieza> = {
+  escritorio: "olivo",
+  pausa: "lector",
+  cafe: "dialogo",
+  ronda: "busto",
+  semana: "libro",
+  sede: "columna",
+};
+import Button from "../ui/Button.astro";
+import Actividades from "./Actividades.astro";
+import Icon from "../ui/Icon.astro";
+import { elCurso, horarioConvocatoria, textoConvocatoria, hayUrgencia, textoCupos } from "../../content/curso";
+const abre = horarioConvocatoria();
+
+// Cada marco se inclina distinto, como fotos apoyadas sobre la mesa.
+const giros = ["-2deg", "2.6deg", "-1.6deg", "1.4deg", "-1.8deg"];
+// Cada lámina botánica se inclina, se mece y se desplaza a su propio ritmo.
+const giroPlanta = [6, -5, 4, -6, 5];
+const profPlanta = [1, 1.3, 0.8, 1.2, 1];
+const durPlanta = [9, 11, 8, 10, 12];
+const escenas = [[0, 1], [2, 3], [4]];
+const claseEscena = ["escena-a", "escena-b", "escena-c"];
+// Cada frase se parte en dos para dar jerarquía: la idea (serif, grande) y su desarrollo (texto de lectura, más tranquilo).
+function partir(lineas: string[]) {
+  const t = lineas.join(" ");
+  for (const corte of [": ", ". ", ", "]) {
+    const k = t.indexOf(corte);
+    if (k > 0 && k < t.length - corte.length - 8) {
+      const idea = t.slice(0, k + (corte === ". " ? 1 : 0));
+      return { idea: corte === ", " ? idea + "," : idea, resto: t.slice(k + corte.length).replace(/^./, (c) => c.toUpperCase()) };
+    }
+  }
+  return { idea: t, resto: "" };
+}
+---
+<section id="el-curso" class="seccion" aria-labelledby="curso-titulo">
+  <div class="container">
+    <h2 id="curso-titulo" class="sr-only">{elCurso.titulo}</h2>
+
+    <div class="momentos">
+      <svg class="hilo" aria-hidden="true" focusable="false"></svg>
+      {escenas.map((grupo, e) => (
+        <div class:list={["escena", claseEscena[e]]}>
+          {grupo.map((i) => {
+            const m = elCurso.momentos[i];
+            const n = i - grupo[0] + 1;
+            return (
+              <>
+                <div class:list={["marco", `marco-${n}`, m.formato]} data-revelar style={`--i: ${n - 1}`}>
+                  <figure class="foto" style={`--giro: ${giros[i]}`}>
+                    {m.imagen
+                      ? <Image src={m.imagen} alt={m.alt ?? ""} widths={[480, 800, 1200]} sizes="(min-width: 768px) 46vw, 90vw" />
+                      : <div class:list={["lamina", m.formato]}><Suite pieza={lamina[m.boceto]} ancho={720} sizes="(min-width: 768px) 46vw, 90vw" /></div>}
+                  </figure>
+                </div>
+                <div class:list={["frase", `frase-${n}`]} data-hilo>
+                  <span class="deco" aria-hidden="true"><PlantaViva pieza={m.deco} ancho={480} giro={giroPlanta[i]} prof={profPlanta[i]} dur={durPlanta[i]} retraso={i * 2.3} sizes="(min-width: 768px) 11rem, 7rem" /></span>
+                  <p class="rotulo">{m.rotulo}</p>
+                  <p class="texto"><span class="idea">{partir(m.lineas).idea}</span>{partir(m.lineas).resto && <span class="resto">{partir(m.lineas).resto}</span>}</p>
+                </div>
+              </>
+            );
+          })}
+        </div>
+      ))}
+      <!-- Cierre práctico: la decisión, justo después de la historia -->
+      <div class="cierre" data-revelar>
+        <span class="planta planta-fondo" aria-hidden="true"><PlantaViva pieza="pipal" ancho={560} giro={-8} prof={0.6} dur={13} retraso={4} sizes="10rem" /></span>
+        <span class="planta" aria-hidden="true"><PlantaViva pieza="olivo" ancho={640} giro={10} prof={1.4} dur={9} sizes="14rem" /></span>
+        <div class="cierre-texto">
+          <p class="cierre-frase">{elCurso.cierre.titulo}</p>
+          <p class="cierre-detalle">{elCurso.cierre.detalle}</p>
+          <p class:list={["convocatoria", { cerrada: !abre }]}>{hayUrgencia() && <span class="punto-vivo" aria-hidden="true"></span>}{textoConvocatoria()}{hayUrgencia() && <span class="cupos"> · {textoCupos()}</span>}</p>
+        </div>
+        <div class="cierre-acciones">
+          {abre
+            ? <Button href="#horarios" tamano="grande">Ver horarios y costos <Icon nombre="arrow-right" tamano="md" /></Button>
+            : <Button href="#horarios" tamano="grande" data-ficha-paso="1">Quiero que me avisen</Button>}
+          {abre && <a class="otro-dia" href="#horarios" data-ficha-paso="1">¿Te queda mejor otro día? Quiero que me avisen</a>}
+        </div>
+      </div>
+    </div>
+
+    <!-- Bloque 3: Además del curso (sala con cuadros y escritorio) -->
+    <Actividades />
+  </div>
+</section>
+
+<script>
+  // Dibuja un hilo fino de acento entre rótulos consecutivos; avanza con el scroll (línea guía al 65% del alto de la pantalla).
+  const NS = "http://www.w3.org/2000/svg";
+  let limpiar: (() => void) | undefined;
+
+  function iniciar() {
+    limpiar?.();
+    const cont = document.querySelector<HTMLElement>(".momentos");
+    const svg = cont?.querySelector<SVGSVGElement>(".hilo");
+    if (!cont || !svg) return;
+    const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    type Tramo = { path: SVGPathElement; punto: SVGCircleElement; y1: number; y2: number; largo: number; prog?: number };
+    let pts0Y = 0;
+    let tramos: Tramo[] = [];
+    let primero: SVGCircleElement | undefined;
+    let frases: HTMLElement[] = [];
+
+    const medir = () => {
+      svg.replaceChildren();
+      const c = cont.getBoundingClientRect();
+      const rel = (el: Element) => { const b = el.getBoundingClientRect(); return { x: b.left - c.left, y: b.top - c.top, r: b.right - c.left, b: b.bottom - c.top }; };
+      const rots = [...cont.querySelectorAll<HTMLElement>(".rotulo")];
+      // Móvil: el hilo corre por el margen izquierdo de la pantalla, fuera de textos y fotos.
+      const movil = innerWidth < 768;
+      const pts = rots.map((r) => { const b = rel(r); return { x: movil ? 8 - c.left : b.x - 16, y: (b.y + b.b) / 2 }; });
+      // Rectángulos de texto (con aire) que el hilo no debe cruzar.
+      const textos = [...cont.querySelectorAll(".rotulo, .texto")].map(rel).map((b) => ({ x: b.x - 10, y: b.y - 10, r: b.r + 10, b: b.b + 10 }));
+      const choca = (x1: number, y1: number, x2: number, y2: number) => {
+        const [xa, xb] = [Math.min(x1, x2), Math.max(x1, x2)], [ya, yb] = [Math.min(y1, y2), Math.max(y1, y2)];
+        return textos.some((t) => xb > t.x && xa < t.r && yb > t.y && ya < t.b);
+      };
+      const punto = (p: { x: number; y: number }) => {
+        const o = document.createElementNS(NS, "circle");
+        o.setAttribute("cx", String(p.x)); o.setAttribute("cy", String(p.y)); o.setAttribute("r", "4");
+        svg.append(o);
+        return o;
+      };
+      frases = [...cont.querySelectorAll<HTMLElement>(".frase")];
+      pts0Y = pts[0]?.y ?? 0;
+      primero = pts[0] ? punto(pts[0]) : undefined;
+      // Ruta: baja recto junto a su texto, gira con una curva amplia, cruza por una franja libre y baja hasta el
+      // siguiente rótulo. Se prueban alturas y radios hasta que ni la ruta ni sus curvas toquen un texto (ni una foto).
+      type P = [number, number];
+      const bez = (p0: P, p1: P, p2: P, p3: P): P[] =>
+        Array.from({ length: 13 }, (_, n) => { const t = n / 12, u = 1 - t; return [u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0], u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]] as P; });
+      const recta = (p0: P, p1: P): P[] => {
+        const n = Math.max(2, Math.ceil(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 8));
+        return Array.from({ length: n + 1 }, (_, k) => [p0[0] + (p1[0] - p0[0]) * k / n, p0[1] + (p1[1] - p0[1]) * k / n] as P);
+      };
+      const libre = (pts2: P[], obst: { x: number; y: number; r: number; b: number }[]) => !pts2.some(([x, y]) => obst.some((t) => x > t.x && x < t.r && y > t.y && y < t.b));
+      const fotos = [...cont.querySelectorAll(".foto")].map(rel).map((b) => ({ x: b.x - 8, y: b.y - 8, r: b.r + 8, b: b.b + 8 }));
+      const todo = [...textos, ...fotos];
+      const K = 0.55;
+      tramos = pts.slice(1).map((b, i) => {
+        const a = pts[i];
+        let d = `M${a.x} ${a.y} C${a.x} ${(a.y + b.y) / 2} ${b.x} ${(a.y + b.y) / 2} ${b.x} ${b.y}`;
+        if (Math.abs(b.x - a.x) < 2) d = `M${a.x} ${a.y} L${b.x} ${b.y}`;
+        else {
+          const dx = b.x - a.x, sg = Math.sign(dx);
+          buscar: for (const obst of [todo, textos]) {
+            for (const R1 of [150, 110, 80, 50]) {
+              for (let yM = a.y + R1 + 12; yM <= b.y - 14; yM += 6) {
+                const R2 = Math.min(R1, b.y - yM - 4);
+                if (R2 < 12) break;
+                const X1 = Math.min(Math.abs(dx) / 2, R1 * 1.6), X2 = Math.min(Math.abs(dx) / 2, R2 * 1.6);
+                const A: P = [a.x, a.y], V1: P = [a.x, yM - R1], C1a: P = [a.x, yM - R1 + K * R1], C1b: P = [a.x + sg * (X1 - K * X1), yM], H1: P = [a.x + sg * X1, yM];
+                const H2: P = [b.x - sg * X2, yM], C2a: P = [b.x - sg * (X2 - K * X2), yM], C2b: P = [b.x, yM + R2 - K * R2], V2: P = [b.x, yM + R2], B: P = [b.x, b.y];
+                const muestra = [...recta(A, V1), ...bez(V1, C1a, C1b, H1), ...recta(H1, H2), ...bez(H2, C2a, C2b, V2), ...recta(V2, B)];
+                if (libre(muestra, obst)) {
+                  d = `M${A} L${V1} C${C1a} ${C1b} ${H1} L${H2} C${C2a} ${C2b} ${V2} L${B}`;
+                  break buscar;
+                }
+              }
+            }
+          }
+        }
+        const path = document.createElementNS(NS, "path");
+        path.setAttribute("d", d);
+        path.setAttribute("pathLength", "1");
+        path.style.strokeDasharray = "1";
+        svg.prepend(path);
+        return { path, punto: punto(b), y1: a.y, y2: b.y, largo: 1 };
+      });
+      pintar();
+    };
+
+    const pintar = () => {
+      const guia = -cont.getBoundingClientRect().top + innerHeight * 0.65;
+      for (const t of tramos) {
+        const p = reducir ? 1 : Math.max(0, Math.min(1, (guia - t.y1) / (t.y2 - t.y1)));
+        t.path.style.strokeDashoffset = String(1 - p);
+        t.prog = Math.max(t.prog ?? 0, p);
+        t.punto.style.opacity = p >= 0.98 ? "1" : "0.25";
+        t.punto.setAttribute("r", p >= 0.98 ? "5" : "3");
+      }
+      if (primero) primero.style.opacity = "1";
+      // Cada texto se aclara poco a poco a medida que el hilo se acerca a su punto.
+      const suave = (v: number) => Math.max(0, Math.min(1, v));
+      frases.forEach((f, i) => {
+        const p = reducir ? 1 : i === 0 ? suave((guia - (pts0Y - 160)) / 160) : suave(((tramos[i - 1]?.prog ?? 0) - 0.55) / 0.45);
+        f.style.setProperty("--p", p.toFixed(3));
+      });
+    };
+
+    let pendiente = false;
+    const alScroll = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(() => { pendiente = false; pintar(); }); } };
+    const ro = new ResizeObserver(medir);
+    ro.observe(cont);
+    addEventListener("scroll", alScroll, { passive: true });
+    document.fonts?.ready.then(medir);
+    medir();
+    limpiar = () => { ro.disconnect(); removeEventListener("scroll", alScroll); };
+  }
+  document.addEventListener("astro:page-load", iniciar);
+</script>
+
+<style>
+  .seccion { background: var(--color-surface-subtle); }
+  .container { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-48); }
+  .cuerpo { max-width: 65ch; font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); color: var(--color-text-secondary); }
+  /* ── Escenas de fotos: polaroids superpuestas, frases y láminas alrededor ── */
+  .momentos { position: relative; display: grid; gap: var(--space-64); }
+  /* Hilo de acento que une un rótulo con el siguiente y se dibuja al hacer scroll (ver el script). */
+  .hilo { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+  /* Las fotos y los textos aparecen siguiendo al hilo (solo con JS; sin JS o con "reducir movimiento" se ven siempre). */
+  :global(.js-revelar) [data-hilo] { opacity: var(--p, 0); transform: translateY(calc((1 - var(--p, 0)) * var(--space-16))); }
+  @media (prefers-reduced-motion: reduce) { :global(.js-revelar) [data-hilo] { opacity: 1; transform: none; } }
+  .hilo :global(path) { fill: none; stroke: var(--color-text-accent); stroke-width: 1.5; stroke-linecap: round; opacity: .7; }
+  .hilo :global(circle) { fill: var(--color-text-accent); transition: opacity var(--duration-base) var(--easing-gentle), r var(--duration-base) var(--easing-gentle); }
+
+  .escena { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); }
+  .marco { position: relative; z-index: 1; }
+  .foto {
+    margin: 0; padding: var(--space-12); background: var(--color-surface-card);
+    border-radius: var(--radius-xs); box-shadow: var(--shadow-card), 0 1px 3px var(--color-border-default);
+    rotate: var(--giro, 0deg);
+    transition: rotate var(--duration-base) var(--easing-standard);
+  }
+  .foto :global(img), .foto :global(svg) { display: block; width: 100%; height: auto; }
+  .foto :global(img) { aspect-ratio: 4 / 5; object-fit: cover; }
+  .horizontal .foto :global(img) { aspect-ratio: 5 / 4; }
+  .foto:hover { rotate: 0deg; }
+  /* Lámina provisoria de la suite, hasta tener la foto real. */
+  .lamina { display: grid; place-items: center; aspect-ratio: 4 / 5; overflow: hidden; background: var(--color-sand-50); }
+  .lamina.horizontal { aspect-ratio: 5 / 4; }
+  .lamina :global(.suite) { inline-size: 100%; block-size: 100%; object-fit: cover; }
+
+  /* Bloque de cada frase: etiqueta → texto → línea dorada, con una planta recortada de decoración. */
+  .frase { position: relative; display: grid; gap: var(--space-12); align-content: start; justify-items: start; padding-block: var(--space-16); padding-inline-end: calc(7.5rem - var(--grid-margin) + var(--space-8)); }
+  /* La planta tiene su propio espacio a un costado del texto (no se superpone). */
+  /* Móvil: la lámina sale hasta el borde de la pantalla; el texto reserva ese espacio, así que nunca queda detrás. */
+  .deco { position: absolute; inset-block-start: var(--space-4); inset-inline-end: calc(var(--grid-margin) * -1); inline-size: 7.5rem; }
+  /* Etiqueta pequeña; la idea va grande y el desarrollo en texto de lectura. */
+  .rotulo { display: inline-flex; align-items: baseline; gap: var(--space-12); margin: 0; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-etiqueta); text-transform: uppercase; color: var(--color-text-brand); }
+  .texto { margin: 0; display: grid; gap: var(--space-12); max-inline-size: 28ch; text-wrap: pretty; }
+  .idea {
+    font-family: var(--font-family-heading); font-weight: var(--font-weight-regular); text-wrap: balance;
+    font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); color: var(--color-text-primary);
+  }
+  .resto {
+    font-family: var(--font-family-reading); font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); color: var(--color-text-secondary);
+  }
+  /* Cierre práctico: banda con planta a la izquierda, mensaje al centro y botón a la derecha. */
+  .cierre {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: center; gap: var(--space-24);
+    padding: var(--space-80) var(--space-24) var(--space-32); text-align: center;
+    border-radius: var(--radius-xl); box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+    background: linear-gradient(100deg, var(--color-neutral-0) 0%, var(--color-petrol-50) 40%, var(--color-petrol-100) 100%);
+  }
+  .planta { position: absolute; z-index: -1; inset-block-start: calc(var(--space-12) * -1); inset-inline-start: calc(var(--space-16) * -1); inline-size: 6rem; pointer-events: none; }
+  .planta-fondo { inset-inline-start: 5rem; inset-block-start: auto; inset-block-end: calc(var(--space-24) * -1); inline-size: 6rem; opacity: .28; }
+  .cierre-texto { display: grid; justify-items: center; gap: var(--space-8); }
+  .cierre-frase {
+    max-inline-size: 22ch; margin: 0; text-wrap: balance;
+    font-family: var(--font-family-heading); color: var(--color-petrol-800);
+    font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3);
+  }
+  .cierre-detalle { margin: 0; font-family: var(--font-family-reading); font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); color: var(--color-text-secondary); }
+  .convocatoria {
+    display: inline-flex; align-items: center; gap: var(--space-8); margin: 0;
+    padding: var(--space-4) var(--space-12); border-radius: var(--radius-full);
+    background: var(--color-green-50); color: var(--color-green-700); box-shadow: inset 0 0 0 1px var(--color-green-100);
+    font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium);
+  }
+  .convocatoria.cerrada { background: var(--color-sand-100); color: var(--color-sand-700); box-shadow: inset 0 0 0 1px var(--color-sand-200); }
+  .cupos { font-weight: var(--font-weight-regular); }
+  .punto-vivo { inline-size: 8px; block-size: 8px; border-radius: 50%; background: currentColor; }
+  @media (prefers-reduced-motion: no-preference) { .convocatoria:not(.cerrada) .punto-vivo { animation: latir 2.4s ease-in-out infinite; } }
+  @keyframes latir { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 18%, transparent); } }
+  .cierre-acciones { display: grid; justify-items: center; gap: var(--space-8); }
+  .otro-dia { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--color-text-link); font-size: var(--font-size-label-default); text-underline-offset: 4px; }
+
+  /* Móvil: como un álbum. Fotos que se pisan y cada frase debajo de su foto, con la planta asomando a la derecha. */
+  @media (max-width: 767px) {
+    .escena-a .marco-1 { inline-size: 74%; }
+    .escena-a .marco-2 { inline-size: 88%; justify-self: end; margin-block-start: calc(var(--space-48) * -1); z-index: 2; }
+    .escena-a .frase-1 { order: 0; } .escena-a .marco-1 { order: 1; } .escena-a .marco-2 { order: 2; } .escena-a .frase-2 { order: 3; }
+    .escena-b .marco-1 { inline-size: 70%; }
+    .escena-b .marco-2 { inline-size: 82%; justify-self: end; }
+    .escena-c .marco-1 { inline-size: 86%; }
+    .frase { inline-size: 100%; }
+  }
+
+  @media (min-width: 768px) {
+    .frase { padding-inline-end: 12rem; }
+    .deco { inline-size: 11rem; inset-block: 0 auto; inset-inline-end: 0; }
+    .texto { max-inline-size: 30ch; }
+    .idea { font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); }
+    .resto { font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); }
+    .cierre { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: var(--space-32) var(--space-48); }
+    .cierre-texto { grid-column: 2; }
+    .cierre-acciones { grid-column: 3; justify-self: end; }
+    .planta { inline-size: 13rem; inset-block-start: auto; inset-block-end: calc(var(--space-48) * -1); inset-inline-start: calc(var(--space-24) * -1); }
+    .planta-fondo { inline-size: 9rem; inset-inline-start: 9rem; inset-block-end: calc(var(--space-24) * -1); }
+    .escena { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gutter); row-gap: var(--space-32); }
+    /* Cada frase queda al lado de su polaroid, con la planta decorando el costado. */
+    /* Escena A: foto 1 a la izquierda y su frase a la derecha; la foto 2 baja y la pisa; su frase queda a la izquierda. */
+    .escena-a .marco-1 { grid-column: 1 / 7; grid-row: 1 / 3; align-self: start; }
+    .escena-a .frase-1 { grid-column: 8 / 13; grid-row: 1; align-self: center; }
+    .escena-a .marco-2 { grid-column: 7 / 13; grid-row: 2 / 4; margin-block-start: var(--space-24); }
+    .escena-a .marco-2.vertical { inline-size: 100%; max-inline-size: 26rem; justify-self: center; }
+    .escena-a .frase-2 { grid-column: 2 / 7; grid-row: 3; align-self: center; }
+    /* Escena B: foto horizontal con su frase a la derecha; foto vertical a la derecha con su frase a la izquierda. */
+    .escena-b .marco-1 { grid-column: 1 / 7; grid-row: 1; }
+    .escena-b .frase-1 { grid-column: 8 / 13; grid-row: 1; align-self: center; }
+    .escena-b .marco-2 { grid-column: 7 / 13; grid-row: 2 / 4; justify-self: end; inline-size: 100%; max-inline-size: 30rem; }
+    .escena-b .frase-2 { grid-column: 1 / 6; grid-row: 2 / 4; align-self: center; }
+    /* Escena C: una sola foto grande a la izquierda y la frase a la derecha. */
+    .escena-c .marco-1 { grid-column: 1 / 8; grid-row: 1; }
+    .escena-c .frase-1 { grid-column: 8 / 13; grid-row: 1; align-self: center; padding-inline-start: var(--space-16); }
+  }
+  @media (min-width: 1024px) {
+    .momentos { gap: var(--space-48); }
+    .container { gap: var(--space-96); }
+  }
+  @media (prefers-reduced-motion: reduce) { .foto { transition: none; } .foto:hover { rotate: var(--giro, 0deg); } }
+</style>

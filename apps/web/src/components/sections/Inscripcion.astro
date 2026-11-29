@@ -1,0 +1,43 @@
+---
+// Inscripción como sección (#inscripcion): el mismo formulario del modal, para quien prefiere no usar ventanas.
+// Panel celeste con la luna y el formulario al lado.
+import FormularioInscripcion from "../ui/FormularioInscripcion.astro";
+import Paisaje from "../ui/Paisaje.astro";
+import { textoInicio, horarioConvocatoria, hayUrgencia, textoCupos, confirmacion } from "../../content/curso";
+---
+<section id="inscripcion" class="seccion" aria-labelledby="inscripcion-titulo">
+  <div class="container">
+    <div class="panel pulso">
+      <div class="intro" data-revelar>
+        <p class="eyebrow">Inscribite o consultá</p>
+        <h2 id="inscripcion-titulo">Tu primer paso es dejarnos tus datos</h2>
+        <p class="lectura">Son tres datos. Te escribimos por WhatsApp {confirmacion.tiempoRespuesta} para resolver tus dudas y confirmar tu lugar. Dejarnos tus datos no te compromete a pagar.</p>
+        <div class="luna" aria-hidden="true"><Paisaje escena="luna" formato="cuadrado" semilla={2} /></div>
+        <p class="pildora vidrio">{horarioConvocatoria() ? `Próximo inicio: ${textoInicio().toLowerCase()}${hayUrgencia() ? ` · ${textoCupos()}` : ""}` : "Próxima convocatoria: a confirmar"}</p>
+      </div>
+      <div class="tarjeta caja" data-revelar style="--i: 1">
+        <FormularioInscripcion prefijo="seccion" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pulso {
+    display: grid; gap: var(--space-24); padding: var(--space-40) var(--space-16) var(--space-16);
+    background: linear-gradient(180deg, var(--color-petrol-100), var(--color-surface-brand-subtle));
+  }
+  .intro { display: grid; justify-items: center; gap: var(--space-12); text-align: center; }
+  .intro h2 { font-size: var(--font-size-heading-h1); line-height: var(--line-height-heading-h1); max-width: 16ch; text-wrap: balance; }
+  .intro .lectura { max-width: 28rem; }
+  .luna {
+    width: min(240px, 60%); aspect-ratio: 1;
+    -webkit-mask-image: radial-gradient(closest-side, black 55%, transparent);
+    mask-image: radial-gradient(closest-side, black 55%, transparent);
+  }
+  .caja { padding: var(--space-24); }
+  @media (min-width: 768px) { .caja { padding: var(--space-40); } }
+  @media (min-width: 1024px) {
+    .pulso { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--space-48); padding: var(--space-48); }
+  }
+</style>

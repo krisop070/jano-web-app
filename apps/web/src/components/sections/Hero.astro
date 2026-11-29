@@ -1,0 +1,315 @@
+---
+// Hero (#hero): pared de estuco cálida con sombras de hojas, el medallón de Jano bifronte con su meandro
+// y ramas de laurel en las esquinas. Todo se mece con una brisa muy suave (respeta prefers-reduced-motion).
+import Button from "../ui/Button.astro";
+import Icon from "../ui/Icon.astro";
+import { enlaceWhatsApp } from "../../lib/whatsapp";
+import bifronte from "../../assets/jano-bifronte.png";
+import { meandro } from "../../lib/meandro";
+
+// ── Ramas de laurel generadas (deterministas: siempre iguales en cada build) ──
+const azar = (semilla: number) => { let s = semilla; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+interface Hoja { x: number; y: number; giro: number; largo: number; ancho: number; tono: number; t: number; d: number; }
+interface Rama { tallo: string; hojas: Hoja[]; base: [number, number]; t: number; d: number; }
+function rama(x: number, y: number, angulo: number, largo: number, cuantas: number, escala: number, semilla: number): Rama {
+  const r = azar(semilla);
+  const a = (angulo * Math.PI) / 180;
+  const ex = x + Math.cos(a) * largo, ey = y + Math.sin(a) * largo;
+  const curva = (r() - 0.5) * largo * 0.3;
+  const mx = (x + ex) / 2 - Math.sin(a) * curva, my = (y + ey) / 2 + Math.cos(a) * curva;
+  const punto = (t: number) => [
+    (1 - t) ** 2 * x + 2 * (1 - t) * t * mx + t ** 2 * ex,
+    (1 - t) ** 2 * y + 2 * (1 - t) * t * my + t ** 2 * ey,
+  ];
+  const direccion = (t: number) => Math.atan2(2 * (1 - t) * (my - y) + 2 * t * (ey - my), 2 * (1 - t) * (mx - x) + 2 * t * (ex - mx)) * 180 / Math.PI;
+  const hojas: Hoja[] = [];
+  for (let k = 0; k < cuantas; k++) {
+    const t = 0.18 + (0.8 * k) / Math.max(1, cuantas - 1);
+    const [px, py] = punto(t);
+    const lado = k % 2 ? 1 : -1;
+    const ultima = k === cuantas - 1;
+    const giro = direccion(t) + 90 + (ultima ? 0 : lado * (34 + r() * 22));
+    const L = escala * (46 + r() * 20) * (1 - t * 0.3);
+    hojas.push({ x: +px.toFixed(1), y: +py.toFixed(1), giro: +giro.toFixed(1), largo: +L.toFixed(1), ancho: +(L * 0.34).toFixed(1), tono: Math.floor(r() * 3), t: +(3.2 + r() * 2.6).toFixed(2), d: +(-r() * 4).toFixed(2) });
+  }
+  return { tallo: `M${x} ${y} Q${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`, hojas, base: [x, y], t: +(7 + r() * 3).toFixed(2), d: +(-r() * 6).toFixed(2) };
+}
+const forma = (L: number, W: number) => `M0 0 C${W * 0.62} ${-L * 0.24} ${W * 0.5} ${-L * 0.74} 0 ${-L} C${-W * 0.5} ${-L * 0.74} ${-W * 0.62} ${-L * 0.24} 0 0 Z`;
+const mitadLuz = (L: number, W: number) => `M0 0 C${-W * 0.62} ${-L * 0.24} ${-W * 0.5} ${-L * 0.74} 0 ${-L} Q${W * 0.06} ${-L * 0.5} 0 0 Z`;
+
+// Esquina izquierda (viewBox 360×1000): ramilletes sutiles arriba y abajo, lejos del texto.
+const izquierda = [
+  rama(-10, 160, 24, 220, 8, 1.1, 11), rama(-10, 250, 6, 170, 6, 1, 23),
+  rama(-10, 1000, -30, 230, 8, 1.1, 37), rama(-10, 900, -10, 170, 6, 1, 41),
+];
+// Esquina inferior derecha (viewBox 520×620): ramas que suben desde la esquina.
+const derecha = [
+  rama(540, 640, -116, 330, 9, 1.1, 53), rama(540, 560, -146, 260, 8, 1, 67), rama(540, 420, -166, 170, 5, 0.95, 71),
+];
+
+const anillo = meandro(34, 236, 204);
+// Arco de la esquina: banda más angosta (riel interior más cerca del exterior).
+const arcoEsquina = meandro(48, 236, 214);
+// Sombras proyectadas en la pared (viewBox 1600×900), más grandes y difusas.
+const sombras = [
+  rama(-60, 60, 22, 760, 11, 2.3, 83), rama(-60, 420, 8, 640, 10, 2.1, 97), rama(-60, 820, -20, 700, 10, 2.2, 101),
+];
+---
+<section id="hero" class="hero" aria-labelledby="hero-titulo">
+  <div class="arte" aria-hidden="true">
+    <!-- Estuco: textura de pared con luz rasante -->
+    <svg class="estuco" preserveAspectRatio="none">
+      <filter id="hero-estuco" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="3" result="r" />
+        <feDiffuseLighting in="r" surfaceScale="1.1" lighting-color="#ffffff" result="luz"><feDistantLight azimuth="235" elevation="58" /></feDiffuseLighting>
+      </filter>
+      <rect width="100%" height="100%" filter="url(#hero-estuco)" />
+    </svg>
+
+    <!-- Sombras de hojas que se mueven con la brisa -->
+    <svg class="sombras" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <filter id="hero-difuso" filterUnits="userSpaceOnUse" x="-200" y="-200" width="2000" height="1300"><feGaussianBlur stdDeviation="9" /></filter>
+      <g filter="url(#hero-difuso)">
+        {sombras.map((r) => (
+          <g class="rama" style={`--ox:${r.base[0]}px; --oy:${r.base[1]}px; --t:${r.t * 1.3}s; --d:${r.d}s`}>
+            <path d={r.tallo} class="tallo-sombra" />
+            {r.hojas.map((h) => <path transform={`translate(${h.x} ${h.y}) rotate(${h.giro})`} d={forma(h.largo, h.ancho)} />)}
+          </g>
+        ))}
+      </g>
+    </svg>
+
+    <!-- Arco de meandro arena, recortado en la esquina -->
+    <svg class="arco" viewBox="0 0 500 500"><path d={arcoEsquina} /></svg>
+
+    <!-- Medallón: meandro petróleo y Jano bifronte -->
+    <div class="medallon">
+      <svg class="anillo" viewBox="0 0 500 500"><path d={anillo} /></svg>
+      <span class="cabeza" style={`--mascara: url(${bifronte.src})`}></span>
+    </div>
+
+    <!-- Laurel en las esquinas -->
+    <svg class="ramas izquierda" viewBox="0 0 360 1000" preserveAspectRatio="xMinYMid meet">
+      <defs>
+        <linearGradient id="hoja-0" x1="0" y1="1" x2="0" y2="0"><stop offset="0" class="h-oscuro" /><stop offset="1" class="h-medio" /></linearGradient>
+        <linearGradient id="hoja-1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" class="h-medio" /><stop offset="1" class="h-claro" /></linearGradient>
+        <linearGradient id="hoja-2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" class="h-oscuro" /><stop offset=".6" class="h-oliva" /><stop offset="1" class="h-medio" /></linearGradient>
+        <filter id="hoja-sombra" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1200" height="1400">
+          <feDropShadow dx="2" dy="4" stdDeviation="4" flood-opacity=".1" class="sombra-tinta" />
+        </filter>
+      </defs>
+      <g filter="url(#hoja-sombra)">
+        {izquierda.map((r) => (
+          <g class="rama" style={`--ox:${r.base[0]}px; --oy:${r.base[1]}px; --t:${r.t}s; --d:${r.d}s`}>
+            <path d={r.tallo} class="tallo" />
+            {r.hojas.map((h) => (
+              <g transform={`translate(${h.x} ${h.y}) rotate(${h.giro})`}>
+                <g class="hoja" style={`--t:${h.t}s; --d:${h.d}s`}>
+                  <path d={forma(h.largo, h.ancho)} fill={`url(#hoja-${h.tono})`} />
+                  <path d={mitadLuz(h.largo, h.ancho)} class="luz" />
+                  <path d={`M0 -2 Q${h.ancho * 0.04} ${-h.largo * 0.5} 0 ${-h.largo * 0.92}`} class="nervio" />
+                </g>
+              </g>
+            ))}
+          </g>
+        ))}
+      </g>
+    </svg>
+    <svg class="ramas derecha" viewBox="0 0 520 620" preserveAspectRatio="xMaxYMax meet">
+      <g filter="url(#hoja-sombra)">
+        {derecha.map((r) => (
+          <g class="rama" style={`--ox:${r.base[0]}px; --oy:${r.base[1]}px; --t:${r.t}s; --d:${r.d}s`}>
+            <path d={r.tallo} class="tallo" />
+            {r.hojas.map((h) => (
+              <g transform={`translate(${h.x} ${h.y}) rotate(${h.giro})`}>
+                <g class="hoja" style={`--t:${h.t}s; --d:${h.d}s`}>
+                  <path d={forma(h.largo, h.ancho)} fill={`url(#hoja-${h.tono})`} />
+                  <path d={mitadLuz(h.largo, h.ancho)} class="luz" />
+                  <path d={`M0 -2 Q${h.ancho * 0.04} ${-h.largo * 0.5} 0 ${-h.largo * 0.92}`} class="nervio" />
+                </g>
+              </g>
+            ))}
+          </g>
+        ))}
+      </g>
+    </svg>
+  </div>
+
+  <div class="container texto">
+    <p class="pildora vidrio" style="--i: 0">
+      <Icon nombre="map-pin" tamano="sm" /> En Managua <span aria-hidden="true">·</span> No se requieren conocimientos previos <span aria-hidden="true">·</span> Sin clases académicas
+    </p>
+    <h1 id="hero-titulo" style="--i: 1"><span class="linea">Filosofía para entender</span> <em class="linea">lo que vivís cada día</em></h1>
+    <p class="lead" style="--i: 2">Clases presenciales para reflexionar sobre tus experiencias, mirar tus ideas desde otros ángulos y tomar mejores decisiones.</p>
+    <div class="botones" style="--i: 3">
+      <Button tamano="grande" data-inscribir="General">Quiero inscribirme</Button>
+      <Button variante="whatsapp" tamano="grande" href={enlaceWhatsApp()} externo>Escribir por WhatsApp</Button>
+    </div>
+    <ul class="datos" role="list" style="--i: 4">
+      <li><Icon nombre="users" tamano="sm" /> Grupos pequeños</li>
+      <li><Icon nombre="calendar" tamano="sm" /> Una vez por semana</li>
+      <li><Icon nombre="map-pin" tamano="sm" /> Los Robles, Managua</li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative; overflow: hidden; isolation: isolate;
+    display: grid; align-content: center;
+    min-height: min(100svh, 980px);
+    padding-block: calc(var(--alto-header) + var(--space-48)) var(--space-96);
+    /* Pared cálida con la luz entrando desde arriba a la izquierda. */
+    background:
+      radial-gradient(ellipse 70% 80% at 30% 20%, color-mix(in srgb, var(--color-neutral-0) 70%, transparent), transparent 70%),
+      linear-gradient(120deg, var(--color-sand-100), color-mix(in srgb, var(--color-sand-100) 60%, var(--color-sand-200)) 70%, var(--color-sand-200));
+  }
+  .arte { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .estuco { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; mix-blend-mode: multiply; opacity: .14; }
+  .sombras { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; mix-blend-mode: multiply; opacity: .1; }
+  .sombras path { fill: var(--color-sand-900); }
+  .sombras .tallo-sombra { fill: none; stroke: var(--color-sand-900); stroke-width: 6; }
+
+  /* Medallón y arco: máscaras de la portada, coloreadas con tokens. */
+  .medallon, .arco { position: absolute; aspect-ratio: 1; }
+  .medallon { inline-size: clamp(12rem, 30vw, 30rem); inset-inline-end: max(var(--grid-margin), 8vw); inset-block-start: 50%; translate: 0 -46%; }
+  .cabeza {
+    display: block; -webkit-mask: var(--mascara) center / contain no-repeat; mask: var(--mascara) center / contain no-repeat;
+  }
+  .anillo, .cabeza { position: absolute; inset: 0; }
+  .anillo, .arco { overflow: visible; }
+  .anillo { inline-size: 100%; block-size: 100%; }
+  .anillo path, .arco path { fill: none; stroke-width: 3; stroke-linejoin: miter; stroke-linecap: square; }
+  /* Meandro más fino y un punto más suave, para no competir con la cabeza. */
+  .anillo path { stroke: var(--color-petrol-700); opacity: .85; }
+  /* Arena del logo, un punto más profunda para que se lea sobre la pared. */
+  .cabeza { background: color-mix(in srgb, var(--color-sand-300) 75%, var(--color-sand-500)); }
+  /* Arco: asoma en la esquina superior derecha, debajo del menú. */
+  .arco { --tam: clamp(20rem, 38vw, 40rem); inline-size: var(--tam); inset-inline-end: calc(var(--tam) * -0.5); inset-block-start: calc(var(--alto-header) + var(--space-24) - var(--tam) * 0.6); opacity: .8; }
+  .arco path { stroke: var(--color-sand-300); stroke-width: 3; }
+  .medallon { margin-block-start: var(--empuje, 0px); }
+  /* Con JS, el arco se centra en el botón "Quiero inscribirme" del menú y lo rodea. */
+  .hero.arco-en-boton .arco {
+    --tam: var(--arco-tam); inset-inline-end: auto;
+    inset-inline-start: calc(var(--arco-x) - var(--arco-tam) / 2);
+    inset-block-start: calc(var(--arco-y) - var(--arco-tam) / 2);
+  }
+
+  /* Laurel */
+  .ramas { position: absolute; overflow: visible; opacity: .62; }
+  .ramas.izquierda { inset-inline-start: 0; inset-block: 0; block-size: 100%; inline-size: auto; max-inline-size: 26vw; }
+  .ramas.derecha { inset-inline-end: 0; inset-block-end: 0; inline-size: clamp(14rem, 34vw, 34rem); block-size: auto; }
+  .tallo { fill: none; stroke: var(--color-sand-800); stroke-width: 2.2; stroke-linecap: round; }
+  .nervio { fill: none; stroke: var(--color-sand-300); stroke-width: 1; opacity: .5; }
+  .luz { fill: var(--color-sand-300); opacity: .22; mix-blend-mode: soft-light; }
+  .h-oscuro { stop-color: var(--color-green-800); }
+  .h-oliva { stop-color: var(--color-sand-800); }
+  .h-medio { stop-color: var(--color-green-700); }
+  .h-claro { stop-color: var(--color-sand-600); }
+  .sombra-tinta { flood-color: var(--color-sand-900); }
+
+  /* ── Brisa: las ramas se mecen desde su base y cada hoja tiembla a su ritmo ── */
+  .rama { transform-box: view-box; transform-origin: var(--ox) var(--oy); }
+  .hoja { transform-box: fill-box; transform-origin: 50% 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .rama { animation: brisa var(--t) ease-in-out var(--d) infinite; }
+    .hoja { animation: aleteo var(--t) ease-in-out var(--d) infinite alternate; }
+    .anillo { animation: girar 160s linear infinite; }
+    .arco { animation: girar 240s linear infinite reverse; }
+  }
+  @keyframes brisa {
+    0%, 100% { rotate: 0deg; }
+    30% { rotate: 1.3deg; }
+    55% { rotate: -.4deg; }
+    78% { rotate: .9deg; }
+  }
+  @keyframes aleteo { from { rotate: -3deg; } to { rotate: 3.5deg; } }
+  @keyframes girar { to { rotate: 1turn; } }
+
+  /* ── Texto ── */
+  .texto { display: grid; justify-items: center; gap: var(--space-20); text-align: center; }
+  .texto > * { animation: entrar var(--duration-slower) var(--easing-gentle) both; animation-delay: calc(var(--i, 0) * var(--duration-instant) + var(--duration-fast)); }
+  .pildora { font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); letter-spacing: var(--tracking-label-small); }
+  h1 {
+    max-width: 18ch; text-wrap: balance;
+    font-size: var(--font-size-display-hero); line-height: var(--line-height-display-hero); letter-spacing: var(--tracking-display-hero);
+  }
+  h1 em { font-style: italic; color: var(--color-text-brand); }
+  .lead {
+    max-width: 36rem;
+    font-family: var(--font-family-reading); font-size: var(--font-size-body-reading); line-height: var(--line-height-body-reading);
+    color: var(--color-text-secondary);
+  }
+  .botones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); margin-block-start: var(--space-8); }
+  /* Datos clave debajo de los botones */
+  .datos { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8) var(--space-24); margin: var(--space-8) 0 0; padding: 0; list-style: none; }
+  .datos li { display: flex; align-items: center; gap: var(--space-8); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); color: var(--color-text-secondary); }
+  .datos :global(.icono) { color: var(--color-text-brand); }
+
+  @keyframes entrar { from { opacity: 0; transform: translateY(var(--space-16)); } }
+  .medallon, .arco, .ramas { animation: aparecer calc(var(--duration-slower) * 2) var(--easing-gentle) both; }
+  .ramas.izquierda { --desde: calc(var(--space-24) * -1) 0; }
+  .ramas.derecha { --desde: var(--space-24) var(--space-24); }
+  @keyframes aparecer { from { opacity: 0; translate: var(--desde, 0 0); } }
+  .medallon { animation-name: aparecer-medallon; animation-delay: 300ms; }
+  @keyframes aparecer-medallon { from { opacity: 0; scale: .94; } }
+
+  /* Móvil: medallón arriba al centro, más chico; laurel discreto en las esquinas. */
+  @media (max-width: 1199px) {
+    .hero { align-content: start; }
+    /* Debajo del anillo arena que rodea el botón del menú. */
+    .medallon { position: relative; inset: auto; translate: none; inline-size: clamp(9rem, 38vw, 14rem); margin: calc(var(--space-24) + var(--empuje, 0px)) auto var(--space-24); }
+    .arte { display: contents; }
+    .arte > :not(.medallon) { z-index: -1; }
+    .ramas.izquierda { display: none; } /* en pantallas chicas taparía el texto */
+    .ramas.derecha { inline-size: 42vw; }
+  }
+  /* Escritorio: texto a la izquierda, medallón a la derecha, en dos líneas limpias. */
+  @media (min-width: 1200px) {
+    .texto { justify-items: start; text-align: start; padding-inline-start: clamp(0px, 7vw, 112px); }
+    .lead { max-inline-size: 34rem; }
+    h1 { max-width: none; }
+    h1 .linea { display: block; white-space: nowrap; }
+    .botones { justify-content: flex-start; }
+    .datos { justify-content: flex-start; }
+  }
+</style>
+
+<script>
+  // Arco arena que nace de la esquina superior derecha: su centro está en esa esquina y su radio interior
+  // alcanza justo más allá del botón "Quiero inscribirme", así encierra el botón y el menú.
+  function ubicarArco() {
+    const hero = document.getElementById("hero");
+    const header = document.querySelector<HTMLElement>("[data-header]");
+    const cta = header?.querySelector<HTMLElement>(".cta");
+    if (!hero || !header || !cta) return;
+    const r = cta.getBoundingClientRect(), h = header.getBoundingClientRect(), z = hero.getBoundingClientRect();
+    const cx = z.width, cy = 0; // esquina superior derecha del hero (debajo del aviso)
+    // Escritorio: un arco discreto que pasa por detrás del botón (centro inferior).
+    // Pantallas chicas: más amplio, encierra el botón y el menú.
+    const ancho = innerWidth >= 1200;
+    const bx = (ancho ? r.left + r.width / 2 : r.left) - z.left, by = r.bottom - h.top;
+    const radioInterior = Math.hypot(cx - bx, cy - by) + (ancho ? 6 : 8);
+    const tam = (radioInterior * 500) / 214;
+    const radioExterior = (tam * 236) / 500;
+    // Si el medallón quedaría debajo de la banda del arco, se baja lo justo.
+    const med = hero.querySelector<HTMLElement>(".medallon");
+    if (med) {
+      const antes = parseFloat(hero.style.getPropertyValue("--empuje")) || 0;
+      const m = med.getBoundingClientRect();
+      const mr = m.width / 2, mx = m.left + mr - z.left, my = m.top + mr - z.top - antes;
+      const libre = radioExterior + mr + 12, dx = cx - mx;
+      const necesario = dx >= libre ? 0 : Math.sqrt(libre * libre - dx * dx);
+      hero.style.setProperty("--empuje", `${Math.max(0, necesario - my)}px`);
+    }
+    hero.style.setProperty("--arco-x", `${cx}px`);
+    hero.style.setProperty("--arco-y", `${cy}px`);
+    hero.style.setProperty("--arco-tam", `${tam}px`);
+    hero.classList.add("arco-en-boton");
+  }
+  document.addEventListener("astro:page-load", () => {
+    ubicarArco();
+    document.fonts?.ready.then(ubicarArco);
+  });
+  addEventListener("resize", ubicarArco, { passive: true });
+</script>

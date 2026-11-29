@@ -1,0 +1,236 @@
+import type { ImageMetadata } from "astro";
+import fotoCharlas from "../assets/actividades/charlas.jpg";
+import fotoAjedrez from "../assets/actividades/ajedrez.jpg";
+import fotoAstronomia from "../assets/actividades/astronomia.jpg";
+import fotoLectura from "../assets/actividades/lectura.jpg";
+import fotoPatio from "../assets/fotos/patio-charla.jpg";
+import fotoCurie from "../assets/fotos/charla-curie.jpg";
+import fotoAbrazo from "../assets/fotos/abrazo.jpg";
+// Contenido del sitio: única fuente para todas las secciones, el modal y la confirmación.
+// ⚠ DATOS DE EJEMPLO (horarios, precios, fechas, dirección): pendientes de confirmar con Jano.
+// Mientras `datosDeEjemplo` sea true, el sitio muestra un aviso visible.
+
+export const datosDeEjemplo = true;
+
+export const escuela = {
+  nombre: "Jano – Espacio Cultural",
+  ciudad: "Managua",
+  zona: "Los Robles",
+  direccion: "Sector Los Robles, Managua (dirección exacta por confirmar)",
+  atencion: "Lunes a viernes · 2:00 – 7:00 p. m. · Sábados · 8:00 a. m. – 12:00 m.",
+  whatsapp: "50500000000", // Formato internacional, sin "+" ni espacios.
+  redes: [
+    { nombre: "Instagram", url: "https://www.instagram.com/" },
+    { nombre: "Facebook", url: "https://www.facebook.com/" },
+  ],
+};
+
+export const mensajeWhatsApp = "Hola, me gustaría recibir información sobre el curso de filosofía en Managua";
+
+// Datos comunes del programa: aplican a cualquier horario.
+export const curso = {
+  nombre: "Curso de Filosofía Práctica",
+  duracion: "8 meses",
+  modalidad: "Presencial",
+  sede: "Los Robles, Managua",
+  proximoInicio: "Lunes 2 de febrero",
+  matricula: { cs: "C$ 000", usd: "US$ 00" },
+  mensualidad: { cs: "C$ 000", usd: "US$ 00" },
+};
+
+// Estado de apertura de cada horario: depende de los grupos que se abren en cada ciclo.
+// Cambiar aquí cuando se confirme un grupo nuevo.
+export type EstadoApertura = "abierto" | "proximo" | "por-confirmar";
+
+export const estadosApertura: Record<EstadoApertura, string> = {
+  abierto: "Inscripciones abiertas",
+  proximo: "Próxima apertura",
+  "por-confirmar": "Por confirmar",
+};
+
+export interface Horario {
+  id: string;
+  dia: string;
+  hora: string;
+  franja: string; // Momento del día, para escanear rápido.
+  estado: EstadoApertura;
+  nota?: string; // Etiqueta destacada opcional.
+}
+
+// Cada día es un grupo distinto: se elige uno.
+export const horarios: Horario[] = [
+  { id: "lunes", dia: "Lunes", hora: "6:30 – 8:00 p. m.", franja: "Después del trabajo", estado: "por-confirmar" },
+  { id: "jueves", dia: "Jueves", hora: "6:30 – 8:00 p. m.", franja: "Después del trabajo", estado: "por-confirmar" },
+  { id: "sabado", dia: "Sábados", hora: "2:00 – 4:00 p. m.", franja: "Fin de semana", estado: "por-confirmar", nota: "Ideal si trabajás entre semana" },
+];
+
+export const opcionOrientacion = "Aún no estoy seguro / Quiero orientación";
+
+// ── Convocatoria ──
+// Los horarios son fijos, pero en cada convocatoria se abre un solo grupo.
+// Para un período sin convocatoria, poné `abierta: false`: todo el sitio pasa a "Quiero que me avisen".
+export const convocatoria = {
+  abierta: true,
+  horario: "lunes",        // id del horario que abre (ver `horarios`)
+  mes: "enero",
+  // Cupos del grupo que abre. Dejalo en null hasta que Jano confirme el número:
+  // sin número confirmado el sitio no muestra urgencia (ni "cupos" ni el punto que late).
+  cupos: null as number | null,
+};
+export const horarioConvocatoria = (): Horario | undefined =>
+  convocatoria.abierta ? horarios.find((h) => h.id === convocatoria.horario) : undefined;
+// Urgencia moderada: solo con convocatoria abierta y un número de cupos confirmado.
+export const hayUrgencia = () => Boolean(horarioConvocatoria() && convocatoria.cupos);
+export const textoCupos = () => (hayUrgencia() ? `${convocatoria.cupos} cupos` : "");
+// "convocatoria": se inscribe en el grupo que abre · "aviso": queda anotado para cuando abra ese día.
+export const tipoHorario = (h: Horario) => (horarioConvocatoria()?.id === h.id ? "convocatoria" : "aviso");
+export const grupoDe = (h: Horario) => `grupo de los ${h.dia.toLowerCase()}`;
+export const textoConvocatoria = () => {
+  const h = horarioConvocatoria();
+  return h ? `Próxima apertura: ${grupoDe(h)} · ${convocatoria.mes}` : "Próxima convocatoria: a confirmar";
+};
+export const textoInicio = () => {
+  const h = horarioConvocatoria();
+  return h ? `${convocatoria.mes[0].toUpperCase()}${convocatoria.mes.slice(1)} · ${grupoDe(h)}` : "A confirmar";
+};
+
+// Etiqueta legible de un horario, usada en la tarjeta, el modal y el selector.
+export const etiquetaHorario = (h: Horario) => `${h.dia} · ${h.hora}`;
+
+export const incluye = [
+  "Una clase presencial por semana",
+  "Material de apoyo",
+  "Acceso opcional al club de lectura",
+  "Certificado de participación",
+];
+
+// Sección "El curso": tres bloques (creemos · el curso · además del curso).
+export const creemos = {
+  antetitulo: "En Jano creemos",
+  titulo: "La filosofía no está reservada para académicos.",
+  texto: "Está en las preguntas que te hacés un lunes cualquiera:",
+  preguntas: [
+    "qué querés hacer con tu tiempo,",
+    "cómo afrontar las dificultades,",
+    "cómo tratar mejor a las personas que querés,",
+    "qué significa vivir bien.",
+  ],
+  imagenAlt: "Grupo conversando en ronda en un aula de Jano", // Foto real pendiente.
+};
+
+// "El curso": cuatro momentos, cada uno con una frase corta y un marco de imagen.
+// `boceto` es un dibujo provisorio en blanco y negro. Para usar una foto real, agregá `imagen`
+// (import desde src/assets) y `alt`: el boceto se reemplaza solo.
+export interface Momento {
+  lineas: string[];
+  boceto: "escritorio" | "pausa" | "cafe" | "ronda" | "semana" | "sede";                      // etiqueta corta en mayúscula sobre la frase
+  deco: "hoja" | "olivo" | "pipal" | "bambu"; // planta decorativa junto a la frase
+  formato: "vertical" | "horizontal";
+  imagen?: ImageMetadata;
+  alt?: string;
+}
+
+export const elCurso = {
+  antetitulo: "El curso",
+  titulo: "Cómo es el curso",
+  // Narrativa (persona Valeria): sin requisitos → una pausa en tu semana → café antes de clase → la clase → personas afines.
+  // Sin "imagen", el marco muestra un boceto provisorio.
+  momentos: [
+    { lineas: ["No hace falta haber leído a ningún autor ni tener formación previa: empezás desde cero."], rotulo: "Sin requisitos", deco: "hoja", boceto: "escritorio", formato: "horizontal",
+      imagen: fotoPatio, alt: "Una charla de noche en el patio de Jano: el público sentado bajo las luces escucha al expositor." },
+    { lineas: ["Después del trabajo o de un día pesado, un lugar para bajar el ritmo y reconectar con vos."], rotulo: "Tu pausa", deco: "pipal", boceto: "pausa", formato: "vertical" },
+    { lineas: ["Mientras empieza la clase, conversás con quienes van llegando, con un café o algo de la cafetería."], rotulo: "Antes de clase", deco: "bambu", boceto: "cafe", formato: "horizontal" },
+    { lineas: ["Clases presenciales, en grupos pequeños. Te vas con ideas nuevas y algo concreto que te sirve en tu semana."], rotulo: "En grupo pequeño", deco: "olivo", boceto: "ronda", formato: "vertical",
+      imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante un grupo pequeño." },
+    { lineas: ["Acá se piensa en compañía: conversás, escuchás, te reís, y cada semana hay caras que ya te conocen."], rotulo: "Gente con quien pensar", deco: "hoja", boceto: "sede", formato: "horizontal",
+      imagen: fotoAbrazo, alt: "Dos personas se abrazan sonriendo durante un encuentro en Jano." },
+  ] as Momento[],
+  cierre: { titulo: "Una vez por semana, en Los Robles.", detalle: "Con material de apoyo en cada módulo." },
+};
+
+export const ademas = {
+  antetitulo: "Además del curso",
+  titulo: "Y si querés más, hay clubes y charlas",
+  texto: "Podés participar cuando quieras en charlas gratuitas y clubes de lectura, ajedrez, astronomía e historia. Muy pronto, también yoga.",
+  // Al pasar el cursor (o tocar) cada cuadro se abre y muestra un texto corto a su lado.
+  actividades: [
+    { tipo: "charlas", titulo: "Charlas gratuitas", texto: "Encuentros abiertos para pensar juntos.",
+      imagen: fotoCharlas as ImageMetadata, alt: "Charla en Jano: una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante el público.",
+      detalle: "Encuentros abiertos y sin costo sobre temas cotidianos, para hacernos preguntas y pensar en voz alta." },
+    { tipo: "lectura", titulo: "Club de lectura", texto: "Leemos y conversamos en grupo.",
+      imagen: fotoLectura as ImageMetadata, alt: "Integrantes del club de lectura de Jano reunidos en el aula, sonriendo.",
+      detalle: "Elegimos un libro juntos, lo leés a tu ritmo y nos reunimos a conversar sobre lo que nos dejó." },
+    { tipo: "ajedrez", titulo: "Club de ajedrez", texto: "Pensar la jugada, sin apuro.",
+      imagen: fotoAjedrez as ImageMetadata, alt: "Partidas de ajedrez en mesas largas en el corredor de Jano.",
+      detalle: "Si nunca jugaste, aprendés desde cero. Partidas tranquilas para pensar antes de mover." },
+    { tipo: "astronomia", titulo: "Club de astronomía", texto: "Mirar el cielo y hacernos preguntas.",
+      imagen: fotoAstronomia as ImageMetadata, alt: "Charla del club de astronomía en Jano: el expositor explica las fases de la Luna proyectadas en pantalla.",
+      detalle: "Miramos el cielo juntos y conversamos sobre las preguntas que despierta. No hace falta saber de astronomía." },
+    { tipo: "historia", titulo: "Club de historia", texto: "Entender el presente mirando atrás.",
+      detalle: "Recorremos épocas y culturas para entender de dónde vienen nuestras ideas y cómo llegamos hasta hoy." },
+    { tipo: "yoga", titulo: "Club de yoga", texto: "Cuerpo y mente, en calma.", proximamente: true,
+      detalle: "Muy pronto: prácticas suaves de respiración y movimiento para acompañar la reflexión. Si te interesa, escribinos y te avisamos." },
+  ] as { tipo: "charlas" | "lectura" | "ajedrez" | "astronomia" | "historia" | "yoga"; titulo: string; texto: string; detalle: string; imagen?: ImageMetadata; alt?: string; proximamente?: boolean }[],
+  nota: "Todo es opcional: vos decidís a tu ritmo cuánto querés involucrarte.",
+};
+
+// Qué se estudia (PRD F2): temas en lenguaje cotidiano, sin listas de autores.
+export const temas = [
+  { titulo: "Conocerte mejor", texto: "Quién sos, qué querés y cómo tomás decisiones.", motivo: "pipal" },
+  { titulo: "Convivir con otros", texto: "Escuchar, dialogar y atravesar conflictos con más calma.", motivo: "olivo" },
+  { titulo: "Sabiduría de muchas culturas", texto: "Ideas de Grecia, Roma, India, China y Egipto, contadas para hoy.", motivo: "loto" },
+  { titulo: "Vivir con sentido", texto: "Llevar lo aprendido a tu trabajo, tu casa y tu tiempo libre.", motivo: "laurel" },
+] as const;
+
+// Cómo es una clase presencial típica (PRD F1).
+export const dinamica = [
+  { titulo: "Llegás y te recibimos", texto: "Un espacio tranquilo, sin pantallas ni apuros." },
+  { titulo: "Una idea para pensar", texto: "El facilitador presenta un tema con ejemplos de la vida diaria." },
+  { titulo: "Conversamos en ronda", texto: "Cada quien comparte si quiere. No hay respuestas incorrectas." },
+  { titulo: "Te llevás una pregunta", texto: "Algo concreto para observar durante tu semana." },
+];
+
+export const proceso = [
+  { titulo: "Elegí tu horario", texto: "Revisás días, costos y ubicación, sin compromiso." },
+  { titulo: "Dejanos tus datos", texto: "Completás el formulario de 3 campos o nos escribís por WhatsApp." },
+  { titulo: "Confirmamos tu cupo", texto: "El equipo de Jano te contacta para confirmar tu espacio y la matrícula." },
+  { titulo: "Tu primera clase", texto: "Llegás a la sede en Los Robles y empezás desde cero." },
+];
+
+export const tranquilidad = [
+  { icono: "check", titulo: "Sin conocimientos previos", texto: "No necesitás haber leído ni estudiado filosofía." },
+  { icono: "users", titulo: "Participación libre", texto: "Clubes y charlas son opcionales, nunca un requisito." },
+  { icono: "map-pin", titulo: "Sede accesible", texto: "Presencial en el sector Los Robles, Managua." },
+] as const;
+
+export const preguntas = [
+  {
+    pregunta: "¿Cómo se paga?",
+    respuesta: "Pagás la matrícula al confirmar tu cupo y luego una mensualidad. Te contamos las formas de pago cuando te escribamos.",
+  },
+  {
+    pregunta: "¿Puedo pagar en dólares?",
+    respuesta: "Sí. Mostramos los precios en córdobas y en dólares para que elijas la moneda que te quede más cómoda.",
+  },
+  {
+    pregunta: "¿Cómo llego a la sede?",
+    respuesta: "Estamos en el sector Los Robles, cerca de rutas de transporte. Al confirmar tu cupo te enviamos la ubicación exacta por WhatsApp.",
+  },
+  {
+    pregunta: "¿Cómo es una clase?",
+    respuesta: "Un tema de la vida cotidiana, una idea para pensarlo y una conversación en ronda. Participás si querés: no hay exámenes.",
+  },
+  {
+    pregunta: "¿Qué pasa si falto?",
+    respuesta: "Podés ponerte al día con el grupo. Avisanos por WhatsApp y te contamos qué se vio.",
+  },
+];
+
+export const confirmacion = {
+  tiempoRespuesta: "en menos de 24 horas hábiles",
+};
+
+// Servicio que recibe el formulario. Vacío = modo demostración (no se guarda nada).
+export const formulario = {
+  endpoint: import.meta.env.PUBLIC_FORM_ENDPOINT ?? "",
+};
