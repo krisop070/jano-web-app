@@ -136,7 +136,7 @@ function partir(lineas: string[]) {
       pts0Y = pts[0]?.y ?? 0;
       primero = pts[0] ? punto(pts[0]) : undefined;
       // Ruta: baja recto junto a su texto, gira con una curva amplia, cruza por una franja libre y baja hasta el
-      // siguiente rótulo. Se prueban alturas y radios hasta que ni la ruta ni sus curvas toquen un texto (ni una foto).
+      // siguiente rótulo. Se prueban alturas y radios hasta que ni la ruta ni sus curvas toquen un texto. Detrás de las fotos sí puede pasar.
       type P = [number, number];
       const bez = (p0: P, p1: P, p2: P, p3: P): P[] =>
         Array.from({ length: 13 }, (_, n) => { const t = n / 12, u = 1 - t; return [u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0], u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]] as P; });
@@ -145,8 +145,6 @@ function partir(lineas: string[]) {
         return Array.from({ length: n + 1 }, (_, k) => [p0[0] + (p1[0] - p0[0]) * k / n, p0[1] + (p1[1] - p0[1]) * k / n] as P);
       };
       const libre = (pts2: P[], obst: { x: number; y: number; r: number; b: number }[]) => !pts2.some(([x, y]) => obst.some((t) => x > t.x && x < t.r && y > t.y && y < t.b));
-      const fotos = [...cont.querySelectorAll(".foto")].map(rel).map((b) => ({ x: b.x - 8, y: b.y - 8, r: b.r + 8, b: b.b + 8 }));
-      const todo = [...textos, ...fotos];
       const K = 0.55;
       tramos = pts.slice(1).map((b, i) => {
         const a = pts[i];
@@ -154,7 +152,7 @@ function partir(lineas: string[]) {
         if (Math.abs(b.x - a.x) < 2) d = `M${a.x} ${a.y} L${b.x} ${b.y}`;
         else {
           const dx = b.x - a.x, sg = Math.sign(dx);
-          buscar: for (const obst of [todo, textos]) {
+          buscar: for (const obst of [textos]) {
             for (const R1 of [150, 110, 80, 50]) {
               for (let yM = a.y + R1 + 12; yM <= b.y - 14; yM += 6) {
                 const R2 = Math.min(R1, b.y - yM - 4);
@@ -231,12 +229,10 @@ function partir(lineas: string[]) {
     margin: 0; padding: var(--space-12); background: var(--color-surface-card);
     border-radius: var(--radius-xs); box-shadow: var(--shadow-card), 0 1px 3px var(--color-border-default);
     rotate: var(--giro, 0deg);
-    transition: rotate var(--duration-base) var(--easing-standard);
   }
   .foto :global(img), .foto :global(svg) { display: block; width: 100%; height: auto; }
   .foto :global(img) { aspect-ratio: 4 / 5; object-fit: cover; }
   .horizontal .foto :global(img) { aspect-ratio: 5 / 4; }
-  .foto:hover { rotate: 0deg; }
   /* Lámina provisoria de la suite, hasta tener la foto real. */
   .lamina { display: grid; place-items: center; aspect-ratio: 4 / 5; overflow: hidden; background: var(--color-sand-50); }
   .lamina.horizontal { aspect-ratio: 5 / 4; }
@@ -331,5 +327,4 @@ function partir(lineas: string[]) {
     .momentos { gap: var(--space-48); }
     .container { gap: var(--space-96); }
   }
-  @media (prefers-reduced-motion: reduce) { .foto { transition: none; } .foto:hover { rotate: var(--giro, 0deg); } }
 </style>

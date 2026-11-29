@@ -136,9 +136,6 @@ const sombras = [
   </div>
 
   <div class="container texto">
-    <p class="pildora vidrio" style="--i: 0">
-      <Icon nombre="map-pin" tamano="sm" /> En Managua <span aria-hidden="true">·</span> No se requieren conocimientos previos <span aria-hidden="true">·</span> Sin clases académicas
-    </p>
     <h1 id="hero-titulo" style="--i: 1"><span class="linea">Filosofía para entender</span> <em class="linea">lo que vivís cada día</em></h1>
     <p class="lead" style="--i: 2">Clases presenciales para reflexionar sobre tus experiencias, mirar tus ideas desde otros ángulos y tomar mejores decisiones.</p>
     <div class="botones" style="--i: 3">
@@ -227,9 +224,8 @@ const sombras = [
   @keyframes girar { to { rotate: 1turn; } }
 
   /* ── Texto ── */
-  .texto { display: grid; justify-items: center; gap: var(--space-20); text-align: center; }
+  .texto { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-20); text-align: center; }
   .texto > * { animation: entrar var(--duration-slower) var(--easing-gentle) both; animation-delay: calc(var(--i, 0) * var(--duration-instant) + var(--duration-fast)); }
-  .pildora { font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); letter-spacing: var(--tracking-label-small); }
   h1 {
     max-width: 18ch; text-wrap: balance;
     font-size: var(--font-size-display-hero); line-height: var(--line-height-display-hero); letter-spacing: var(--tracking-display-hero);
@@ -241,6 +237,11 @@ const sombras = [
     color: var(--color-text-secondary);
   }
   .botones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); margin-block-start: var(--space-8); }
+  /* Móvil: los botones ocupan todo el ancho, uno bajo el otro. */
+  @media (max-width: 767px) {
+    .botones { display: grid; grid-template-columns: minmax(0, 1fr); inline-size: 100%; }
+    .botones :global(.boton) { inline-size: 100%; justify-content: center; }
+  }
   /* Datos clave debajo de los botones */
   .datos { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8) var(--space-24); margin: var(--space-8) 0 0; padding: 0; list-style: none; }
   .datos li { display: flex; align-items: center; gap: var(--space-8); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); color: var(--color-text-secondary); }
@@ -258,7 +259,7 @@ const sombras = [
   @media (max-width: 1199px) {
     .hero { align-content: start; }
     /* Debajo del anillo arena que rodea el botón del menú. */
-    .medallon { position: relative; inset: auto; translate: none; inline-size: clamp(9rem, 38vw, 14rem); margin: calc(var(--space-24) + var(--empuje, 0px)) auto var(--space-24); }
+    .medallon { position: relative; inset: auto; translate: none; inline-size: clamp(9rem, 38vw, 14rem); margin: calc(var(--space-4) + var(--empuje, 0px)) auto var(--space-16); }
     .arte { display: contents; }
     .arte > :not(.medallon) { z-index: -1; }
     .ramas.izquierda { display: none; } /* en pantallas chicas taparía el texto */
@@ -281,13 +282,14 @@ const sombras = [
   function ubicarArco() {
     const hero = document.getElementById("hero");
     const header = document.querySelector<HTMLElement>("[data-header]");
-    const cta = header?.querySelector<HTMLElement>(".cta");
+    const ancho = innerWidth >= 1200;
+    // Escritorio: rodea el botón "Quiero inscribirme". Pantallas chicas: solo el botón del menú, para que el arco suba y no empuje al medallón.
+    const cta = header?.querySelector<HTMLElement>(ancho ? ".cta" : "[data-menu-boton]");
     if (!hero || !header || !cta) return;
     const r = cta.getBoundingClientRect(), h = header.getBoundingClientRect(), z = hero.getBoundingClientRect();
     const cx = z.width, cy = 0; // esquina superior derecha del hero (debajo del aviso)
     // Escritorio: un arco discreto que pasa por detrás del botón (centro inferior).
     // Pantallas chicas: más amplio, encierra el botón y el menú.
-    const ancho = innerWidth >= 1200;
     const bx = (ancho ? r.left + r.width / 2 : r.left) - z.left, by = r.bottom - h.top;
     const radioInterior = Math.hypot(cx - bx, cy - by) + (ancho ? 6 : 8);
     const tam = (radioInterior * 500) / 214;

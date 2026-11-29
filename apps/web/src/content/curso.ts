@@ -107,12 +107,12 @@ export const incluye = [
 // Sección "El curso": tres bloques (creemos · el curso · además del curso).
 export const creemos = {
   antetitulo: "En Jano creemos",
-  titulo: "La filosofía no está reservada para académicos.",
-  texto: "Está en las preguntas que te hacés un lunes cualquiera:",
+  titulo: "La filosofía no es solo para académicos.",
+  texto: "Vive en las preguntas que te hacés un día cualquiera:",
   preguntas: [
-    "qué querés hacer con tu tiempo,",
-    "cómo afrontar las dificultades,",
-    "cómo tratar mejor a las personas que querés,",
+    "qué hacer con tu tiempo,",
+    "cómo afrontar lo difícil,",
+    "cómo cuidar a quienes querés,",
     "qué significa vivir bien.",
   ],
   imagenAlt: "Grupo conversando en ronda en un aula de Jano", // Foto real pendiente.
