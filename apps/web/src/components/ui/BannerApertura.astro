@@ -1,5 +1,5 @@
 ---
-// Banner "Próxima apertura · 6 de enero de 2027": el mismo en la ficha del curso (ancho completo) y en el hero (ajustado al texto).
+// Banner "Próxima apertura · 4 de enero de 2027": el mismo en la ficha del curso (ancho completo) y en el hero (ajustado al texto).
 // Verde con convocatoria abierta; arena cuando no hay grupo abierto.
 import Icon from "./Icon.astro";
 import { horarioConvocatoria, textoConvocatoria, hayUrgencia, textoCupos } from "../../content/curso";
@@ -11,8 +11,8 @@ const abre = horarioConvocatoria();
 <p class:list={["banner", { cerrada: !abre, completo }, clase]} {...resto}><Icon nombre="calendar" tamano="md" />{hayUrgencia() && <span class="punto-vivo" aria-hidden="true"></span>}{textoConvocatoria()}{hayUrgencia() && <span> · {textoCupos()}</span>}</p>
 
 <style>
-  /* Píldora compacta: solo fondo verde muy suave y texto en negrita, sin borde. */
-  .banner { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); margin: 0; padding: var(--space-4) var(--space-16); border-radius: var(--radius-full); background: var(--color-green-50); color: var(--color-green-700); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-semibold); }
+  /* Píldora compacta: solo fondo verde muy suave, sin borde y con peso medio. */
+  .banner { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); margin: 0; padding: var(--space-4) var(--space-16); border-radius: var(--radius-full); background: var(--color-green-50); color: var(--color-green-700); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); }
   .banner.completo { display: flex; padding-block: var(--space-12); }
   .banner.cerrada { background: var(--color-sand-100); color: var(--color-sand-700); }
   .punto-vivo { inline-size: 8px; block-size: 8px; border-radius: 50%; background: currentColor; }

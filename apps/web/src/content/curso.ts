@@ -17,7 +17,15 @@ export const escuela = {
   // La sede, separada en título y señas para que se lea de un vistazo (ficha del curso).
   sede: { titulo: "Sede Managua - Los Robles", senas: "Del MIFIC 1c al sur, costado derecho. Contiguo a la clínica Vida Saludable, Casa 25." },
   atencion: "Lunes a viernes · 2:00 – 7:00 p. m. · Sábados · 8:00 a. m. – 12:00 m.",
-  whatsapp: "50500000000", // Formato internacional, sin "+" ni espacios.
+  // El mismo horario de atención, separado por franja (pie de página).
+  atencionDetalle: [
+    { dias: "Lunes a viernes", horas: "2:00 – 7:00 p. m." },
+    { dias: "Sábados", horas: "8:00 a. m. – 12:00 m." },
+  ],
+  // "Cómo llegar": enlace del pin de la sede en Google Maps.
+  mapa: "https://maps.app.goo.gl/hbte7U8QrHG9AF287",
+  whatsapp: "50584039797", // +505 8403 9797. Formato internacional, sin "+" ni espacios.
+  telefono: "+505 8403 9797", // Cómo se muestra el mismo número.
   redes: [
     { nombre: "Instagram", url: "https://www.instagram.com/" },
     { nombre: "Facebook", url: "https://www.facebook.com/" },
@@ -72,7 +80,7 @@ export const convocatoria = {
   abierta: true,
   horario: "lunes",        // id del horario que abre (ver `horarios`)
   mes: "enero",
-  fecha: "6 de enero de 2027", // Fecha de apertura que se muestra en la ficha.
+  fecha: "4 de enero de 2027", // Primer lunes de enero de 2027: fecha de apertura que se muestra en la ficha.
   // Cupos del grupo que abre. Dejalo en null hasta que Jano confirme el número:
   // sin número confirmado el sitio no muestra urgencia (ni "cupos" ni el punto que late).
   cupos: null as number | null,
@@ -89,11 +97,9 @@ export const textoConvocatoria = () => {
   const h = horarioConvocatoria();
   return h ? `Próxima apertura · ${convocatoria.fecha}` : "Próxima convocatoria: a confirmar";
 };
-export const textoPersonas = () => `Más de ${curso.personas.toLocaleString("en-US")} estudiantes ya lo han tomado`;
-export const textoInicio = () => {
-  const h = horarioConvocatoria();
-  return h ? `${convocatoria.mes[0].toUpperCase()}${convocatoria.mes.slice(1)} · ${grupoDe(h)}` : "A confirmar";
-};
+export const textoPersonas = () => `+${curso.personas.toLocaleString("en-US")} estudiantes ya lo han tomado`;
+// Fecha de inicio que se muestra en el resumen del modal: "4 de enero de 2027" (sin repetir el día del grupo).
+export const textoInicio = () => (horarioConvocatoria() ? convocatoria.fecha : "A confirmar");
 
 // Etiqueta legible de un horario, usada en la tarjeta, el modal y el selector.
 export const etiquetaHorario = (h: Horario) => `${h.dia} · ${h.hora}`;

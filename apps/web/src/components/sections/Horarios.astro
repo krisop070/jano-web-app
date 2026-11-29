@@ -22,7 +22,7 @@ const consultaGeneral = "Hola, quiero consultar sobre los horarios, la sede y lo
       <FichaCurso idTitulo="costos-titulo" data-revelar>
         <!-- Solo en pantallas angostas: en desktop la persona deja sus datos en el formulario de al lado. -->
         <div class="accion-ficha">
-          <Button tamano="grande" data-inscribir="General">{abre ? "Quiero inscribirme" : "Quiero que me avisen"}</Button>
+          <Button tamano="grande" data-inscribir="General" data-inscribir-paso="2">{abre ? "Quiero inscribirme" : "Quiero que me avisen"}</Button>
           <Button variante="whatsapp" href={enlaceWhatsApp(consultaGeneral)} externo>Escribir por WhatsApp</Button>
         </div>
       </FichaCurso>
@@ -33,10 +33,9 @@ const consultaGeneral = "Hola, quiero consultar sobre los horarios, la sede y lo
 
 <style>
   .container { display: grid; gap: var(--space-48); }
-  .grilla { display: grid; gap: var(--space-24); inline-size: 100%; max-inline-size: 44rem; margin-inline: auto; }
+  .grilla { display: grid; gap: var(--space-24); inline-size: 100%; max-inline-size: 30rem; margin-inline: auto; } /* mismo ancho que la ficha del modal */
   .accion-ficha { display: grid; gap: var(--space-12); justify-items: center; }
   .accion-ficha :global(.boton) { inline-size: 100%; justify-content: center; }
-  @media (min-width: 768px) { .accion-ficha { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1024px) {
     .grilla { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-32); align-items: start; max-inline-size: none; }
     .accion-ficha { display: none; }

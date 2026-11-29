@@ -8,6 +8,8 @@ import Icon from "./Icon.astro";
 import Suite from "./Suite.astro";
 import FichaCurso from "./FichaCurso.astro";
 import CamposContacto from "./CamposContacto.astro";
+import { enlaceWhatsApp } from "../../lib/whatsapp";
+import BannerApertura from "./BannerApertura.astro";
 import FondoBotanico from "./FondoBotanico.astro";
 import {
   curso, etiquetaHorario, convocatoria,
@@ -37,7 +39,7 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
   >
     <header class="cab" data-cab>
       <div class="progreso">
-        <p class="progreso-texto" data-progreso-texto aria-live="polite">Paso 1 de {titulos.length} · {titulos[0]}</p>
+        <p class="progreso-texto" data-progreso-texto aria-live="polite">Paso 1 de {titulos.length}</p>
         <ol class="segmentos" aria-hidden="true">
           {titulos.map((_, i) => <li class:list={["seg", { actual: i === 0 }]} data-seg />)}
         </ol>
@@ -58,19 +60,18 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
 
       <!-- Paso 2 · Tus datos -->
       <section class="paso" data-paso="1" aria-labelledby="paso-1-titulo" inert>
+        <!-- La misma píldora de apertura que en el paso 1 -->
+        <BannerApertura class="banner-paso" />
         <div class="ficha-cabecera">
-          <div class="ficha-titulo">
-            <h2 id="paso-1-titulo" tabindex="-1">Solo una cosa más</h2>
-            <p class="bajada">{abre ? "Dejanos tus datos y te escribimos para confirmar tu lugar. No te compromete a pagar." : "Dejanos tus datos y te avisamos apenas abra el próximo grupo. No te compromete a nada."}</p>
-          </div>
-          <Suite pieza="pergamino" class="ficha-lamina" ancho={360} sizes="(min-width: 768px) 9rem, 6.5rem" />
+          <h2 id="paso-1-titulo" tabindex="-1">Dejanos tus datos</h2>
+          <Suite pieza="pergamino" class="ficha-lamina" ancho={360} sizes="(min-width: 768px) 9rem, 5rem" />
+          <p class="bajada">{abre ? "Te escribimos para confirmar tu lugar." : "Te avisamos apenas abra el próximo grupo."}<br /><strong class="sin-compromiso">{abre ? "No te compromete a pagar." : "No te compromete a nada."}</strong></p>
         </div>
-        <dl class="resumen">
-          <div><dt>Horario</dt><dd>{horario}</dd></div>
-          <div><dt>Inicio</dt><dd>{textoInicio()}</dd></div>
-          <input type="hidden" name="horario" value={horario} />
-        </dl>
-        <CamposContacto prefijo="modal" />
+        <input type="hidden" name="horario" value={horario} />
+        <!-- Nota de privacidad y salida a WhatsApp como un par, justo debajo del campo de teléfono, donde aparece la duda -->
+        <CamposContacto prefijo="modal">
+          {" "}¿Preferís hablar primero? <a href={enlaceWhatsApp("Hola, quiero consultar sobre el curso de filosofía antes de inscribirme.")} target="_blank" rel="noopener">Escribinos por WhatsApp<span class="sr-only"> (se abre en otra pestaña)</span></a>
+        </CamposContacto>
       </section>
 
       <!-- Éxito: qué pasó, qué sigue y cuándo. El script lo personaliza con el nombre y el horario. -->
@@ -86,14 +87,16 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
           </div>
         </dl>
         <Button variante="whatsapp" href={`https://wa.me/${escuela.whatsapp}`} externo data-exito-whatsapp>Escribir por WhatsApp ahora</Button>
+        <button type="button" class="texto-boton" data-corregir>¿Número equivocado? Corregilo</button>
         <button type="button" class="texto-boton" data-cerrar-modal>Cerrar</button>
       </div>
     </div>
 
     <footer class="pie" data-pie>
+      {abre && <p class="eco" data-eco hidden>{abre.dia} · {abre.hora.replace(" – ", " a ")} · {curso.mensualidad.cs} al mes</p>}
       <button type="button" class="atras" data-anterior hidden><Icon nombre="arrow-right" tamano="md" class="volver" /> Atrás</button>
       <Button type="button" tamano="grande" data-siguiente>{textoAccion} <Icon nombre="arrow-right" tamano="md" /></Button>
-      <Button type="submit" tamano="grande" data-enviar hidden>{abre ? "Confirmar mi lugar" : "Quiero que me avisen"}</Button>
+      <Button type="submit" tamano="grande" data-enviar hidden>{abre ? "Reservar mi lugar" : "Quiero que me avisen"}</Button>
     </footer>
   </form>
 </dialog>
@@ -107,7 +110,8 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
      display/overlay con allow-discrete mantienen el diálogo visible mientras se anima la salida. */
   .modal {
     --modal-desde: translateY(var(--space-8)) scale(0.97);
-    inline-size: min(100% - 2 * var(--space-16), 40rem);
+    /* 30rem: la ficha del modal mide casi lo mismo que la tarjeta de la página (≈440px), así se ve idéntica. */
+    inline-size: min(100% - 2 * var(--space-16), 30rem);
     block-size: min(52rem, 100dvh - 2 * var(--space-16));
     padding: 0; border: 0; border-radius: var(--radius-xl);
     background: var(--fondo-tarjeta); color: var(--color-text-primary); isolation: isolate;
@@ -144,10 +148,16 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
   .cab { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); padding: var(--space-16) var(--space-16) var(--space-8) var(--space-24); }
   .progreso { flex: 1; display: grid; gap: var(--space-8); }
   .progreso-texto { margin: 0; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-etiqueta); text-transform: uppercase; color: var(--color-text-brand); }
-  .segmentos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; max-inline-size: 10rem; }
-  .seg { block-size: 4px; border-radius: var(--radius-full); background: var(--color-border-default); transition: background-color var(--duration-base) var(--easing-standard); }
-  .seg.hecho, .seg.actual { background: var(--color-surface-brand); }
-  .seg.hecho { background: var(--color-petrol-300); }
+  /* Recorrido de pasos como el de las polaroids: puntos unidos por un hilo fino de acento que se va dibujando. */
+  .segmentos { position: relative; display: flex; justify-content: space-between; align-items: center; inline-size: 7.5rem; margin: 0; padding: 0; list-style: none; }
+  .segmentos::before, .segmentos::after { content: ""; position: absolute; inset-inline-start: 6px; inset-block-start: 50%; block-size: 1.5px; translate: 0 -50%; border-radius: var(--radius-full); }
+  .segmentos::before { inline-size: calc(100% - 12px); background: var(--color-border-default); }
+  .segmentos::after { inline-size: 0; background: var(--color-text-accent); opacity: .75; transition: inline-size var(--duration-slow) var(--easing-gentle); }
+  .segmentos:has(.seg.hecho)::after { inline-size: calc(100% - 12px); }
+  .seg { position: relative; z-index: 1; inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--color-surface-card); box-shadow: inset 0 0 0 1.5px var(--color-border-strong); transition: background-color var(--duration-base) var(--easing-standard), box-shadow var(--duration-base) var(--easing-standard); }
+  .seg.hecho { background: var(--color-text-accent); box-shadow: none; }
+  .seg.actual { box-shadow: inset 0 0 0 1.5px var(--color-text-accent), 0 0 0 4px color-mix(in srgb, var(--color-text-accent) 18%, transparent); }
+  @media (prefers-reduced-motion: reduce) { .segmentos::after, .seg { transition: none; } }
   .cerrar {
     display: grid; place-items: center; flex: none; inline-size: var(--touch-min); block-size: var(--touch-min);
     border: 0; border-radius: var(--radius-full); background: var(--color-surface-subtle); color: var(--color-text-primary); cursor: pointer;
@@ -161,27 +171,30 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
   .asistente[data-estado="exito"] .progreso { visibility: hidden; }
   .cuerpo { flex: 1; min-block-size: min(26rem, 60dvh); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-16) var(--space-24) var(--space-24); }
   .paso { display: none; gap: var(--space-20); align-content: start; }
+  /* Paso de datos: en pantallas altas el espacio entre bloques crece con el alto (hasta 32px), para no dejar un hueco al final. */
+  .paso[data-paso="1"] { gap: clamp(var(--space-20), 3.4svh, var(--space-32)); }
   .paso[hidden] { display: none !important; }
+  .paso :global(.banner-paso) { justify-self: start; margin-block-end: calc(var(--space-4) * -1); } /* píldora compacta, a 16px del título */
   .paso.activo { display: grid; animation: entrar-paso var(--duration-slow) var(--easing-gentle) both; }
   .paso.desde-atras { animation-name: entrar-paso-atras; }
   @keyframes entrar-paso { from { opacity: 0; translate: var(--space-16) 0; } }
   @keyframes entrar-paso-atras { from { opacity: 0; translate: calc(var(--space-16) * -1) 0; } }
   @media (prefers-reduced-motion: reduce) { .paso.activo { animation: none; } }
-  h2 { margin: 0; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); text-wrap: balance; outline: none; }
+  h2 { margin: 0; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); font-weight: var(--font-weight-semibold); text-wrap: balance; outline: none; }
   .bajada { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); }
 
   /* ── Paso 1: datos esenciales y precio ── */
-  .ficha-cabecera { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; }
-  .ficha-titulo { display: grid; gap: var(--space-12); justify-items: start; }
-  .ficha-cabecera :global(.ficha-lamina) { inline-size: 6.5rem; block-size: auto; }
+  /* Título y texto juntos a la izquierda; la lámina a la derecha, a lo alto de los dos (sin dejar un hueco entre título y texto). */
+  .ficha-cabecera { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-16); row-gap: var(--space-8); align-items: start; }
+  .sin-compromiso { font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
+  .ficha-cabecera h2 { grid-column: 1; grid-row: 1; }
+  .ficha-cabecera .bajada { grid-column: 1; grid-row: 2; }
+  .ficha-cabecera :global(.ficha-lamina) { grid-column: 2; grid-row: 1 / span 2; inline-size: 4.5rem; block-size: auto; align-self: center; }
   @media (min-width: 768px) { .ficha-cabecera :global(.ficha-lamina) { inline-size: 9rem; } }
 
   /* ── Paso 2: horarios como tarjetas elegibles ── */
 
   /* ── Paso 2: resumen y campos ── */
-  .resumen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); margin: 0; padding: var(--space-12) var(--space-16); border-radius: var(--radius-card-inner); background: var(--color-surface-subtle); }
-  .resumen dt { font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-secondary); }
-  .resumen dd { margin: 0; font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); }
   .asistente :global(.error-envio) { margin: 0; padding: var(--space-12) var(--space-16); border-radius: var(--radius-alert); background: var(--color-surface-accent-subtle); box-shadow: inset 0 0 0 1px var(--color-border-error); color: var(--color-text-error); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
 
   /* ── Éxito ── */
@@ -201,8 +214,12 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
   /* ── Pie fijo con las acciones ── */
   .pie { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-12) var(--space-24) var(--space-16); border-block-start: 1px solid var(--color-border-subtle); background: transparent; padding-block-end: max(var(--space-16), env(safe-area-inset-bottom)); }
   .pie[hidden] { display: none; }
+  /* Resumen en una sola línea justo encima del botón (solo en el paso de datos). */
+  .pie { flex-wrap: wrap; }
+  .eco { flex: 1 1 100%; order: -1; margin: 0; text-align: center; white-space: nowrap; font-size: clamp(0.75rem, 3.4vw, 0.875rem); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
+  .eco[hidden] { display: none; }
   .pie > :global(.boton) { margin-inline-start: auto; }
-  .atras { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); padding-inline: var(--space-8); border: 0; background: none; font: inherit; font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); cursor: pointer; }
+  .atras { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); padding-inline: var(--space-8); border: 0; background: none; font: inherit; font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-primary); cursor: pointer; }
   .atras[hidden], .pie > :global(.boton[hidden]) { display: none; }
   .atras :global(.volver) { rotate: 180deg; }
   @media (hover: hover) and (pointer: fine) { .atras:hover { color: var(--color-text-primary); } }

@@ -26,7 +26,7 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y los costo
       <CamposContacto prefijo="inline" />
       {abre && <p class="eco">{abre.dia} · {abre.hora.replace(" – ", " a ")} · {curso.mensualidad.cs} al mes</p>}
       <div class="acciones">
-        <Button type="submit" tamano="grande" data-enviar-inline>{abre ? "Confirmar mi lugar" : "Quiero que me avisen"}</Button>
+        <Button type="submit" tamano="grande" data-enviar-inline>{abre ? "Reservar mi lugar" : "Quiero que me avisen"}</Button>
         <Button variante="whatsapp" href={enlaceWhatsApp(consulta)} externo>Prefiero escribir por WhatsApp</Button>
       </div>
     </div>

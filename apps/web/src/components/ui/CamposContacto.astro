@@ -1,12 +1,13 @@
 ---
 // Campos para que la persona deje sus datos: nombre y WhatsApp. Los usan el modal y el formulario de la sección Horarios.
+// Si se le pasa contenido (slot), se añade al final de la nota de privacidad.
 // La validación y el envío viven en scripts/inscripcion.ts (por nombre de campo y data-error).
 interface Props { prefijo: string }
 const { prefijo } = Astro.props;
 ---
 <div class="campo">
   <label for={`${prefijo}-nombre`}>Nombre completo</label>
-  <input id={`${prefijo}-nombre`} name="nombre" type="text" autocomplete="name" required minlength="3" aria-describedby={`${prefijo}-nombre-error`} />
+  <input id={`${prefijo}-nombre`} name="nombre" type="text" autocomplete="name" placeholder="Ej. Sofía Martínez" required minlength="3" aria-describedby={`${prefijo}-nombre-error`} />
   <p class="error" id={`${prefijo}-nombre-error`} data-error="nombre" aria-live="polite"></p>
 </div>
 <div class="campo">
@@ -18,7 +19,7 @@ const { prefijo } = Astro.props;
   <p class="ayuda" id={`${prefijo}-whatsapp-ayuda`}>8 dígitos. Te escribimos a este número.</p>
   <p class="error" id={`${prefijo}-whatsapp-error`} data-error="whatsapp" aria-live="polite"></p>
 </div>
-<p class="privacidad">Usamos tus datos solo para contactarte sobre el curso.</p>
+<p class="privacidad">Usamos tus datos solo para contactarte sobre el curso.<slot /></p>
 
 <style>
   .campo { display: grid; gap: var(--space-8); }
@@ -31,12 +32,23 @@ const { prefijo } = Astro.props;
   input[type="text"]:hover, input[type="tel"]:hover { border-color: var(--color-border-strong); }
   input[type="text"]:focus-visible, input[type="tel"]:focus-visible { outline: none; border-color: var(--color-border-focus); box-shadow: var(--focus-ring); }
   input[aria-invalid="true"] { border-color: var(--color-border-error); }
-  .telefono { position: relative; }
-  .prefijo { position: absolute; inset-block: 0; inset-inline-start: var(--space-16); display: grid; place-items: center; color: var(--color-text-secondary); }
-  .telefono input { padding-inline-start: calc(var(--space-16) + 3.2em); }
+  /* El campo de WhatsApp: prefijo +505 fijo (no editable) a la izquierda, con una línea divisoria; la derecha queda limpia para los 8 dígitos. */
+  .telefono {
+    display: flex; align-items: stretch; overflow: hidden;
+    background: var(--color-surface-card); border: var(--border-width-strong) solid var(--color-border-default); border-radius: var(--radius-input);
+    transition: border-color var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard);
+  }
+  .telefono:hover { border-color: var(--color-border-strong); }
+  .telefono:focus-within { border-color: var(--color-border-focus); box-shadow: var(--focus-ring); }
+  .telefono:has(input[aria-invalid="true"]) { border-color: var(--color-border-error); }
+  .prefijo { flex: none; display: grid; place-items: center; padding-inline: var(--space-16); background: var(--color-surface-subtle); border-inline-end: 1px solid var(--color-border-default); color: var(--color-text-secondary); font-weight: var(--font-weight-medium); user-select: none; }
+  .telefono input[type="tel"], .telefono input[type="tel"]:hover, .telefono input[type="tel"]:focus-visible { flex: 1; min-inline-size: 0; min-block-size: calc(52px - 2 * var(--border-width-strong)); border: 0; border-radius: 0; box-shadow: none; background: transparent; }
   .ayuda, .error { margin: 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
   .ayuda { color: var(--color-text-secondary); }
   .error { color: var(--color-text-error); }
   .error:empty { display: none; }
-  .privacidad { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-caption); line-height: var(--line-height-caption); }
+  .privacidad { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
+  /* Si la nota lleva un enlace (p. ej. "Escribinos por WhatsApp"), se distingue por color y por peso, no solo por color. */
+  .privacidad :global(a) { color: var(--color-text-link); font-weight: var(--font-weight-medium); text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) { .privacidad :global(a:hover) { color: var(--color-action-primary-hover); } }
 </style>

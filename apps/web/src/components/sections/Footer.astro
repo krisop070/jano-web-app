@@ -1,57 +1,252 @@
 ---
-// Footer (#contacto): dirección de referencia, horario de atención, redes y cierre institucional.
+// Footer (#contacto): el otro lado del umbral. Cierra la página como la abrió el hero: el medallón de Jano bifronte,
+// ahora de noche, dentro de un arco (la puerta). Arriba, una última invitación a inscribirse; abajo, el directorio
+// (marca, secciones, sede y horario, contacto) y el cierre institucional.
+// Elemento de marca de esta vista: el meandro del medallón (los arcos y el disco siguen el lenguaje de la suite).
 import { Image } from "astro:assets";
 import logo from "../../assets/logo-jano.png";
+import bifronte from "../../assets/jano-bifronte.png";
+import { meandro } from "../../lib/meandro";
+import Button from "../ui/Button.astro";
 import Icon from "../ui/Icon.astro";
-import { escuela } from "../../content/curso";
+import Recorte from "../ui/Recorte.astro";
+import { escuela, convocatoria, horarioConvocatoria } from "../../content/curso";
 import { enlaceWhatsApp } from "../../lib/whatsapp";
+
+// Con despliegue en subruta (GitHub Pages) los enlaces absolutos deben llevar el prefijo base.
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const abre = horarioConvocatoria();
 const anio = new Date().getFullYear();
+const anillo = meandro(34, 236, 204);
+
+const secciones = [
+  { href: `${base}#el-curso`, texto: "El curso" },
+  { href: `${base}#clase`, texto: "Qué se estudia" },
+  { href: `${base}#horarios`, texto: "Horarios y costos" },
+  { href: `${base}#certificado`, texto: "Certificado" },
+  { href: `${base}#proceso`, texto: "Cómo funciona" },
+  { href: `${base}#preguntas`, texto: "Preguntas frecuentes" },
+];
+const redes = [
+  { nombre: "Instagram", icono: "instagram", url: escuela.redes.find((r) => r.nombre === "Instagram")?.url },
+  { nombre: "Facebook", icono: "facebook", url: escuela.redes.find((r) => r.nombre === "Facebook")?.url },
+] as const;
 ---
 <footer id="contacto" class="footer">
-  <div class="container grilla">
-    <div class="marca" data-revelar>
-      <Image src={logo} alt="Jano – Espacio Cultural" width={170} densities={[1, 2, 3]} quality={95} />
-      <p class="lectura">Filosofía para la vida diaria, en el corazón de Managua.</p>
+  <span class="rama" aria-hidden="true"><Recorte pieza="olivo" ancho={520} sizes="16rem" /></span>
+
+  <!-- La puerta: invitación a la izquierda; a la derecha, el arco con el medallón, de pie sobre el umbral (la línea de abajo). -->
+  <div class="container puerta">
+    <div class="invitacion" data-revelar>
+      <h2>Abrí la puerta a <em>otra forma de pensar.</em></h2>
+      <p class="bajada">
+        {abre
+          ? `El próximo grupo abre el ${convocatoria.fecha}. No hace falta saber filosofía: se empieza desde cero.`
+          : "Dejanos tu número y te avisamos apenas abra el próximo grupo. No hace falta saber filosofía."}
+      </p>
+      <div class="acciones">
+        <Button href={`${base}#horarios`} data-inscribir="General" tamano="grande" class="cta">{abre ? "Quiero inscribirme" : "Quiero que me avisen"}</Button>
+        <Button variante="whatsapp" tamano="grande" href={enlaceWhatsApp()} externo class="cta-wa">Escribir por WhatsApp</Button>
+      </div>
     </div>
-    <div data-revelar style="--i: 1">
-      <h2>Visitanos</h2>
-      <p class="dato"><Icon nombre="map-pin" tamano="md" /> {escuela.direccion}</p>
-    </div>
-    <div data-revelar style="--i: 2">
-      <h2>Horario de atención</h2>
-      <p class="dato"><Icon nombre="clock" tamano="md" /> {escuela.atencion}</p>
-    </div>
-    <div data-revelar style="--i: 3">
-      <h2>Seguinos</h2>
-      <ul class="redes">
-        <li><a href={enlaceWhatsApp()} target="_blank" rel="noopener">WhatsApp<span class="sr-only"> (se abre en otra pestaña)</span></a></li>
-        {escuela.redes.map((r) => <li><a href={r.url} target="_blank" rel="noopener">{r.nombre}<span class="sr-only"> (se abre en otra pestaña)</span></a></li>)}
-      </ul>
+
+    <div class="umbral" aria-hidden="true" data-revelar style="--i: 1">
+      <svg class="arco" viewBox="0 0 400 480" preserveAspectRatio="xMidYMax meet">
+        <path class="arco-ext" d="M14 480V200A186 186 0 0 1 386 200V480" />
+        <path class="arco-int" d="M36 480V200A164 164 0 0 1 364 200V480" />
+      </svg>
+      <span class="sol"></span>
+      <div class="medallon">
+        <svg class="anillo" viewBox="0 0 500 500"><path d={anillo} /></svg>
+        <span class="cabeza" style={`--mascara: url(${bifronte.src})`}></span>
+      </div>
     </div>
   </div>
-  <div class="container cierre">
-    <p>© {anio} {escuela.nombre}. Hecho con calma en Managua.</p>
-    <a href="#hero">Volver arriba</a>
+
+  <!-- El directorio -->
+  <div class="container">
+    <div class="directorio">
+      <div class="marca" data-revelar>
+        <Image src={logo} alt="Jano – Espacio Cultural" width={168} densities={[1, 2, 3]} quality={95} />
+        <p>Filosofía para la vida diaria, en el corazón de Managua.</p>
+      </div>
+
+      <nav class="columna" aria-labelledby="pie-secciones" data-revelar style="--i: 1">
+        <h3 id="pie-secciones">Explorá</h3>
+        <ul>
+          {secciones.map((s) => <li><a class="enlace" href={s.href}>{s.texto}</a></li>)}
+        </ul>
+      </nav>
+
+      <div class="columna" data-revelar style="--i: 2">
+        <h3>Visitanos</h3>
+        <address class="sede">
+          <strong>{escuela.sede.titulo}</strong>
+          <span>{escuela.sede.senas}</span>
+        </address>
+        <a class="enlace con-icono" href={escuela.mapa} target="_blank" rel="noopener">Cómo llegar <Icon nombre="arrow-right" tamano="sm" /><span class="sr-only"> (se abre en otra pestaña)</span></a>
+        <dl class="atencion">
+          {escuela.atencionDetalle.map((a) => <div><dt>{a.dias}</dt><dd>{a.horas}</dd></div>)}
+        </dl>
+      </div>
+
+      <div class="columna" data-revelar style="--i: 3">
+        <h3>Escribinos</h3>
+        <a class="whatsapp" href={enlaceWhatsApp()} target="_blank" rel="noopener">
+          <span class="whatsapp-icono"><Icon nombre="whatsapp" tamano="md" /></span>
+          <span class="whatsapp-texto"><small>WhatsApp</small>{escuela.telefono}</span>
+          <span class="sr-only"> (se abre en otra pestaña)</span>
+        </a>
+        <ul class="redes" aria-label="Redes sociales">
+          {redes.map((r) => r.url && (
+            <li><a class="red" href={r.url} target="_blank" rel="noopener" aria-label={`${r.nombre} (se abre en otra pestaña)`}><Icon nombre={r.icono} tamano="md" /></a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="cierre">
+      <p>© {anio} {escuela.nombre}. Hecho con calma en Managua.</p>
+      <a class="enlace con-icono" href="#hero"><Icon nombre="arrow-up" tamano="sm" /> Volver arriba</a>
+    </div>
   </div>
 </footer>
 
 <style>
-  .footer { padding-block: var(--space-96) var(--space-32); background: var(--color-surface-card); border-block-start: var(--border-width-default) solid var(--color-border-subtle); }
-  .grilla { display: grid; gap: var(--space-32); }
-  .marca { display: grid; gap: var(--space-12); }
-  .marca :global(img) { width: 150px; height: auto; }
-  h2 { font-family: var(--font-family-body); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); letter-spacing: var(--tracking-label-eyebrow); text-transform: uppercase; font-weight: var(--font-weight-medium); color: var(--color-text-secondary); margin-block-end: var(--space-12); }
-  .dato { display: flex; gap: var(--space-8); align-items: flex-start; }
-  .dato :global(.icono) { color: var(--color-icon-brand); margin-block-start: var(--space-2); }
-  .redes { display: grid; list-style: none; margin: 0; padding: 0; }
-  .redes a { display: inline-flex; align-items: center; min-height: var(--touch-min); color: var(--color-text-link); text-underline-offset: 4px; }
-  .cierre {
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-12);
-    margin-block-start: var(--layout-block-gap); padding-block-start: var(--space-24);
-    border-block-start: var(--border-width-default) solid var(--color-border-subtle);
-    color: var(--color-text-secondary); font-size: var(--font-size-body-small);
+  /* ── Noche ── (guía de estilo: el footer usa --gradient-noche) */
+  .footer {
+    position: relative; isolation: isolate; overflow: clip;
+    padding-block: var(--space-80) var(--space-24);
+    background:
+      radial-gradient(60% 70% at 82% 28%, color-mix(in srgb, var(--color-sand-300) 15%, transparent), transparent 70%),
+      var(--gradient-noche);
+    color: color-mix(in srgb, var(--color-text-inverse) 78%, transparent);
   }
-  .cierre a { color: var(--color-text-link); }
-  @media (min-width: 768px) { .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1024px) { .grilla { grid-template-columns: 1.4fr 1fr 1fr 0.8fr; gap: var(--grid-gutter); } }
+  .footer ::selection { background: var(--color-sand-300); color: var(--color-neutral-900); }
+  .footer :focus-visible { outline: 2px solid var(--color-sand-300); outline-offset: 3px; border-radius: var(--radius-xs); }
+  .footer > .container { position: relative; z-index: 1; }
+
+  /* Ramas de olivo: calidez al fondo, apenas visibles. */
+  .rama { position: absolute; z-index: 0; inline-size: clamp(9rem, 18vw, 16rem); inset-inline-start: -2rem; inset-block-end: 3rem; opacity: .13; rotate: 14deg; scale: -1 1; pointer-events: none; }
+
+  /* ── La puerta ── */
+  .puerta { display: grid; gap: var(--space-48); align-items: end; }
+  .invitacion { display: grid; gap: var(--space-24); align-content: end; max-inline-size: 40rem; }
+  .invitacion h2 {
+    margin: 0; font-family: var(--font-family-heading); font-weight: var(--font-weight-regular, 400);
+    font-size: clamp(2rem, 4.4vw, 3.5rem); line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance;
+    color: var(--color-text-inverse);
+  }
+  .invitacion em { font-style: italic; color: var(--color-sand-300); }
+  .bajada { margin: 0; max-inline-size: 34rem; font-family: var(--font-family-reading); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); }
+  .acciones { display: flex; flex-wrap: wrap; gap: var(--space-12); }
+
+  /* Botones sobre fondo oscuro: el principal en arena, el secundario en contorno crema. */
+  .acciones :global(.cta) { background: var(--color-sand-300); color: var(--color-neutral-900); box-shadow: 0 12px 32px color-mix(in srgb, var(--color-neutral-900) 45%, transparent); }
+  .acciones :global(.cta-wa) { color: var(--color-text-inverse); border-color: color-mix(in srgb, var(--color-text-inverse) 38%, transparent); background: transparent; }
+  @media (hover: hover) and (pointer: fine) {
+    .acciones :global(.cta:not(:disabled):hover) { background: color-mix(in srgb, var(--color-sand-300) 82%, var(--color-text-inverse)); box-shadow: 0 14px 36px color-mix(in srgb, var(--color-neutral-900) 55%, transparent); }
+    .acciones :global(.cta-wa:not(:disabled):hover) { background: color-mix(in srgb, var(--color-text-inverse) 10%, transparent); border-color: var(--color-sand-300); color: var(--color-text-inverse); }
+  }
+
+  /* El umbral: arco de dos líneas, disco terracota detrás y el medallón de Jano. */
+  .umbral { position: relative; inline-size: clamp(14rem, 62vw, 18rem); aspect-ratio: 5 / 6; justify-self: center; }
+  .arco { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+  .arco path { fill: none; stroke: var(--color-sand-300); vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .arco-ext { stroke-width: 1.5; opacity: .5; }
+  .arco-int { stroke-width: 1; opacity: .24; }
+  .sol {
+    position: absolute; inset-inline-start: 56%; inset-block-start: 47%; inline-size: 60%; aspect-ratio: 1; translate: -50% -50%;
+    border-radius: 50%; background: color-mix(in srgb, var(--color-terracota-600) 92%, var(--color-terracota-400));
+    box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--color-terracota-800) 70%, transparent);
+  }
+  .medallon { position: absolute; inset-inline-start: 50%; inset-block-start: 43.75%; inline-size: 74%; aspect-ratio: 1; translate: -50% -50%; }
+  .anillo, .cabeza { position: absolute; inset: 0; }
+  .anillo { inline-size: 100%; block-size: 100%; overflow: visible; }
+  .anillo path { fill: none; stroke: var(--color-sand-300); stroke-width: 3; stroke-linejoin: miter; stroke-linecap: square; opacity: .92; }
+  .cabeza {
+    display: block; -webkit-mask: var(--mascara) center / contain no-repeat; mask: var(--mascara) center / contain no-repeat;
+    background: color-mix(in srgb, var(--color-sand-300) 70%, var(--color-text-inverse));
+  }
+  /* Un solo gesto de movimiento: el meandro gira muy despacio (solo decorativo; se apaga con movimiento reducido). */
+  @media (prefers-reduced-motion: no-preference) {
+    .anillo { animation: girar 200s linear infinite; }
+  }
+  @keyframes girar { to { rotate: 360deg; } }
+
+  /* ── El directorio: la línea es el umbral sobre el que está el arco ── */
+  .directorio {
+    display: grid; gap: var(--space-40); padding-block: var(--space-48) var(--space-48);
+    border-block-start: var(--border-width-default) solid color-mix(in srgb, var(--color-sand-300) 42%, transparent);
+  }
+  .marca { display: grid; gap: var(--space-16); align-content: start; }
+  /* El logo en una sola tinta clara, para que se lea sobre la noche. */
+  .marca :global(img) { inline-size: 11rem; block-size: auto; filter: brightness(0) invert(1); opacity: .95; }
+  .marca p { margin: 0; max-inline-size: 22rem; }
+  .columna { display: grid; gap: var(--space-12); align-content: start; }
+  .columna h3 { margin: 0 0 var(--space-4); font-family: var(--font-family-heading); font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); font-weight: var(--font-weight-semibold); color: var(--color-text-inverse); }
+  .columna ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+  /* En pantallas angostas las secciones van en dos columnas para no alargar tanto el pie. */
+  nav.columna ul { grid-template-columns: repeat(2, minmax(0, auto)); justify-content: start; column-gap: var(--space-32); }
+
+  /* Enlaces: subrayado que se dibuja al pasar el cursor. */
+  .enlace {
+    display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); inline-size: fit-content;
+    color: color-mix(in srgb, var(--color-text-inverse) 86%, transparent); text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.85em) / 0 1px no-repeat;
+    transition: background-size var(--duration-base) var(--easing-gentle), color var(--duration-fast) var(--easing-standard);
+  }
+  .con-icono :global(.icono) { color: var(--color-sand-300); transition: translate var(--duration-fast) var(--easing-standard); }
+  @media (hover: hover) and (pointer: fine) {
+    .enlace:hover { color: var(--color-sand-300); background-size: 100% 1px; }
+    .enlace.con-icono:hover :global(.icono) { translate: 3px 0; }
+  }
+
+  .sede { display: grid; gap: var(--space-4); font-style: normal; }
+  .sede strong { color: var(--color-text-inverse); font-weight: var(--font-weight-medium); }
+  .atencion { display: grid; gap: var(--space-8); margin: var(--space-8) 0 0; padding-block-start: var(--space-16); border-block-start: 1px solid color-mix(in srgb, var(--color-text-inverse) 14%, transparent); }
+  .atencion div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4) var(--space-16); }
+  .atencion dt { color: var(--color-text-inverse); font-weight: var(--font-weight-medium); }
+  .atencion dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+  .whatsapp {
+    display: inline-flex; align-items: center; gap: var(--space-12); inline-size: fit-content; min-block-size: var(--touch-min);
+    color: var(--color-text-inverse); text-decoration: none;
+  }
+  .whatsapp-icono { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%; background: color-mix(in srgb, var(--color-sand-300) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-sand-300) 55%, transparent); color: var(--color-sand-300); transition: background-color var(--duration-fast) var(--easing-standard); }
+  .whatsapp-texto { display: grid; font-size: var(--font-size-label-large); line-height: var(--line-height-label-large); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; }
+  .whatsapp-texto small { font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-regular, 400); color: color-mix(in srgb, var(--color-text-inverse) 70%, transparent); }
+  @media (hover: hover) and (pointer: fine) { .whatsapp:hover .whatsapp-icono { background: color-mix(in srgb, var(--color-sand-300) 30%, transparent); } }
+
+  .redes { display: flex !important; gap: var(--space-8) !important; margin-block-start: var(--space-4) !important; }
+  .red { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%; color: var(--color-text-inverse); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text-inverse) 30%, transparent); transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard); }
+  @media (hover: hover) and (pointer: fine) { .red:hover { background: var(--color-sand-300); color: var(--color-neutral-900); box-shadow: none; } }
+
+  /* ── Cierre ── */
+  .cierre {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8) var(--space-24);
+    padding-block-start: var(--space-16);
+    border-block-start: 1px solid color-mix(in srgb, var(--color-text-inverse) 14%, transparent);
+    font-size: var(--font-size-body-small); line-height: var(--line-height-body-small);
+    color: color-mix(in srgb, var(--color-text-inverse) 72%, transparent);
+  }
+  .cierre p { margin: 0; }
+
+  /* ── Pantallas más grandes ── */
+  @media (min-width: 640px) {
+    .directorio { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-32); }
+    .marca { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1024px) {
+    nav.columna ul { grid-template-columns: minmax(0, 1fr); }
+    .footer { padding-block-start: var(--space-96); }
+    .puerta { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--grid-gutter); }
+    .invitacion { padding-block-end: var(--space-64); }
+    .umbral { inline-size: clamp(20rem, 30vw, 26rem); justify-self: end; margin-inline-end: var(--space-24); }
+    .directorio { grid-template-columns: 1.4fr 1fr 1.25fr 1.1fr; column-gap: var(--grid-gutter); }
+    .marca { grid-column: auto; }
+  }
+  @media (max-width: 639px) {
+    .acciones :global(.boton) { inline-size: 100%; justify-content: center; }
+  }
 </style>

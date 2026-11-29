@@ -24,13 +24,13 @@ const abre = horarioConvocatoria();
   <header class="cabecera">
     <div class="titulo">
       <Titulo id={idTitulo} tabindex={nivel === "h2" ? -1 : undefined}>{curso.nombre}</Titulo>
+      <p class="prueba"><span class="estrellas" aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <Icon nombre="star" tamano="sm" />)}</span><span>{textoPersonas()}</span></p>
       <div class="etiquetas">
         <ul class="par" role="list">
           <li><Icon nombre="calendar" tamano="sm" /> {curso.duracion}</li>
           <li><Icon nombre="users" tamano="sm" /> {curso.modalidad}</li>
         </ul>
       </div>
-      <p class="prueba">{textoPersonas()}</p>
     </div>
     <Suite pieza={lamina} class="lamina" ancho={480} sizes="(min-width: 768px) 14rem, 7rem" />
   </header>
@@ -71,15 +71,20 @@ const abre = horarioConvocatoria();
   }
   @media (min-width: 768px) { .tarjeta { padding: var(--space-24); } }
   @media (min-width: 1024px) { .tarjeta { padding: var(--space-32); } }
+  /* Móvil: la tarjeta ocupa todo el ancho de la pantalla (sale de los márgenes de la página). */
+  @media (max-width: 767px) {
+    .tarjeta:not(.plano) { margin-inline: calc(50% - 50vw); border-radius: 0; }
+  }
   /* Plana: dentro del modal, que ya es la tarjeta (fondo y plantas propios). */
   .tarjeta.plano { overflow: visible; padding: 0; background: none; box-shadow: none; border-radius: 0; }
   .ficha { position: relative; z-index: 1; display: grid; gap: var(--space-32); container-type: inline-size; }
   /* Título a la izquierda y la lámina arriba a la derecha, con aire entre los dos para que nunca choquen. */
   .cabecera { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-24); align-items: start; }
-  .ficha > :global(.banner) { justify-self: start; }
+  /* La píldora queda cerca del título: 16px en vez de los 32px del resto de bloques. */
+  .ficha > :global(.banner) { justify-self: start; margin-block-end: calc(var(--space-16) * -1); }
   .titulo { display: grid; gap: var(--space-16); justify-items: start; }
   .cabecera :global(.lamina) { inline-size: 6rem; block-size: auto; }
-  h2, h3 { margin: 0; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); text-wrap: balance; outline: none; }
+  h2, h3 { margin: 0; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); font-weight: var(--font-weight-semibold); text-wrap: balance; outline: none; }
   /* 8 meses y Presencial siempre juntos (nowrap); el horario sigue en la misma fila si cabe y, si no, baja. */
   .etiquetas { display: flex; flex-wrap: wrap; gap: var(--space-8); white-space: nowrap; }
   .etiquetas ul { display: flex; gap: inherit; margin: 0; padding: 0; list-style: none; }
@@ -95,19 +100,26 @@ const abre = horarioConvocatoria();
     .etiquetas, .etiquetas ul { gap: var(--space-4); }
     .etiquetas li { gap: var(--space-4); padding: 2px var(--space-8); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); }
   }
-  @container (min-width: 30rem) { .cabecera :global(.lamina) { inline-size: 10rem; } }
-  @container (min-width: 40rem) { .cabecera :global(.lamina) { inline-size: 14rem; } }
+  /* Desktop (tarjeta y modal): el busto pasa a ser fondo, tenue y detrás del título, para que "Curso de Filosofía Práctica" se lea completo. */
+  @media (min-width: 768px) {
+    .cabecera { position: relative; grid-template-columns: minmax(0, 1fr); }
+    .cabecera :global(.lamina) { position: absolute; z-index: 0; inset-inline-end: calc(var(--space-16) * -1); inset-block-start: calc(var(--space-12) * -1); inline-size: 11rem; opacity: .22; }
+    .titulo { position: relative; z-index: 1; }
+  }
   /* El horario es el dato que decide: línea propia, con ícono y peso medium. */
   .horario { display: flex; align-items: center; gap: var(--space-8); margin: 0; font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); font-weight: var(--font-weight-medium); }
   .horario :global(.icono) { flex: none; color: var(--color-icon-brand); }
-  .prueba { margin: 0; font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-secondary); }
+  /* Prueba social como estaba (texto chico y secundario), con cinco estrellitas terracota delante. */
+  .prueba { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); margin: 0; font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-secondary); }
+  .estrellas { display: inline-flex; gap: 2px; color: var(--color-text-accent); }
+  .estrellas :global(.icono) { inline-size: 14px; block-size: 14px; fill: currentColor; }
 
 
   /* Precios en un contenedor sutil (crema, esquinas redondeadas) con una línea vertical fina entre los dos. */
   .precios {
     --p: min(var(--font-size-display-number), calc((100cqi - 96px) / 6.8)); /* tamaño de la mensualidad: lo más grande posible sin partirse */
     display: grid; grid-template-columns: minmax(0, 1.15fr) 1px minmax(0, 1fr); column-gap: var(--space-16); align-items: end;
-    padding: var(--space-20); border-radius: var(--radius-card-inner);
+    padding: var(--space-32) var(--space-20); border-radius: var(--radius-card-inner);
     background: color-mix(in srgb, var(--color-sand-100) 55%, var(--color-surface-card));
   }
   .precio { display: grid; gap: var(--space-4); }
@@ -119,7 +131,7 @@ const abre = horarioConvocatoria();
   .secundario .precio-valor { font-size: calc(var(--p) * .72); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
   .precio-usd { font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); color: var(--color-text-secondary); }
 
-  .incluye { display: grid; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+  .incluye { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
   .incluye li { display: flex; gap: var(--space-12); align-items: flex-start; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
   /* Check ligero, sin círculo, centrado con la primera línea del texto. */
   .incluye li :global(.check) { flex: none; margin-block-start: calc((var(--line-height-body-small) - 16px) / 2); color: var(--color-green-600); }
