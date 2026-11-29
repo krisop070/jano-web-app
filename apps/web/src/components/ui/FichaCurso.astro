@@ -1,20 +1,20 @@
 ---
 // Ficha del curso: LA tarjeta (fondo botánico, aire, jerarquía). Se usa tal cual en "Horarios e inversión" y en el paso 1 del modal:
 // cualquier cambio de diseño se hace aquí y se replica en todos lados. No se rediseña en cada sitio.
-// Apertura (píldora) · título + etiquetas + lámina · precios · qué incluye. Lo que va debajo (botones) entra por el slot.
+// Apertura (píldora) · título + etiquetas + lámina · detalles (ResumenCurso: inicio, horario, sede, inversión) · qué incluye. Lo que va debajo (botones) entra por el slot.
 import Icon from "./Icon.astro";
 import Suite from "./Suite.astro";
+import ResumenCurso from "./ResumenCurso.astro";
 import BannerApertura from "./BannerApertura.astro";
 import FondoBotanico from "./FondoBotanico.astro";
 import type { Pieza } from "../../lib/suite";
 import {
-  curso, escuela, incluye, horarioConvocatoria, textoPersonas,
+  curso, incluye, textoPersonas,
 } from "../../content/curso";
 
 interface Props { nivel?: "h2" | "h3"; idTitulo: string; lamina?: Pieza; plano?: boolean; [atributo: string]: unknown }
 const { nivel = "h3", idTitulo, lamina = "busto", plano = false, ...resto } = Astro.props;
 const Titulo = nivel;
-const abre = horarioConvocatoria();
 ---
 <article class:list={["tarjeta", { plano }]} aria-labelledby={idTitulo} {...resto}>
 {!plano && <FondoBotanico />}
@@ -35,27 +35,9 @@ const abre = horarioConvocatoria();
     <Suite pieza={lamina} class="lamina" ancho={480} sizes="(min-width: 768px) 14rem, 7rem" />
   </header>
 
-  {abre && <p class="horario"><Icon nombre="clock" tamano="md" /><span>{abre.dia}, {abre.hora.replace(" – ", " a ")}</span></p>}
+  <ResumenCurso ficha />
 
   <ul class="incluye" role="list">{incluye.map((i) => <li><Icon nombre="check" tamano="sm" class="check" />{i}</li>)}</ul>
-
-  <!-- Precios: la mensualidad manda; la matrícula es un pago único y se ve más chica, para que no parezca un cobro mensual. -->
-  <div class="precios">
-    <div class="precio principal">
-      <p class="precio-rotulo">Mensualidad</p>
-      <p class="precio-valor">{curso.mensualidad.cs}</p>
-      {curso.mensualidad.usd && <p class="precio-usd">{curso.mensualidad.usd}</p>}
-    </div>
-    <span class="divisor" aria-hidden="true"></span>
-    <div class="precio secundario">
-      <p class="precio-rotulo">Matrícula (pago único)</p>
-      <p class="precio-valor">{curso.matricula.cs}</p>
-      {curso.matricula.usd && <p class="precio-usd">{curso.matricula.usd}</p>}
-    </div>
-  </div>
-
-  <!-- La sede ocupa todo el ancho: la dirección es larga. -->
-  <div class="sede"><Icon nombre="map-pin" tamano="sm" /><div><p class="sede-titulo">{escuela.sede.titulo}</p><p class="sede-senas">{escuela.sede.senas}</p></div></div>
 
   <slot />
 </div>
@@ -90,11 +72,6 @@ const abre = horarioConvocatoria();
   .etiquetas ul { display: flex; gap: inherit; margin: 0; padding: 0; list-style: none; }
   .etiquetas li { display: inline-flex; align-items: center; gap: var(--space-8); padding: var(--space-4) var(--space-12); border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--color-border-default); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); }
   .etiquetas li :global(.icono) { color: var(--color-icon-brand); }
-  .sede { display: flex; gap: var(--space-8); align-items: flex-start; margin: 0; }
-  .sede :global(.icono) { flex: none; margin-block-start: 3px; color: var(--color-icon-brand); }
-  .sede-titulo, .sede-senas { margin: 0; }
-  .sede-titulo { font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
-  .sede-senas { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-secondary); }
   /* 8 meses y Presencial siempre juntos, en una sola fila: en tarjetas angostas todo se compacta (según el ancho de la tarjeta, no de la pantalla). */
   @container (max-width: 30rem) {
     .etiquetas, .etiquetas ul { gap: var(--space-4); }
@@ -106,30 +83,11 @@ const abre = horarioConvocatoria();
     .cabecera :global(.lamina) { position: absolute; z-index: 0; inset-inline-end: calc(var(--space-16) * -1); inset-block-start: calc(var(--space-12) * -1); inline-size: 11rem; opacity: .22; }
     .titulo { position: relative; z-index: 1; }
   }
-  /* El horario es el dato que decide: línea propia, con ícono y peso medium. */
-  .horario { display: flex; align-items: center; gap: var(--space-8); margin: 0; font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); font-weight: var(--font-weight-medium); }
-  .horario :global(.icono) { flex: none; color: var(--color-icon-brand); }
   /* Prueba social como estaba (texto chico y secundario), con cinco estrellitas terracota delante. */
   .prueba { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); margin: 0; font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-secondary); }
   .estrellas { display: inline-flex; gap: 2px; color: var(--color-text-accent); }
   .estrellas :global(.icono) { inline-size: 14px; block-size: 14px; fill: currentColor; }
 
-
-  /* Precios en un contenedor sutil (crema, esquinas redondeadas) con una línea vertical fina entre los dos. */
-  .precios {
-    --p: min(var(--font-size-display-number), calc((100cqi - 96px) / 6.8)); /* tamaño de la mensualidad: lo más grande posible sin partirse */
-    display: grid; grid-template-columns: minmax(0, 1.15fr) 1px minmax(0, 1fr); column-gap: var(--space-16); align-items: end;
-    padding: var(--space-32) var(--space-20); border-radius: var(--radius-card-inner);
-    background: color-mix(in srgb, var(--color-sand-100) 55%, var(--color-surface-card));
-  }
-  .precio { display: grid; gap: var(--space-4); }
-  .divisor { align-self: stretch; background: var(--color-border-default); }
-  .precio-rotulo, .precio-valor, .precio-usd { margin: 0; }
-  .precio-rotulo { font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); }
-  .precio-valor { white-space: nowrap; font-family: var(--font-family-body); line-height: 1.2; letter-spacing: -0.01em; }
-  .principal .precio-valor { font-size: var(--p); font-weight: 700; color: var(--color-action-primary); }
-  .secundario .precio-valor { font-size: calc(var(--p) * .72); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
-  .precio-usd { font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); color: var(--color-text-secondary); }
 
   .incluye { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
   .incluye li { display: flex; gap: var(--space-12); align-items: flex-start; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
