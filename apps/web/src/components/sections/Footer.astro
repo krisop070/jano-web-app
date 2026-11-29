@@ -84,10 +84,19 @@ const redes = [
           <strong>{escuela.sede.titulo}</strong>
           <span>{escuela.sede.senas}</span>
         </address>
-        <a class="enlace con-icono" href={escuela.mapa} target="_blank" rel="noopener">Cómo llegar <Icon nombre="arrow-right" tamano="sm" /><span class="sr-only"> (se abre en otra pestaña)</span></a>
-        <dl class="atencion">
-          {escuela.atencionDetalle.map((a) => <div><dt>{a.dias}</dt><dd>{a.horas}</dd></div>)}
-        </dl>
+        <div class="llegar">
+          <span class="llegar-rotulo">Cómo llegar</span>
+          <div class="llegar-enlaces">
+            <a class="enlace con-icono" href={escuela.mapa} target="_blank" rel="noopener">Google Maps <Icon nombre="arrow-right" tamano="sm" /><span class="sr-only"> (se abre en otra pestaña)</span></a>
+            <a class="enlace con-icono" href={escuela.waze} target="_blank" rel="noopener">Waze <Icon nombre="arrow-right" tamano="sm" /><span class="sr-only"> (se abre en otra pestaña)</span></a>
+          </div>
+        </div>
+        <div class="atencion">
+          <p class="atencion-rotulo">Horario de atención</p>
+          <dl>
+            {escuela.atencionDetalle.map((a) => <div><dt>{a.dias}</dt><dd>{a.horas}</dd></div>)}
+          </dl>
+        </div>
       </div>
 
       <div class="columna" data-revelar style="--i: 3">
@@ -202,10 +211,16 @@ const redes = [
     .enlace.con-icono:hover :global(.icono) { translate: 3px 0; }
   }
 
+  .llegar { display: grid; gap: var(--space-2); }
+  .llegar-rotulo { font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: color-mix(in srgb, var(--color-text-inverse) 70%, transparent); }
+  .llegar-enlaces { display: flex; flex-wrap: wrap; column-gap: var(--space-24); }
   .sede { display: grid; gap: var(--space-4); font-style: normal; }
   .sede strong { color: var(--color-text-inverse); font-weight: var(--font-weight-medium); }
-  .atencion { display: grid; gap: var(--space-8); margin: var(--space-8) 0 0; padding-block-start: var(--space-16); border-block-start: 1px solid color-mix(in srgb, var(--color-text-inverse) 14%, transparent); }
-  .atencion div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4) var(--space-16); }
+  .atencion { display: grid; gap: var(--space-4); margin-block-start: var(--space-8); padding-block-start: var(--space-16); border-block-start: 1px solid color-mix(in srgb, var(--color-text-inverse) 14%, transparent); }
+  .atencion p { margin: 0; }
+  .atencion-rotulo { font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: color-mix(in srgb, var(--color-text-inverse) 70%, transparent); }
+  .atencion dl { display: grid; gap: var(--space-8); margin: 0; }
+  .atencion dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4) var(--space-16); }
   .atencion dt { color: var(--color-text-inverse); font-weight: var(--font-weight-medium); }
   .atencion dd { margin: 0; font-variant-numeric: tabular-nums; }
 

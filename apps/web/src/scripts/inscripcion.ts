@@ -128,12 +128,10 @@ const verTelefono = (t: string) => `${t.slice(0, 4)} ${t.slice(4, 8)} ${t.slice(
 
 function textosExito(form: HTMLFormElement, tipo: string, datos: { nombre: string; whatsapp: string; horario: string }) {
   const nombre = datos.nombre.split(/\s+/)[0];
-  const tel = verTelefono(datos.whatsapp);
   return {
     titulo: `¡Listo, ${nombre}! Recibimos tus datos`,
-    // El horario nunca va al final: termina en "p. m." y duplicaría el punto.
-    texto: tipo === "aviso" ? `Te anotamos y te avisamos al ${tel} apenas abra el próximo grupo.`
-      : `Para el horario ${datos.horario}, te escribimos al ${tel} y confirmamos tu lugar.`,
+    texto: tipo === "aviso" ? "Te escribiremos por WhatsApp apenas abra el próximo grupo."
+      : "Te escribiremos por WhatsApp en menos de 24 horas para confirmar tu cupo.",
     enlace: `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(tipo === "aviso"
       ? `Hola, soy ${datos.nombre}. Quiero que me avisen cuando abra el próximo grupo.`
       : `Hola, soy ${datos.nombre}. Acabo de dejar mis datos para el horario: ${datos.horario}`)}`,
@@ -208,9 +206,11 @@ async function enviar(form: HTMLFormElement) {
     if (titulo) titulo.textContent = t.titulo;
     if (texto) texto.textContent = t.texto;
     if (enlace) enlace.href = t.enlace;
+    const telefono = p.exito.querySelector<HTMLElement>("[data-exito-telefono]");
+    if (telefono) telefono.textContent = verTelefono(datos.whatsapp);
     const horarioEnviado = datos.horario;
     p.pasos.forEach((s) => (s.hidden = true));
-    p.pie.hidden = true;
+    // El pie sigue visible, pero muestra solo las acciones del éxito (WhatsApp y agendar).
     form.dataset.estado = "exito";
     p.exito.hidden = false;
     p.exito.focus();

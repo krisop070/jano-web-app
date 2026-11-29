@@ -24,11 +24,13 @@ export const escuela = {
   ],
   // "Cómo llegar": enlace del pin de la sede en Google Maps.
   mapa: "https://maps.app.goo.gl/hbte7U8QrHG9AF287",
+  // Waze no abre desde el enlace de Google: se arma con las coordenadas del mismo pin ("Jano espacio cultural").
+  waze: "https://waze.com/ul?ll=12.1251604%2C-86.2636965&navigate=yes",
   whatsapp: "50584039797", // +505 8403 9797. Formato internacional, sin "+" ni espacios.
   telefono: "+505 8403 9797", // Cómo se muestra el mismo número.
   redes: [
-    { nombre: "Instagram", url: "https://www.instagram.com/" },
-    { nombre: "Facebook", url: "https://www.facebook.com/" },
+    { nombre: "Instagram", url: "https://www.instagram.com/espaciojano" },
+    { nombre: "Facebook", url: "https://www.facebook.com/share/1DxguU5wdd/" },
   ],
 };
 
@@ -80,6 +82,8 @@ export const convocatoria = {
   abierta: true,
   horario: "lunes",        // id del horario que abre (ver `horarios`)
   mes: "enero",
+  // Inicio para el calendario (.ics): fecha y horas locales de Managua (UTC-6, sin horario de verano).
+  inicio: { fecha: "2027-01-04", desde: "18:30", hasta: "20:00" },
   fecha: "4 de enero de 2027", // Primer lunes de enero de 2027: fecha de apertura que se muestra en la ficha.
   // Cupos del grupo que abre. Dejalo en null hasta que Jano confirme el número:
   // sin número confirmado el sitio no muestra urgencia (ni "cupos" ni el punto que late).
