@@ -14,10 +14,10 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
 ---
 <div class="sala" data-sala data-revelar>
   <div class="cabecera">
-    <div class="texto">
+    <div class="texto encabezado encabezado-centro">
       <p class="eyebrow">{ademas.antetitulo}</p>
-      <h3>{ademas.titulo}</h3>
-      <p class="nota">{ademas.nota}</p>
+      <h2>{ademas.titulo}</h2>
+      <p>{ademas.nota}</p>
     </div>
     <div class="controles">
       <button type="button" class="control" data-dir="-1" aria-label="Anterior"><Icon nombre="chevron-down" tamano="md" class="izq" /></button>
@@ -66,21 +66,20 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
   /* ── La sala: una pantalla de alto, a sangre, con la pared del sitio ── */
   .sala {
     --borde: max(var(--grid-margin), calc(50vw - var(--grid-max-width) / 2));
-    --alto-cuadro: clamp(13rem, 32svh, 18rem);
+    --alto-cuadro: clamp(15rem, 38svh, 21rem);
     position: relative; isolation: isolate; overflow: hidden;
     display: grid; grid-template-rows: auto auto 1fr; grid-template-columns: minmax(0, 1fr); align-content: start;
     margin-inline: calc(50% - 50vw);
-    block-size: clamp(40rem, calc(100svh - var(--alto-header)), 56rem);
+    block-size: clamp(46rem, calc(100svh - var(--alto-header) + 6rem), 64rem);
     padding-block-start: var(--space-32);
     background: radial-gradient(ellipse 90% 80% at 50% 42%, color-mix(in srgb, var(--color-neutral-0) 80%, transparent), transparent);
   }
 
   /* Encabezado centrado; en escritorio los controles a la derecha, en móvil debajo de los cuadros. */
   .cabecera { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: var(--space-16); padding-inline: var(--borde); }
-  .texto { grid-column: 2; display: grid; justify-items: center; gap: var(--space-4); text-align: center; }
-  .texto h3::after { content: ""; display: block; inline-size: var(--regla-ancho); block-size: 3px; margin: var(--space-8) auto 0; border-radius: var(--radius-full); background: var(--regla-color); }
+  /* Mismo encabezado que el resto de las secciones (clases globales .encabezado): eyebrow, título y bajada centrados. */
+  .texto { grid-column: 2; margin-block-end: 0; }
   .texto .eyebrow { margin: 0; }
-  .nota { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-secondary); }
   .controles { grid-column: 3; justify-self: end; display: flex; gap: var(--space-8); }
   .control {
     display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%; cursor: pointer;
@@ -109,6 +108,7 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
     border: 0; border-radius: var(--radius-xs); cursor: pointer; text-align: center; color: inherit; font: inherit;
     background: var(--color-surface-card);
     box-shadow:
+      inset 0 0 0 1px var(--color-border-subtle),
       0 42px 34px -30px color-mix(in srgb, var(--color-neutral-900) 34%, transparent),
       0 20px 56px -12px color-mix(in srgb, var(--color-neutral-900) 10%, transparent);
     transition: translate var(--duration-base) var(--easing-standard);
@@ -118,8 +118,10 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
   .cuadro-titulo { position: relative; z-index: 1; font-family: var(--font-family-heading); font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); color: var(--color-text-primary); }
   .cuadro-texto { position: relative; z-index: 1; margin-block-start: var(--space-4); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); text-wrap: balance; }
   /* La imagen ocupa toda la parte de abajo y se funde con el blanco, como una foto impresa. */
+  /* Marco tipo Polaroid: un borde blanco delgado (--marco) alrededor de la imagen, igual en todos los cuadros. */
+  .cuadro { --marco: var(--space-8); }
   .cuadro-imagen {
-    position: absolute; inset: 34% 0 0; display: grid; place-items: end center; padding: 0 12% 18%;
+    position: absolute; inset: 34% var(--marco) var(--marco); border-radius: var(--radius-xs); overflow: hidden; display: grid; place-items: end center; padding: 0 12% 18%;
     background: linear-gradient(180deg, transparent, var(--tono) 46%);
   }
   /* Lámina de la suite: ocupa la parte de abajo; su papel blanco se funde con la tarjeta (multiply) y se desvanece hacia el título. */
@@ -136,10 +138,10 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
   }
   /* Pista sutil de que el cuadro se puede abrir. */
   .pista {
-    position: absolute; inset-inline-end: var(--space-12); inset-block-end: var(--space-12);
+    position: absolute; inset-inline-end: calc(var(--marco) + var(--space-8)); inset-block-end: calc(var(--marco) + var(--space-8));
     display: grid; place-items: center; inline-size: var(--space-32); block-size: var(--space-32); border-radius: 50%;
-    background: color-mix(in srgb, var(--color-surface-card) 80%, transparent); color: var(--color-text-secondary);
-    box-shadow: inset 0 0 0 1px var(--color-border-default);
+    background: color-mix(in srgb, var(--color-surface-card) 80%, transparent); color: var(--color-text-accent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text-accent) 35%, transparent);
   }
   .tono-charlas { --tono: var(--color-terracota-100); --tinta: var(--color-terracota-600); }
   .tono-yoga { --tono: var(--color-green-100); --tinta: var(--color-green-700); }
@@ -200,7 +202,7 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
 
   /* ── El escritorio real: abajo y al centro, con los bordes fundidos en la pared ── */
   .sala :global(.mueble) {
-    position: absolute; z-index: -1; inset-block-end: 0; inset-inline-start: 50%; translate: -50% 0;
+    position: absolute; z-index: -1; inset-block-end: 0; inset-inline-start: 50%; translate: -50% 10%; /* baja el escritorio: más pared libre arriba, para los cuadros */
     block-size: 40%; inline-size: auto; max-inline-size: none;
     -webkit-mask-image: linear-gradient(to right, transparent, black 24%, black 76%, transparent), linear-gradient(to bottom, transparent, black 30%);
     -webkit-mask-composite: source-in;
@@ -223,6 +225,9 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
     .asomo { display: none; }
   }
   @media (min-width: 768px) {
+    /* El título cabe en una sola línea: sin tope de ancho y con tamaño que se adapta a la pantalla (en móvil sí puede partirse). */
+    .texto { max-inline-size: none; }
+    .texto :global(h2) { white-space: nowrap; font-size: min(var(--font-size-heading-h1), 3.4vw); }
     .sala { padding-block-start: var(--space-48); }
     .sala :global(.mueble) { block-size: 50%; }
   }

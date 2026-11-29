@@ -1,0 +1,18 @@
+---
+// Banner "Próxima apertura · 6 de enero de 2027": el mismo en la ficha del curso (ancho completo) y en el hero (ajustado al texto).
+// Verde con convocatoria abierta; arena cuando no hay grupo abierto.
+import Icon from "./Icon.astro";
+import { horarioConvocatoria, textoConvocatoria, hayUrgencia, textoCupos } from "../../content/curso";
+
+interface Props { completo?: boolean; class?: string; [atributo: string]: unknown }
+const { completo = false, class: clase, ...resto } = Astro.props;
+const abre = horarioConvocatoria();
+---
+<p class:list={["banner", { cerrada: !abre, completo }, clase]} {...resto}><Icon nombre="calendar" tamano="md" />{hayUrgencia() && <span class="punto-vivo" aria-hidden="true"></span>}{textoConvocatoria()}{hayUrgencia() && <span> · {textoCupos()}</span>}</p>
+
+<style>
+  .banner { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); margin: 0; padding: var(--space-8) var(--space-16); border-radius: var(--radius-card-inner); background: var(--color-green-50); color: var(--color-green-700); box-shadow: inset 0 0 0 1px var(--color-green-100); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); }
+  .banner.completo { display: flex; padding-block: var(--space-12); }
+  .banner.cerrada { background: var(--color-sand-100); color: var(--color-sand-700); box-shadow: inset 0 0 0 1px var(--color-sand-200); }
+  .punto-vivo { inline-size: 8px; block-size: 8px; border-radius: 50%; background: currentColor; }
+</style>

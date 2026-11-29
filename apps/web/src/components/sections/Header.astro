@@ -6,7 +6,6 @@ import { Image } from "astro:assets";
 import logo from "../../assets/logo-jano.png";
 import Button from "../ui/Button.astro";
 import Icon from "../ui/Icon.astro";
-import AvisoEjemplo from "./AvisoEjemplo.astro";
 
 // Con despliegue en subruta (GitHub Pages) los enlaces absolutos deben llevar el prefijo base.
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
@@ -16,13 +15,12 @@ interface Props {
 }
 const { conNavegacion = true } = Astro.props;
 const enlaces = [
-  { href: "/#el-curso", texto: "El curso" },
-  { href: "/#horarios", texto: "Horarios y costos" },
-  { href: "/#proceso", texto: "Cómo funciona" },
+  { href: `${base}#el-curso`, texto: "El curso" },
+  { href: `${base}#horarios`, texto: "Horarios y costos" },
+  { href: `${base}#proceso`, texto: "Cómo funciona" },
 ];
 ---
 <header class="header" data-header>
-  <AvisoEjemplo />
   <div class="container fila">
     <a class="marca" href={`${base}#hero`}>
       <Image src={logo} alt="Jano – Espacio Cultural, inicio" width={132} densities={[1, 2, 3]} quality={95} loading="eager" />
@@ -33,7 +31,7 @@ const enlaces = [
       </nav>
     )}
     <div class="acciones">
-      <Button href={`${base}#inscripcion`} data-inscribir="General" class="cta">Quiero inscribirme</Button>
+      <Button href={`${base}#horarios`} data-inscribir="General" class="cta">Quiero inscribirme</Button>
       {conNavegacion && (
         <button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal" data-menu-boton>
           <span class="sr-only">Menú</span>

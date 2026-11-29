@@ -1,15 +1,17 @@
-// Interacción del flujo de conversión (PRD F3): modal de inscripción + formularios con estados reales.
-// - Cualquier [data-inscribir="…"] abre el modal con ese horario preseleccionado.
-// - Validación por campo (mensajes en voseo), estado "Enviando…", éxito en el mismo lugar y error de envío.
+// Interacción del onboarding de inscripción (PRD F3): asistente de 2 pasos dentro del modal.
+// - Cualquier [data-inscribir] abre el modal. No hay elección de horario: solo se inscribe al grupo convocado
+//   (el formulario trae su horario y tipo en data-horario / data-tipo; sin convocatoria el tipo es "aviso").
+// - Pasos: 1 · el curso → 2 · tus datos → éxito en el mismo lugar.
+// - Validación por campo (mensajes en voseo), estado "Enviando…" y error de envío.
 // - Sin servicio configurado (data-endpoint vacío) funciona en modo demostración: simula el envío.
 
-const OPCION_GENERAL = "General";
+const TITULOS = ["El curso", "Tus datos"];
+const TOTAL = TITULOS.length;
 
 const textosError = {
   nombreVacio: "Escribí tu nombre completo.",
   whatsappVacio: "Escribí tu número de WhatsApp.",
   whatsappInvalido: "Revisá el número: deben ser 8 dígitos, por ejemplo 8888 8888.",
-  horarioVacio: "Elegí un horario o la opción de orientación.",
   envio: "No pudimos enviar tus datos. Probá de nuevo o escribinos por WhatsApp.",
 };
 
@@ -21,26 +23,66 @@ function normalizarTelefono(valor: string): string | null {
 }
 
 function mostrarError(form: HTMLFormElement, campo: string, mensaje: string) {
-  const control = form.elements.namedItem(campo) as HTMLInputElement | HTMLSelectElement | null;
+  const control = form.elements.namedItem(campo);
   const salida = form.querySelector<HTMLElement>(`[data-error="${campo}"]`);
   if (salida) salida.textContent = mensaje;
-  control?.setAttribute("aria-invalid", mensaje ? "true" : "false");
+  if (control instanceof HTMLInputElement && control.type !== "radio") control.setAttribute("aria-invalid", mensaje ? "true" : "false");
 }
 
-function validar(form: HTMLFormElement): { nombre: string; whatsapp: string; horario: string } | null {
+const estado = { actual: 0, horario: "", tipo: "" as "" | "convocatoria" | "aviso" };
+
+function partes(form: HTMLFormElement) {
+  const q = <T extends HTMLElement>(s: string) => form.querySelector<T>(s)!;
+  return {
+    pasos: [...form.querySelectorAll<HTMLElement>("[data-paso]")],
+    segmentos: [...form.querySelectorAll<HTMLElement>("[data-seg]")],
+    progresoTexto: q("[data-progreso-texto]"),
+    cuerpo: q("[data-cuerpo]"),
+    pie: q("[data-pie]"),
+    atras: q<HTMLButtonElement>("[data-anterior]"),
+    siguiente: q<HTMLButtonElement>("[data-siguiente]"),
+    enviar: q<HTMLButtonElement>("[data-enviar]"),
+    exito: q("[data-exito]"),
+    cab: q("[data-cab]"),
+  };
+}
+
+function ir(form: HTMLFormElement, k: number, enfocar = true) {
+  if (k < 0 || k >= TOTAL) return;
+  const p = partes(form);
+  const atras = k < estado.actual;
+  estado.actual = k;
+  p.pasos.forEach((paso, j) => {
+    paso.classList.toggle("activo", j === k);
+    paso.classList.toggle("desde-atras", j === k && atras);
+    paso.inert = j !== k;
+  });
+  p.segmentos.forEach((s, j) => { s.classList.toggle("actual", j === k); s.classList.toggle("hecho", j < k); });
+  p.progresoTexto.textContent = `Paso ${k + 1} de ${TOTAL} · ${TITULOS[k]}`;
+  p.atras.hidden = k === 0;
+  p.siguiente.hidden = k === TOTAL - 1;
+  p.enviar.hidden = k !== TOTAL - 1;
+  p.cuerpo.scrollTo({ top: 0 });
+  if (enfocar) {
+    const objetivo = k === TOTAL - 1 ? p.pasos[k].querySelector<HTMLElement>('input[name="nombre"]') : p.pasos[k].querySelector<HTMLElement>("h2");
+    objetivo?.focus({ preventScroll: true });
+  }
+}
+
+function avanzar(form: HTMLFormElement) {
+  ir(form, estado.actual + 1);
+}
+
+function validarDatos(form: HTMLFormElement, horario = estado.horario): { nombre: string; whatsapp: string; horario: string } | null {
   const datos = new FormData(form);
   const nombre = String(datos.get("nombre") ?? "").trim();
-  const telefono = normalizarTelefono(String(datos.get("whatsapp") ?? ""));
-  const telefonoCrudo = String(datos.get("whatsapp") ?? "").trim();
-  const horario = String(datos.get("horario") ?? "");
-
+  const crudo = String(datos.get("whatsapp") ?? "").trim();
+  const telefono = normalizarTelefono(crudo);
   const errores: [string, string][] = [
     ["nombre", nombre.length >= 3 ? "" : textosError.nombreVacio],
-    ["whatsapp", telefono ? "" : telefonoCrudo ? textosError.whatsappInvalido : textosError.whatsappVacio],
-    ["horario", horario ? "" : textosError.horarioVacio],
+    ["whatsapp", telefono ? "" : crudo ? textosError.whatsappInvalido : textosError.whatsappVacio],
   ];
   errores.forEach(([campo, mensaje]) => mostrarError(form, campo, mensaje));
-
   const primero = errores.find(([, m]) => m);
   if (primero) {
     (form.elements.namedItem(primero[0]) as HTMLElement | null)?.focus();
@@ -49,77 +91,122 @@ function validar(form: HTMLFormElement): { nombre: string; whatsapp: string; hor
   return { nombre, whatsapp: `+505${telefono}`, horario };
 }
 
-function reiniciar(caja: HTMLElement) {
-  const form = caja.querySelector<HTMLFormElement>("[data-formulario]");
-  const exito = caja.querySelector<HTMLElement>("[data-exito]");
-  if (!form || !exito) return;
-  form.hidden = false;
-  exito.hidden = true;
-  ["nombre", "whatsapp", "horario"].forEach((c) => mostrarError(form, c, ""));
+function reiniciar(form: HTMLFormElement) {
+  const p = partes(form);
+  form.reset();
+  estado.horario = form.dataset.horario ?? "";
+  estado.tipo = (form.dataset.tipo ?? "") as typeof estado.tipo;
+  delete form.dataset.estado;
+  p.exito.hidden = true;
+  p.cab.hidden = false;
+  p.pie.hidden = false;
+  p.cuerpo.querySelectorAll<HTMLElement>("[data-paso]").forEach((s) => (s.hidden = false));
+  ["nombre", "whatsapp"].forEach((c) => mostrarError(form, c, ""));
   form.querySelector(".error-envio")?.remove();
 }
 
-async function enviar(form: HTMLFormElement) {
-  const datos = validar(form);
-  if (!datos) return;
+// Envía los datos al servicio configurado; sin servicio (data-endpoint vacío) simula el envío (modo demostración).
+async function postear(form: HTMLFormElement, datos: { nombre: string; whatsapp: string; horario: string }, tipo: string) {
+  const endpoint = form.dataset.endpoint ?? "";
+  if (endpoint) {
+    const respuesta = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ ...datos, tipo: tipo || "inscripcion" }),
+    });
+    if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+  } else {
+    await new Promise((r) => setTimeout(r, 900));
+  }
+}
 
-  const boton = form.querySelector<HTMLButtonElement>("[data-enviar]");
-  const textoOriginal = boton?.textContent ?? "";
+// Textos de la pantalla de éxito (los usan el modal y el formulario en línea).
+function textosExito(form: HTMLFormElement, tipo: string, datos: { nombre: string; horario: string }) {
+  const nombre = datos.nombre.split(/\s+/)[0];
+  return {
+    titulo: `¡Listo, ${nombre}! Recibimos tus datos`,
+    // El horario nunca va al final: termina en "p. m." y duplicaría el punto.
+    texto: tipo === "aviso" ? "Te anotamos y te avisamos por WhatsApp apenas abra el próximo grupo."
+      : `Para el horario ${datos.horario}, te escribimos por WhatsApp y confirmamos tu lugar.`,
+    enlace: `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(tipo === "aviso"
+      ? `Hola, soy ${datos.nombre}. Quiero que me avisen cuando abra el próximo grupo.`
+      : `Hola, soy ${datos.nombre}. Acabo de dejar mis datos para el horario: ${datos.horario}`)}`,
+  };
+}
+
+// Formulario en línea de la sección Horarios (desktop): mismo flujo, sin pasos; el éxito reemplaza al formulario.
+async function enviarEnLinea(form: HTMLFormElement) {
+  const tipo = form.dataset.tipo ?? "convocatoria";
+  const datos = validarDatos(form, form.dataset.horario ?? "");
+  if (!datos) return;
+  const cuerpo = form.querySelector<HTMLElement>("[data-form-cuerpo]")!;
+  const exito = form.querySelector<HTMLElement>("[data-exito-inline]")!;
+  const boton = form.querySelector<HTMLButtonElement>("[data-enviar-inline]")!;
+  const original = boton.textContent ?? "";
   form.querySelector(".error-envio")?.remove();
   form.setAttribute("aria-busy", "true");
-  if (boton) { boton.disabled = true; boton.textContent = "Enviando…"; }
-
+  boton.disabled = true; boton.textContent = "Enviando…";
   try {
-    const endpoint = form.dataset.endpoint ?? "";
-    if (endpoint) {
-      const respuesta = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ ...datos, tipo: form.querySelector<HTMLSelectElement>("[data-horario]")?.selectedOptions[0]?.dataset.tipo ?? "inscripcion" }),
-      });
-      if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
-    } else {
-      await new Promise((r) => setTimeout(r, 900)); // Modo demostración.
-    }
-
-    const caja = form.closest<HTMLElement>("[data-formulario-caja]");
-    const exito = caja?.querySelector<HTMLElement>("[data-exito]");
-    const tipo = form.querySelector<HTMLSelectElement>("[data-horario]")?.selectedOptions[0]?.dataset.tipo;
-    if (exito) {
-      // Éxito personalizado: confirma qué eligió, cuándo le escriben y qué sigue.
-      const plazo = exito.dataset.tiempoRespuesta ?? "";
-      const nombre = datos.nombre.split(/\s+/)[0];
-      const titulo = exito.querySelector<HTMLElement>("[data-exito-titulo]");
-      const texto = exito.querySelector<HTMLElement>("[data-exito-texto]");
-      if (titulo) titulo.textContent = `¡Listo, ${nombre}! Recibimos tus datos`;
-      if (texto) {
-        texto.textContent =
-          // El horario nunca va al final: termina en "p. m." y duplicaría el punto.
-          tipo === "aviso" ? `Te anotamos para el horario ${datos.horario} y te avisamos por WhatsApp apenas abra ese grupo.`
-          : tipo === "orientacion" ? `Te escribimos por WhatsApp ${plazo} para ayudarte a elegir el horario.`
-          : `Para el horario ${datos.horario}, te escribimos por WhatsApp ${plazo} y confirmamos tu lugar.`;
-      }
-      const enlace = exito.querySelector<HTMLAnchorElement>("[data-exito-whatsapp]");
-      if (enlace) {
-        const mensaje = tipo === "aviso"
-          ? `Hola, soy ${datos.nombre}. Quiero que me avisen cuando abra el grupo: ${datos.horario}`
-          : `Hola, soy ${datos.nombre}. Acabo de dejar mis datos para el horario: ${datos.horario}`;
-        enlace.href = `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(mensaje)}`;
-      }
-    }
-    form.hidden = true;
-    form.reset();
-    if (exito) { exito.hidden = false; exito.focus(); }
+    await postear(form, datos, tipo);
+    const t = textosExito(form, tipo, datos);
+    const titulo = exito.querySelector<HTMLElement>("[data-exito-titulo]");
+    const texto = exito.querySelector<HTMLElement>("[data-exito-texto]");
+    const enlace = exito.querySelector<HTMLAnchorElement>("[data-exito-whatsapp]");
+    if (titulo) titulo.textContent = t.titulo;
+    if (texto) texto.textContent = t.texto;
+    if (enlace) enlace.href = t.enlace;
+    cuerpo.hidden = true;
+    exito.hidden = false;
+    exito.focus();
     registrarConversion(datos.horario);
   } catch {
     const aviso = document.createElement("p");
     aviso.className = "error-envio";
     aviso.setAttribute("role", "alert");
     aviso.textContent = textosError.envio;
-    boton?.insertAdjacentElement("afterend", aviso);
+    cuerpo.append(aviso);
   } finally {
     form.removeAttribute("aria-busy");
-    if (boton) { boton.disabled = false; boton.textContent = textoOriginal; }
+    boton.disabled = false; boton.textContent = original;
+  }
+}
+
+async function enviar(form: HTMLFormElement) {
+  const datos = validarDatos(form);
+  if (!datos) return;
+  const p = partes(form);
+  const textoOriginal = p.enviar.textContent ?? "";
+  form.querySelector(".error-envio")?.remove();
+  form.setAttribute("aria-busy", "true");
+  p.enviar.disabled = true; p.enviar.textContent = "Enviando…";
+
+  try {
+    await postear(form, datos, estado.tipo);
+
+    // Éxito personalizado: confirma qué eligió, cuándo le escriben y qué sigue.
+    const t = textosExito(form, estado.tipo, datos);
+    const titulo = p.exito.querySelector<HTMLElement>("[data-exito-titulo]");
+    const texto = p.exito.querySelector<HTMLElement>("[data-exito-texto]");
+    const enlace = p.exito.querySelector<HTMLAnchorElement>("[data-exito-whatsapp]");
+    if (titulo) titulo.textContent = t.titulo;
+    if (texto) texto.textContent = t.texto;
+    if (enlace) enlace.href = t.enlace;
+    const horarioEnviado = datos.horario;
+    p.pasos.forEach((s) => (s.hidden = true));
+    p.pie.hidden = true;
+    form.dataset.estado = "exito";
+    p.exito.hidden = false;
+    p.exito.focus();
+    registrarConversion(horarioEnviado);
+  } catch {
+    const aviso = document.createElement("p");
+    aviso.className = "error-envio";
+    aviso.setAttribute("role", "alert");
+    aviso.textContent = textosError.envio;
+    p.pasos[TOTAL - 1].append(aviso);
+  } finally {
+    form.removeAttribute("aria-busy");
+    p.enviar.disabled = false; p.enviar.textContent = textoOriginal;
   }
 }
 
@@ -140,31 +227,15 @@ function registrarConversion(horario: string) {
   document.dispatchEvent(new CustomEvent("jano:inscripcion", { detail: { horario, ruta } }));
 }
 
-function abrirModal(valor: string) {
+function abrirModal() {
   const modal = document.querySelector<HTMLDialogElement>("dialog[data-modal]");
-  if (!modal) return false;
-  // "General" (botones del hero, header y pasos) = sin horario elegido todavía.
-  const elegido = valor === OPCION_GENERAL ? "" : valor;
-  const titulo = modal.querySelector<HTMLElement>("[data-modal-titulo]");
-  const subtitulo = modal.querySelector<HTMLElement>("[data-modal-subtitulo]");
-  const opcion = elegido ? modal.querySelector<HTMLOptionElement>(`[data-horario] option[value="${CSS.escape(elegido)}"]`) : null;
-  const tipo = opcion?.dataset.tipo;
-  if (titulo) titulo.textContent = tipo === "aviso" ? "Quiero que me avisen" : "Quiero inscribirme";
-  if (subtitulo) {
-    subtitulo.textContent = tipo === "aviso" ? `Cuando abra el horario ${elegido}` : tipo === "convocatoria" ? `Horario: ${elegido}` : "";
-    subtitulo.hidden = !subtitulo.textContent;
-  }
-
-  const caja = modal.querySelector<HTMLElement>("[data-formulario-caja]");
-  if (caja) reiniciar(caja);
-  const selector = modal.querySelector<HTMLSelectElement>("[data-horario]");
-  if (selector) {
-    const coincide = Array.from(selector.options).some((o) => o.value === elegido);
-    selector.value = coincide ? elegido : "";
-  }
+  const form = modal?.querySelector<HTMLFormElement>("[data-wizard]");
+  if (!modal || !form) return false;
+  reiniciar(form);
+  ir(form, 0, false);
   modal.showModal();
   document.documentElement.classList.add("modal-abierto");
-  modal.querySelector<HTMLInputElement>('input[name="nombre"]')?.focus();
+  form.querySelector<HTMLElement>("[data-paso='0'] h2")?.focus({ preventScroll: true });
   return true;
 }
 
@@ -183,41 +254,40 @@ if (!(window as unknown as { __janoInscripcion?: boolean }).__janoInscripcion) {
     const objetivo = e.target as HTMLElement;
     const disparador = objetivo.closest<HTMLElement>("[data-inscribir]");
     if (disparador && typeof HTMLDialogElement === "function") {
-      if (abrirModal(disparador.dataset.inscribir ?? "")) e.preventDefault();
+      if (abrirModal()) e.preventDefault();
       return;
     }
     const modal = objetivo.closest<HTMLDialogElement>("dialog[data-modal]");
-    if (objetivo.closest("[data-cerrar-modal]") || (modal && objetivo === modal && gestoDesdeFondo)) modal?.close();
+    if (objetivo.closest("[data-cerrar-modal]") || (modal && objetivo === modal && gestoDesdeFondo)) { modal?.close(); return; }
+
+    const form = objetivo.closest<HTMLFormElement>("[data-wizard]");
+    if (!form) return;
+    if (objetivo.closest("[data-anterior]")) ir(form, estado.actual - 1);
+    else if (objetivo.closest("[data-siguiente]")) avanzar(form);
   });
 
   document.addEventListener("close", (e) => {
     if ((e.target as HTMLElement).matches?.("dialog[data-modal]")) document.documentElement.classList.remove("modal-abierto");
   }, true);
 
-  // En captura: corre antes que el router de Astro, que si no navegaría a /confirmacion.
+  // Enter avanza de paso; en el último, envía. En captura: corre antes que el router de Astro.
   document.addEventListener("submit", (e) => {
     const form = e.target as HTMLFormElement;
-    if (!form.matches("[data-formulario]")) return;
+    if (form.matches("[data-form-inline]")) { e.preventDefault(); e.stopPropagation(); void enviarEnLinea(form); return; }
+    if (!form.matches("[data-wizard]")) return;
     e.preventDefault();
     e.stopPropagation();
-    void enviar(form);
+    if (estado.actual < TOTAL - 1) avanzar(form);
+    else void enviar(form);
   }, true);
 
   // Al corregir un campo con error, el mensaje se va apenas el valor es válido.
   document.addEventListener("input", (e) => {
     const control = e.target as HTMLInputElement;
-    const form = control.closest<HTMLFormElement>("[data-formulario]");
+    const form = control.closest<HTMLFormElement>("[data-wizard], [data-form-inline]");
     if (!form || control.getAttribute("aria-invalid") !== "true") return;
     const valor = control.value.trim();
-    const valido =
-      control.name === "nombre" ? valor.length >= 3 :
-      control.name === "whatsapp" ? normalizarTelefono(valor) !== null :
-      valor !== "";
+    const valido = control.name === "nombre" ? valor.length >= 3 : control.name === "whatsapp" ? normalizarTelefono(valor) !== null : valor !== "";
     if (valido) mostrarError(form, control.name, "");
-  });
-  document.addEventListener("change", (e) => {
-    const control = e.target as HTMLSelectElement;
-    const form = control.closest<HTMLFormElement>("[data-formulario]");
-    if (form && control.name === "horario" && control.value) mostrarError(form, "horario", "");
   });
 }

@@ -1,6 +1,6 @@
 ---
 // Landing one-pager (arquitectura flat): entender → evaluar → decidir.
-// Orden: Hero · Manifiesto · El curso · Qué se estudia · Horarios y costos · Certificado · Cómo funciona · Confianza · Inscripción · Footer.
+// Orden: Hero · Manifiesto · El curso (con "Si sos estudiante") · Horarios y costos · Qué se estudia · Certificado · Cómo funciona · Confianza · Footer. La inscripción es un modal (ModalInscripcion).
 import Base from "../layouts/Base.astro";
 import Header from "../components/sections/Header.astro";
 import Hero from "../components/sections/Hero.astro";
@@ -11,7 +11,6 @@ import Horarios from "../components/sections/Horarios.astro";
 import Certificado from "../components/sections/Certificado.astro";
 import Proceso from "../components/sections/Proceso.astro";
 import Confianza from "../components/sections/Confianza.astro";
-import Inscripcion from "../components/sections/Inscripcion.astro";
 import Footer from "../components/sections/Footer.astro";
 import ModalInscripcion from "../components/ui/ModalInscripcion.astro";
 import WhatsAppFlotante from "../components/ui/WhatsAppFlotante.astro";
@@ -27,12 +26,11 @@ import { escuela } from "../content/curso";
       <Hero />
       <Manifiesto />
       <Curso />
-      <Clase />
       <Horarios />
+      <Clase />
       <Certificado />
       <Proceso />
       <Confianza />
-      <Inscripcion />
     </main>
     <Footer />
   </div>

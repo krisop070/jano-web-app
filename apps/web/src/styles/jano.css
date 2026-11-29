@@ -11,8 +11,6 @@
   --radius-superficie: var(--radius-lg);        /* tarjetas, fichas, paneles, modal */
   --radius-boton: var(--radius-md);             /* botones: rectángulo redondeado */
   --sombra-superficie: var(--shadow-subtle);    /* tarjetas en reposo: borde fino + sombra muy suave */
-  --regla-color: var(--color-sand-400);         /* línea dorada corta bajo los títulos */
-  --regla-ancho: var(--space-48);
   --tracking-etiqueta: calc(var(--tracking-label-eyebrow) * 3); /* etiquetas en mayúscula, bien espaciadas */
 }
 @media (min-width: 1024px) { :root { --alto-header: 84px; } }
@@ -39,17 +37,12 @@ html { scroll-padding-top: calc(var(--alto-header) + var(--space-16)); }
 .encabezado { display: grid; gap: var(--space-16); max-width: 44rem; margin-block-end: var(--layout-block-gap); }
 .encabezado-centro { justify-items: center; text-align: center; margin-inline: auto; }
 .encabezado h2 { font-size: var(--font-size-heading-h1); line-height: var(--line-height-heading-h1); letter-spacing: var(--tracking-heading-h1); text-wrap: balance; }
-/* Línea dorada corta bajo cada título de sección (marca de la referencia). */
-.encabezado h2::after, .regla::after { content: ""; display: block; inline-size: var(--regla-ancho); block-size: 3px; margin-block-start: var(--space-16); border-radius: var(--radius-full); background: var(--regla-color); }
-.encabezado-centro h2::after, .regla-centro::after { margin-inline: auto; }
 
 /* Etiquetas en mayúscula: más espaciado entre letras, como en la referencia. */
 .eyebrow { letter-spacing: var(--tracking-etiqueta); }
 .encabezado p:not(.eyebrow) { font-family: var(--font-family-reading); font-size: var(--font-size-body-reading); line-height: var(--line-height-body-reading); color: var(--color-text-secondary); }
 
 /* Número editorial de sección: "01 —— El curso". */
-.indice { display: inline-flex; align-items: center; gap: var(--space-12); }
-.indice::before { content: attr(data-n); font-family: var(--font-family-heading); font-size: var(--font-size-heading-h4); line-height: 1; color: var(--color-text-accent); letter-spacing: 0; text-transform: none; }
 
 /* Texto de lectura (DM Sans) para descripciones y respuestas. */
 .lectura { font-family: var(--font-family-reading); font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); color: var(--color-text-secondary); }
@@ -109,4 +102,9 @@ html { scroll-padding-top: calc(var(--alto-header) + var(--space-16)); }
 @media (prefers-reduced-motion: reduce) {
   .js-revelar [data-revelar] { opacity: 1; transform: none; }
   .elevar:hover { transform: none; }
+}
+
+/* Papel de la tarjeta del curso: la ficha (FichaCurso) y el modal de inscripción comparten este mismo fondo. */
+:root {
+  --fondo-tarjeta: linear-gradient(165deg, var(--color-surface-card) 45%, color-mix(in srgb, var(--color-sand-100) 75%, var(--color-surface-card)) 100%);
 }

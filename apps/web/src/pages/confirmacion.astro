@@ -6,7 +6,6 @@ import Header from "../components/sections/Header.astro";
 import Footer from "../components/sections/Footer.astro";
 import Button from "../components/ui/Button.astro";
 import Paisaje from "../components/ui/Paisaje.astro";
-import { confirmacion } from "../content/curso";
 import { enlaceWhatsApp } from "../lib/whatsapp";
 ---
 <Base title="Recibimos tus datos · Jano – Espacio Cultural" noindex>
@@ -17,7 +16,7 @@ import { enlaceWhatsApp } from "../lib/whatsapp";
         <div class="panel pulso">
           <p class="eyebrow">Solicitud recibida</p>
           <h1>¡Listo! Recibimos tus datos</h1>
-          <p class="lectura">Te escribimos por WhatsApp {confirmacion.tiempoRespuesta} para confirmar tu horario y responder tus dudas.</p>
+          <p class="lectura">Te escribimos por WhatsApp para confirmar tu horario y responder tus dudas.</p>
           <div class="luna" aria-hidden="true"><Paisaje escena="luna" formato="cuadrado" semilla={2} /></div>
           <div class="botones">
             <Button variante="whatsapp" href={enlaceWhatsApp("Hola, acabo de dejar mis datos para inscribirme al curso.")} externo>Escribir por WhatsApp ahora</Button>

@@ -84,8 +84,7 @@ function partir(lineas: string[]) {
         <div class="cierre-acciones">
           {abre
             ? <Button href="#horarios" tamano="grande">Ver horarios y costos <Icon nombre="arrow-right" tamano="md" /></Button>
-            : <Button href="#horarios" tamano="grande" data-ficha-paso="1">Quiero que me avisen</Button>}
-          {abre && <a class="otro-dia" href="#horarios" data-ficha-paso="1">¿Te queda mejor otro día? Quiero que me avisen</a>}
+            : <Button href="#horarios" tamano="grande" data-inscribir="General">Quiero que me avisen</Button>}
         </div>
       </div>
     </div>
@@ -282,7 +281,6 @@ function partir(lineas: string[]) {
   @media (prefers-reduced-motion: no-preference) { .convocatoria:not(.cerrada) .punto-vivo { animation: latir 2.4s ease-in-out infinite; } }
   @keyframes latir { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 18%, transparent); } }
   .cierre-acciones { display: grid; justify-items: center; gap: var(--space-8); }
-  .otro-dia { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--color-text-link); font-size: var(--font-size-label-default); text-underline-offset: 4px; }
 
   /* Móvil: como un álbum. Fotos que se pisan y cada frase debajo de su foto, con la planta asomando a la derecha. */
   @media (max-width: 767px) {

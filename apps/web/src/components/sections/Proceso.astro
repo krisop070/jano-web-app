@@ -1,88 +1,87 @@
 ---
-// Cómo funciona (#proceso): los 4 pasos como un ciclo que avanza solo.
-// Arriba, pestañas que se llenan como barras de progreso; abajo, una tarjeta con la ilustración del paso
-// (mismo lenguaje que el hero: pared arena, meandro y trazo fino) y su texto. Se pausa con el cursor,
-// con el foco o fuera de pantalla; con "reducir movimiento" no avanza solo.
+// Cómo funciona (#proceso): los 4 pasos siguiendo un hilo que se dibuja al hacer scroll.
+// Cada paso lleva un ícono del UI kit (Figma › Iconografía). El hilo avanza con el scroll y cada nodo se enciende
+// cuando el hilo lo alcanza. Sin JavaScript o con "reducir movimiento", todo se ve completo.
 import Button from "../ui/Button.astro";
+import Icon from "../ui/Icon.astro";
 import { proceso } from "../../content/curso";
 import { enlaceWhatsApp } from "../../lib/whatsapp";
-import { meandro } from "../../lib/meandro";
-
-const anillo = meandro(30, 236, 208);
-const acciones = [
-  { texto: "Quiero inscribirme", inscribir: true },
-  { texto: "Quiero inscribirme", inscribir: true },
-  { texto: "Escribir por WhatsApp", whatsapp: true },
-  { texto: "Quiero inscribirme", inscribir: true },
-];
 ---
 <section id="proceso" class="seccion" aria-labelledby="proceso-titulo">
   <div class="container">
     <header class="encabezado encabezado-centro" data-revelar>
-      <p class="eyebrow indice" data-n="05">Cómo funciona</p>
+      <p class="eyebrow">Cómo funciona</p>
       <h2 id="proceso-titulo">Empezar en Jano es simple</h2>
       <p>Cuatro pasos, sin trámites largos ni compromisos antes de tiempo.</p>
     </header>
 
-    <div class="ciclo" data-ciclo data-revelar>
-      <div class="pestanas" role="tablist" aria-label="Pasos para empezar">
-        {proceso.map((p, i) => (
-          <button type="button" role="tab" class="pestana" id={`paso-tab-${i}`} aria-controls={`paso-${i}`}
-            aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
-            <span class="relleno" aria-hidden="true"></span>
-            <span class="pestana-texto">Paso {i + 1}<span class="pestana-titulo">: {p.titulo}</span></span>
-          </button>
-        ))}
-      </div>
-
-      <div class="tarjeta">
-        {proceso.map((p, i) => (
-          <div class:list={["panel", { activo: i === 0 }]} role="tabpanel" id={`paso-${i}`} aria-labelledby={`paso-tab-${i}`} hidden={i !== 0}>
-            <div class="lamina" aria-hidden="true">
-              <svg class="anillo" viewBox="0 0 500 500"><path d={anillo} /></svg>
-              <svg class="dibujo" viewBox="0 0 300 300">
-                {i === 0 && <>
-                  <rect x="70" y="66" width="160" height="170" rx="10" />
-                  <path d="M70 104 H230 M112 52 V80 M188 52 V80" />
-                  {[0, 1, 2, 3].map((f) => [0, 1, 2, 3, 4].map((c) => <circle class="punto" cx={94 + c * 28} cy={130 + f * 28} r="3" />))}
-                  <circle class="marca" cx="150" cy="158" r="15" />
-                </>}
-                {i === 1 && <>
-                  <rect x="82" y="50" width="136" height="196" rx="8" />
-                  <path d="M104 92 H196 M104 128 H196 M104 164 H170" />
-                  <path class="fino" d="M104 84 h30 M104 120 h24 M104 156 h36" />
-                  <path class="marca" d="M188 214 L232 150 L246 160 L202 224 L184 230 Z M226 158 L240 168" />
-                </>}
-                {i === 2 && <>
-                  <rect x="64" y="96" width="172" height="118" rx="8" />
-                  <path d="M64 104 L150 168 L236 104" />
-                  <circle class="marca" cx="150" cy="172" r="24" />
-                  <path class="marca" d="M139 172 L147 180 L162 163" />
-                </>}
-                {i === 3 && <>
-                  <path d="M60 238 H240 M72 226 H228 M84 92 L150 54 L216 92 Z M84 92 H216 M84 100 H216" />
-                  {[100, 133, 167, 200].map((x) => <path d={`M${x - 8} 106 V220 M${x + 8} 106 V220 M${x - 11} 106 H${x + 11} M${x - 11} 220 H${x + 11}`} />)}
-                  <circle class="marca" cx="150" cy="78" r="6" />
-                </>}
-              </svg>
-            </div>
-            <div class="contenido">
-              <p class="numero">0{i + 1}</p>
-              <h3>{p.titulo}</h3>
-              <p class="lectura">{p.texto}</p>
-              <span class="progreso" aria-hidden="true"><span></span></span>
-              <div class="accion">
-                {acciones[i].whatsapp
-                  ? <Button variante="whatsapp" href={enlaceWhatsApp()} externo>{acciones[i].texto}</Button>
-                  : <Button data-inscribir="General">{acciones[i].texto}</Button>}
-              </div>
-            </div>
+    <div class="cadena" data-pasos>
+      <span class="hilo" aria-hidden="true"><span class="hilo-avance"></span></span>
+      <ol class="pasos">
+      {proceso.map((p, i) => (
+        <li class="paso" data-paso>
+          <span class="nodo" aria-hidden="true"><Icon nombre={p.icono} tamano="lg" /></span>
+          <div class="cuerpo">
+            <p class="numero">Paso {i + 1}</p>
+            <h3>{p.titulo}</h3>
+            <p class="lectura">{p.texto}</p>
           </div>
-        ))}
-      </div>
+        </li>
+      ))}
+      </ol>
+    </div>
+
+    <div class="cierre" data-revelar>
+      <Button tamano="grande" data-inscribir="General">Quiero inscribirme</Button>
+      <Button variante="whatsapp" tamano="grande" href={enlaceWhatsApp()} externo>Escribir por WhatsApp</Button>
     </div>
   </div>
 </section>
+
+<script>
+  // El hilo crece con el scroll (línea guía al 65% de la pantalla) y cada nodo se enciende al ser alcanzado.
+  let limpiar: (() => void) | undefined;
+
+  function iniciar() {
+    limpiar?.();
+    const lista = document.querySelector<HTMLElement>("[data-pasos]");
+    if (!lista) return;
+    const pasos = [...lista.querySelectorAll<HTMLElement>("[data-paso]")];
+    const nodos = pasos.map((p) => p.querySelector<HTMLElement>(".nodo")!);
+    const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let y0 = 0, largo = 0;
+
+    const medir = () => {
+      const l = lista.getBoundingClientRect();
+      const centro = (n: HTMLElement) => { const b = n.getBoundingClientRect(); return b.top - l.top + b.height / 2; };
+      y0 = centro(nodos[0]);
+      largo = centro(nodos[nodos.length - 1]) - y0;
+      lista.style.setProperty("--y0", `${y0}px`);
+      lista.style.setProperty("--largo", `${largo}px`);
+      pintar();
+    };
+    const pintar = () => {
+      const l = lista.getBoundingClientRect();
+      const guia = -l.top + innerHeight * 0.65;
+      const p = reducir ? 1 : Math.max(0, Math.min(1, (guia - y0) / (largo || 1)));
+      lista.style.setProperty("--p", p.toFixed(4));
+      nodos.forEach((n, i) => {
+        const b = n.getBoundingClientRect();
+        n.closest(".paso")?.classList.toggle("on", reducir || guia >= b.top - l.top + b.height / 2);
+      });
+    };
+
+    let pendiente = false;
+    const alScroll = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(() => { pendiente = false; pintar(); }); } };
+    const ro = new ResizeObserver(medir);
+    ro.observe(lista);
+    addEventListener("scroll", alScroll, { passive: true });
+    document.fonts?.ready.then(medir);
+    medir();
+    limpiar = () => { ro.disconnect(); removeEventListener("scroll", alScroll); };
+  }
+  document.addEventListener("astro:page-load", iniciar);
+</script>
 
 <style>
   .seccion {
@@ -91,147 +90,52 @@ const acciones = [
       radial-gradient(ellipse 60% 70% at 25% 15%, color-mix(in srgb, var(--color-neutral-0) 65%, transparent), transparent 70%),
       linear-gradient(120deg, var(--color-sand-50), var(--color-sand-100));
   }
-  .ciclo { --duracion: 7s; display: grid; gap: var(--space-24); max-inline-size: 72rem; margin-inline: auto; }
+  .container { display: grid; gap: var(--space-48); }
 
-  /* ── Pestañas: barras que se llenan mientras corre cada paso ── */
-  .pestanas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-8); }
-  .pestana {
-    position: relative; overflow: hidden; min-block-size: 44px; padding: var(--space-8) var(--space-12);
-    border: 0; border-radius: var(--radius-xs); cursor: pointer; font: inherit;
-    background: color-mix(in srgb, var(--color-sand-200) 55%, transparent); color: var(--color-sand-700);
-    font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium);
-    transition: color var(--duration-base) var(--easing-standard);
+  /* ── El hilo: pista tenue y avance en color de acento ── */
+  .cadena { --nodo: 56px; --y0: calc(var(--nodo) / 2); --largo: 100%; --p: 1; position: relative; }
+  .pasos { display: grid; gap: var(--space-40); margin: 0; padding: 0; list-style: none; }
+  .hilo { position: absolute; inset-block-start: var(--y0); inset-inline-start: calc(var(--nodo) / 2 - 1px); inline-size: 2px; block-size: var(--largo); border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-sand-400) 45%, transparent); }
+  .hilo-avance { display: block; inline-size: 100%; block-size: 100%; border-radius: inherit; background: var(--color-text-accent); transform: scaleY(var(--p)); transform-origin: top; }
+
+  .paso { position: relative; display: grid; grid-template-columns: var(--nodo) minmax(0, 1fr); gap: var(--space-20); align-items: start; }
+  .nodo {
+    display: grid; place-items: center; inline-size: var(--nodo); block-size: var(--nodo); border-radius: var(--radius-full);
+    background: var(--color-surface-card); color: var(--color-text-muted);
+    box-shadow: inset 0 0 0 var(--border-width-strong) var(--color-border-default), var(--shadow-subtle);
+    transition: background-color var(--duration-slow) var(--easing-gentle), color var(--duration-slow) var(--easing-gentle), box-shadow var(--duration-slow) var(--easing-gentle), scale var(--duration-slow) var(--easing-gentle);
   }
-  .pestana:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 3px; }
-  /* El progreso es una franja arena en la base de la pestaña activa. */
-  .relleno { position: absolute; inset: auto 0 0; block-size: 3px; background: var(--color-sand-300); transform: scaleX(0); transform-origin: left; }
-  .pestana-texto { position: relative; }
-  .pestana-titulo { display: none; }
-  /* Pasos ya recorridos: llenos; el actual se llena en vivo; los siguientes, vacíos. */
-  .pestana.hecho { background: color-mix(in srgb, var(--color-petrol-700) 14%, var(--color-sand-100)); color: var(--color-petrol-800); }
-  .pestana[aria-selected="true"] { background: var(--color-petrol-700); color: var(--color-text-inverse); }
-  .pestana[aria-selected="true"] .relleno { transform: scaleX(1); }
-  .ciclo.corriendo .pestana[aria-selected="true"] .relleno { animation: llenar var(--duracion) linear both; }
-  .ciclo.pausado .pestana[aria-selected="true"] .relleno, .ciclo.pausado .panel.activo .progreso span { animation-play-state: paused; }
-  @keyframes llenar { from { transform: scaleX(0); } }
+  .cuerpo { display: grid; gap: var(--space-4); padding-block-start: var(--space-4); }
+  .numero { margin: 0; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-etiqueta); text-transform: uppercase; color: var(--color-text-brand); }
+  h3 { margin: 0; font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); }
+  .lectura { margin: 0; max-inline-size: 34ch; }
 
-  /* ── Tarjeta del paso ── */
-  .tarjeta {
-    display: grid; padding: var(--space-16); border-radius: var(--radius-superficie);
-    background: var(--color-surface-card); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--sombra-superficie);
-  }
-  .panel { grid-area: 1 / 1; display: grid; gap: var(--space-24); }
-  .panel[hidden] { display: none; }
-  .panel.activo .lamina { animation: entrar-lamina var(--duration-slower) var(--easing-gentle) both; }
-  .panel.activo .contenido > * { animation: entrar-texto var(--duration-slow) var(--easing-gentle) both; }
-  .panel.activo .contenido > :nth-child(2) { animation-delay: 60ms; }
-  .panel.activo .contenido > :nth-child(3) { animation-delay: 120ms; }
-  .panel.activo .contenido > :nth-child(5) { animation-delay: 200ms; }
-  @keyframes entrar-lamina { from { opacity: 0; scale: .97; } }
-  @keyframes entrar-texto { from { opacity: 0; translate: 0 var(--space-12); } }
-
-  /* Lámina: pared arena con el meandro girando y el dibujo del paso en trazo fino. */
-  .lamina {
-    position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--radius-md);
-    display: grid; place-items: center;
-    background:
-      radial-gradient(ellipse 70% 70% at 35% 30%, color-mix(in srgb, var(--color-neutral-0) 75%, transparent), transparent 70%),
-      var(--color-sand-100);
-  }
-  /* Meandro centrado detrás del dibujo, como el medallón del hero; gira muy lento. */
-  .anillo { position: absolute; block-size: 88%; aspect-ratio: 1; overflow: visible; }
-  .anillo path { fill: none; stroke: var(--color-sand-300); stroke-width: 3; opacity: .75; }
-  @media (prefers-reduced-motion: no-preference) { .anillo { animation: girar 180s linear infinite; } }
-  @keyframes girar { to { rotate: 1turn; } }
-  .dibujo { position: relative; block-size: 52%; aspect-ratio: 1; overflow: visible; }
-  .dibujo :is(rect, path, circle) { fill: none; stroke: var(--color-petrol-700); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-  .dibujo .fino { stroke-width: 1.6; opacity: .5; }
-  .dibujo .punto { fill: var(--color-sand-400); stroke: none; }
-  .dibujo .marca { stroke: var(--color-sand-500); stroke-width: 3.4; }
-  /* El trazo se dibuja al entrar el paso. */
-  .panel.activo .dibujo :is(rect, path, circle:not(.punto)) { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: trazar 1.6s var(--easing-gentle) 150ms forwards; }
-  @keyframes trazar { to { stroke-dashoffset: 0; } }
-
-  .contenido { display: grid; align-content: start; gap: var(--space-12); padding: var(--space-8) var(--space-8) var(--space-16); }
-  .numero { margin: 0; font-family: var(--font-family-heading); font-style: italic; font-size: var(--font-size-heading-h3); line-height: 1; color: var(--color-sand-500); }
-  .contenido h3 { font-weight: var(--font-weight-regular); font-size: var(--font-size-heading-h2); line-height: var(--line-height-heading-h2); }
-  .contenido .lectura { color: var(--color-text-secondary); max-inline-size: 34ch; }
-  /* Línea de progreso bajo el texto, en sincronía con la pestaña. */
-  .progreso { display: block; block-size: 3px; border-radius: var(--radius-full); background: var(--color-sand-200); overflow: hidden; margin-block: var(--space-4); }
-  .progreso span { display: block; block-size: 100%; background: linear-gradient(90deg, var(--color-petrol-500), var(--color-sand-400)); transform-origin: left; }
-  .ciclo.corriendo .panel.activo .progreso span { animation: llenar var(--duracion) linear both; }
-  .accion { margin-block-start: var(--space-8); }
-
-  @media (min-width: 768px) {
-    .pestana-titulo { display: inline; }
-    .tarjeta { padding: var(--space-24); }
-    .panel { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-48); align-items: stretch; }
-    .lamina { aspect-ratio: 5 / 4; }
-    .contenido { padding: var(--space-24) var(--space-16) var(--space-8) 0; grid-template-rows: auto auto auto auto 1fr; }
-    .accion { align-self: end; }
-  }
-  @media (max-width: 1023px) { .pestana-titulo { display: none; } }
+  /* Con JS los pasos esperan al hilo: tenues hasta que se encienden. */
+  :global(.js-revelar) .paso .cuerpo { opacity: .45; transition: opacity var(--duration-slow) var(--easing-gentle); }
+  :global(.js-revelar) .paso.on .cuerpo { opacity: 1; }
+  .paso.on .nodo { background: var(--color-surface-brand); color: var(--color-text-inverse); box-shadow: 0 0 0 6px var(--color-petrol-100), var(--shadow-card); scale: 1.04; }
   @media (prefers-reduced-motion: reduce) {
-    .panel.activo .lamina, .panel.activo .contenido > *, .panel.activo .dibujo * { animation: none !important; stroke-dashoffset: 0; }
+    :global(.js-revelar) .paso .cuerpo { opacity: 1; }
+    .nodo { transition: none; }
+  }
+
+  .cierre { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); }
+
+  /* Móvil: los botones ocupan todo el ancho. */
+  @media (max-width: 767px) {
+    .cierre { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .cierre :global(.boton) { inline-size: 100%; justify-content: center; }
+  }
+
+  /* Escritorio: el hilo baja por el centro y los pasos se alternan a cada lado. */
+  @media (min-width: 900px) {
+    .pasos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 0; row-gap: var(--space-24); }
+    .hilo { inset-inline-start: calc(50% - 1px); }
+    .paso { grid-template-columns: minmax(0, 1fr); padding-inline: calc(var(--nodo) / 2 + var(--space-32)); }
+    .paso:nth-of-type(odd) { grid-column: 1; text-align: end; justify-items: end; }
+    .paso:nth-of-type(even) { grid-column: 2; grid-row: span 1; }
+    .paso:nth-of-type(odd) .nodo { position: absolute; inset-inline-end: calc(var(--nodo) / -2); inset-block-start: 0; }
+    .paso:nth-of-type(even) .nodo { position: absolute; inset-inline-start: calc(var(--nodo) / -2); inset-block-start: 0; }
+    .paso:nth-of-type(even) { margin-block-start: var(--space-96); }
   }
 </style>
-
-<script>
-  // Ciclo de pasos: avanza solo cada --duracion; pausa con cursor, foco o fuera de pantalla.
-  // Las pestañas funcionan como tabs accesibles (clic, flechas, Inicio/Fin).
-  function iniciarCiclo() {
-    document.querySelectorAll<HTMLElement>("[data-ciclo]").forEach((ciclo) => {
-      if (ciclo.dataset.listo) return;
-      ciclo.dataset.listo = "1";
-      const pestanas = [...ciclo.querySelectorAll<HTMLButtonElement>("[role=tab]")];
-      const paneles = [...ciclo.querySelectorAll<HTMLElement>("[role=tabpanel]")];
-      const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const duracion = parseFloat(getComputedStyle(ciclo).getPropertyValue("--duracion")) * 1000 || 7000;
-      let actual = 0, restante = duracion, inicio = 0, reloj = 0;
-      let visible = false, encima = false, enfocado = false, detenido = reducido;
-
-      const mostrar = (k: number, enfocar = false) => {
-        actual = k;
-        pestanas.forEach((p, j) => {
-          p.setAttribute("aria-selected", String(j === k));
-          p.tabIndex = j === k ? 0 : -1;
-          p.classList.toggle("hecho", j < k);
-        });
-        paneles.forEach((p, j) => { p.hidden = j !== k; p.classList.toggle("activo", j === k); });
-        // Reinicia las animaciones del paso nuevo.
-        const relleno = pestanas[k].querySelector<HTMLElement>(".relleno")!;
-        [relleno, paneles[k]].forEach((el) => { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; });
-        if (enfocar) pestanas[k].focus();
-        restante = duracion;
-        programar();
-      };
-      const pausado = () => detenido || !visible || encima || enfocado;
-      const programar = () => {
-        clearTimeout(reloj); reloj = 0;
-        ciclo.classList.toggle("corriendo", !detenido);
-        ciclo.classList.toggle("pausado", pausado());
-        if (pausado()) return;
-        inicio = performance.now();
-        reloj = window.setTimeout(() => mostrar((actual + 1) % pestanas.length), restante);
-      };
-      // Solo descuenta tiempo si el reloj estaba corriendo (evita restar dos veces).
-      const pausar = () => { if (!pausado() || !reloj) return; clearTimeout(reloj); reloj = 0; restante = Math.max(0, restante - (performance.now() - inicio)); ciclo.classList.add("pausado"); };
-
-      pestanas.forEach((p, k) => {
-        p.addEventListener("click", () => mostrar(k));
-        p.addEventListener("keydown", (e) => {
-          const n = pestanas.length;
-          const destino = e.key === "ArrowRight" ? (k + 1) % n : e.key === "ArrowLeft" ? (k - 1 + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
-          if (destino >= 0) { e.preventDefault(); mostrar(destino, true); }
-        });
-      });
-      ciclo.addEventListener("pointerenter", () => { encima = true; pausar(); });
-      ciclo.addEventListener("pointerleave", () => { encima = false; programar(); });
-      ciclo.addEventListener("focusin", () => { enfocado = true; pausar(); });
-      ciclo.addEventListener("focusout", (e) => { if (!ciclo.contains(e.relatedTarget as Node)) { enfocado = false; programar(); } });
-      new IntersectionObserver(([e]) => { const antes = visible; visible = e.isIntersecting; if (visible && !antes) programar(); else if (!visible) pausar(); }, { threshold: 0.35 }).observe(ciclo);
-      mostrar(0);
-    });
-  }
-  document.addEventListener("astro:page-load", iniciarCiclo);
-</script>

@@ -3,6 +3,7 @@
 // y ramas de laurel en las esquinas. Todo se mece con una brisa muy suave (respeta prefers-reduced-motion).
 import Button from "../ui/Button.astro";
 import Icon from "../ui/Icon.astro";
+import BannerApertura from "../ui/BannerApertura.astro";
 import { enlaceWhatsApp } from "../../lib/whatsapp";
 import bifronte from "../../assets/jano-bifronte.png";
 import { meandro } from "../../lib/meandro";
@@ -89,15 +90,17 @@ const sombras = [
     </div>
 
     <!-- Laurel en las esquinas -->
-    <svg class="ramas izquierda" viewBox="0 0 360 1000" preserveAspectRatio="xMinYMid meet">
-      <defs>
+    <!-- Degradados y filtro compartidos por los dos laureles. Van aparte (no dentro de un laurel) porque el
+         izquierdo se oculta con display:none en pantallas chicas y, sin ellos, el derecho se quedaría sin color. -->
+    <svg class="defs" width="0" height="0" focusable="false">
         <linearGradient id="hoja-0" x1="0" y1="1" x2="0" y2="0"><stop offset="0" class="h-oscuro" /><stop offset="1" class="h-medio" /></linearGradient>
         <linearGradient id="hoja-1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" class="h-medio" /><stop offset="1" class="h-claro" /></linearGradient>
         <linearGradient id="hoja-2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" class="h-oscuro" /><stop offset=".6" class="h-oliva" /><stop offset="1" class="h-medio" /></linearGradient>
         <filter id="hoja-sombra" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1200" height="1400">
           <feDropShadow dx="2" dy="4" stdDeviation="4" flood-opacity=".1" class="sombra-tinta" />
         </filter>
-      </defs>
+    </svg>
+    <svg class="ramas izquierda" viewBox="0 0 360 1000" preserveAspectRatio="xMinYMid meet">
       <g filter="url(#hoja-sombra)">
         {izquierda.map((r) => (
           <g class="rama" style={`--ox:${r.base[0]}px; --oy:${r.base[1]}px; --t:${r.t}s; --d:${r.d}s`}>
@@ -136,6 +139,7 @@ const sombras = [
   </div>
 
   <div class="container texto">
+    <BannerApertura style="--i: 0" />
     <h1 id="hero-titulo" style="--i: 1"><span class="linea">Filosofía para entender</span> <em class="linea">lo que vivís cada día</em></h1>
     <p class="lead" style="--i: 2">Clases presenciales para reflexionar sobre tus experiencias, mirar tus ideas desde otros ángulos y tomar mejores decisiones.</p>
     <div class="botones" style="--i: 3">
@@ -193,7 +197,10 @@ const sombras = [
   }
 
   /* Laurel */
+  .defs { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
   .ramas { position: absolute; overflow: visible; opacity: .62; }
+  /* El laurel se desvanece hacia abajo en vez de cortarse en seco al llegar al borde de la portada. */
+  .ramas { -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 96%); mask-image: linear-gradient(to bottom, #000 62%, transparent 96%); }
   .ramas.izquierda { inset-inline-start: 0; inset-block: 0; block-size: 100%; inline-size: auto; max-inline-size: 26vw; }
   .ramas.derecha { inset-inline-end: 0; inset-block-end: 0; inline-size: clamp(14rem, 34vw, 34rem); block-size: auto; }
   .tallo { fill: none; stroke: var(--color-sand-800); stroke-width: 2.2; stroke-linecap: round; }
@@ -283,8 +290,11 @@ const sombras = [
     const hero = document.getElementById("hero");
     const header = document.querySelector<HTMLElement>("[data-header]");
     const ancho = innerWidth >= 1200;
-    // Escritorio: rodea el botón "Quiero inscribirme". Pantallas chicas: solo el botón del menú, para que el arco suba y no empuje al medallón.
-    const cta = header?.querySelector<HTMLElement>(ancho ? ".cta" : "[data-menu-boton]");
+    // Si el botón del menú se ve (pantallas chicas), el arco rodea solo ese botón, para que suba y no empuje al medallón.
+    // Si está oculto (tablet y escritorio), rodea el botón "Quiero inscribirme".
+    const menu = header?.querySelector<HTMLElement>("[data-menu-boton]");
+    const menuVisible = !!menu && menu.getBoundingClientRect().width > 0;
+    const cta = menuVisible ? menu : header?.querySelector<HTMLElement>(".cta");
     if (!hero || !header || !cta) return;
     const r = cta.getBoundingClientRect(), h = header.getBoundingClientRect(), z = hero.getBoundingClientRect();
     const cx = z.width, cy = 0; // esquina superior derecha del hero (debajo del aviso)

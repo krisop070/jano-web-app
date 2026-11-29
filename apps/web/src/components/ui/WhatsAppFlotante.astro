@@ -13,7 +13,7 @@ import { enlaceWhatsApp } from "../../lib/whatsapp";
 <script>
   function iniciarFlotante() {
     const boton = document.querySelector<HTMLElement>("[data-whatsapp-flotante]");
-    const zonas = document.querySelectorAll("#inscripcion, #contacto, #hero");
+    const zonas = document.querySelectorAll("#contacto, #hero");
     if (!boton || !("IntersectionObserver" in window)) return;
     const visibles = new Set<Element>();
     const observador = new IntersectionObserver((entradas) => {

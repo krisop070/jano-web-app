@@ -1,0 +1,22 @@
+---
+// Fondo sutil para una tarjeta: dos ramas de la suite, muy tenues, asomando por las esquinas.
+// Va como primer hijo de un contenedor con `position: relative; overflow: hidden; isolation: isolate`. Decorativo.
+import Recorte from "./Recorte.astro";
+---
+<span class="fondo" aria-hidden="true">
+  <span class="rama olivo"><Recorte pieza="olivo" ancho={520} sizes="12rem" /></span>
+  <span class="rama hoja"><Recorte pieza="hoja" ancho={420} sizes="8rem" /></span>
+</span>
+
+<style>
+  .fondo { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 0; }
+  .rama { position: absolute; display: block; }
+  /* Rama de olivo: nace en la esquina inferior derecha. */
+  .olivo { inline-size: 9rem; inset-inline-end: -1.5rem; inset-block-end: -1.5rem; rotate: -8deg; opacity: .2; }
+  /* Hoja: asoma por el borde izquierdo, a media altura. */
+  .hoja { inline-size: 6rem; inset-inline-start: -2rem; inset-block-start: 46%; rotate: 62deg; opacity: .12; }
+  @media (min-width: 768px) {
+    .olivo { inline-size: 12rem; inset-inline-end: -2rem; inset-block-end: -2rem; }
+    .hoja { inline-size: 8rem; inset-inline-start: -2.5rem; }
+  }
+</style>

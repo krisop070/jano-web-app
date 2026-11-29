@@ -1,0 +1,107 @@
+---
+// Ficha del curso: LA tarjeta (fondo botánico, aire, jerarquía). Se usa tal cual en "Horarios y costos" y en el paso 1 del modal:
+// cualquier cambio de diseño se hace aquí y se replica en todos lados. No se rediseña en cada sitio.
+// Apertura (ancho completo) · título + etiquetas + lámina · precios · qué incluye. Lo que va debajo (botones) entra por el slot.
+import Icon from "./Icon.astro";
+import Suite from "./Suite.astro";
+import BannerApertura from "./BannerApertura.astro";
+import FondoBotanico from "./FondoBotanico.astro";
+import type { Pieza } from "../../lib/suite";
+import {
+  curso, escuela, incluye, horarioConvocatoria, textoPersonas,
+} from "../../content/curso";
+
+interface Props { nivel?: "h2" | "h3"; idTitulo: string; lamina?: Pieza; plano?: boolean; [atributo: string]: unknown }
+const { nivel = "h3", idTitulo, lamina = "busto", plano = false, ...resto } = Astro.props;
+const Titulo = nivel;
+const abre = horarioConvocatoria();
+---
+<article class:list={["tarjeta", { plano }]} aria-labelledby={idTitulo} {...resto}>
+{!plano && <FondoBotanico />}
+<div class="ficha">
+  <BannerApertura completo />
+
+  <header class="cabecera">
+    <div class="titulo">
+      <Titulo id={idTitulo} tabindex={nivel === "h2" ? -1 : undefined}>{curso.nombre}</Titulo>
+      <div class="etiquetas">
+        <ul class="par" role="list">
+          <li><Icon nombre="calendar" tamano="sm" /> {curso.duracion}</li>
+          <li><Icon nombre="users" tamano="sm" /> {curso.modalidad}</li>
+        </ul>
+        {abre && <ul role="list"><li><Icon nombre="clock" tamano="sm" /> {abre.dia}, {abre.hora.replace(" – ", " a ")}</li></ul>}
+      </div>
+      <p class="prueba">{textoPersonas()}</p>
+    </div>
+    <Suite pieza={lamina} class="lamina" ancho={480} sizes="(min-width: 768px) 14rem, 7rem" />
+  </header>
+
+  <div class="precios">
+    <div>
+      <p class="precio-rotulo">Mensualidad</p>
+      <p class="precio-valor">{curso.mensualidad.cs}</p>
+      {curso.mensualidad.usd && <p class="precio-usd">{curso.mensualidad.usd}</p>}
+    </div>
+    <div>
+      <p class="precio-rotulo">Matrícula · una vez</p>
+      <p class="precio-valor">{curso.matricula.cs}</p>
+      {curso.matricula.usd && <p class="precio-usd">{curso.matricula.usd}</p>}
+    </div>
+  </div>
+
+  <!-- La sede ocupa todo el ancho: la dirección es larga. -->
+  <p class="sede"><Icon nombre="map-pin" tamano="sm" /><span>{escuela.direccion}</span></p>
+
+  <ul class="incluye" role="list">{incluye.map((i) => <li><span class="check" aria-hidden="true"><Icon nombre="check" tamano="sm" /></span>{i}</li>)}</ul>
+
+  <slot />
+</div>
+</article>
+
+<style>
+  /* La tarjeta: papel, velo arena en una esquina, borde fino y sombra. El fondo botánico va dentro (FondoBotanico). */
+  .tarjeta {
+    position: relative; overflow: hidden; isolation: isolate;
+    padding: var(--space-20) var(--space-16); border-radius: var(--radius-card-inner);
+    background: var(--fondo-tarjeta);
+    box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-card);
+  }
+  @media (min-width: 768px) { .tarjeta { padding: var(--space-24); } }
+  @media (min-width: 1024px) { .tarjeta { padding: var(--space-32); } }
+  /* Plana: dentro del modal, que ya es la tarjeta (fondo y plantas propios). */
+  .tarjeta.plano { overflow: visible; padding: 0; background: none; box-shadow: none; border-radius: 0; }
+  .ficha { position: relative; z-index: 1; display: grid; gap: var(--space-32); container-type: inline-size; }
+  .cabecera { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-16); align-items: center; }
+  .titulo { display: grid; gap: var(--space-16); justify-items: start; }
+  /* En tarjetas angostas la lámina ocupa poco lugar en el diseño pero se agranda a la vista (scale): así las etiquetas siguen en una fila. */
+  .cabecera :global(.lamina) { inline-size: 5rem; block-size: auto; scale: 1.35; transform-origin: right center; }
+  h2, h3 { margin: 0; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); text-wrap: balance; outline: none; }
+  /* 8 meses y Presencial siempre juntos (nowrap); el horario sigue en la misma fila si cabe y, si no, baja. */
+  .etiquetas { display: flex; flex-wrap: wrap; gap: var(--space-8); white-space: nowrap; }
+  .etiquetas ul { display: flex; gap: inherit; margin: 0; padding: 0; list-style: none; }
+  .etiquetas li { display: inline-flex; align-items: center; gap: var(--space-8); padding: var(--space-4) var(--space-12); border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--color-border-default); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); }
+  .etiquetas li :global(.icono) { color: var(--color-icon-brand); }
+  .sede { display: flex; gap: var(--space-8); align-items: flex-start; margin: 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-secondary); }
+  .sede :global(.icono) { flex: none; margin-block-start: 2px; color: var(--color-icon-brand); }
+  /* 8 meses y Presencial siempre juntos, en una sola fila: en tarjetas angostas todo se compacta (según el ancho de la tarjeta, no de la pantalla). */
+  @container (max-width: 30rem) {
+    .etiquetas, .etiquetas ul { gap: var(--space-4); }
+    .etiquetas li { gap: var(--space-4); padding: 2px var(--space-8); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); }
+  }
+  @container (min-width: 30rem) { .cabecera :global(.lamina) { inline-size: 10rem; scale: 1; } }
+  @container (min-width: 40rem) { .cabecera :global(.lamina) { inline-size: 14rem; } }
+  .prueba { margin: 0; font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-secondary); opacity: .85; }
+
+
+  /* Precios sin caja: línea fina arriba y números grandes en el color de marca. */
+  .precios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); }
+  .precio-rotulo, .precio-valor, .precio-usd { margin: 0; }
+  .precio-rotulo { font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); }
+  .precio-valor { white-space: nowrap; font-family: var(--font-family-body); font-weight: var(--font-weight-semibold); /* Lo más grande posible (tamaño "display") sin partirse: se ajusta al ancho de la tarjeta, para que "C$ 850" siempre quepa en su columna. */
+    font-size: min(var(--font-size-display-number), calc((100cqi - 24px) / 7.4)); line-height: 1.2; letter-spacing: -0.01em; color: var(--color-action-primary); }
+  .precio-usd { font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); color: var(--color-text-secondary); }
+
+  .incluye { display: grid; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+  .incluye li { display: flex; gap: var(--space-12); align-items: center; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
+  .check { display: grid; place-items: center; flex: none; inline-size: 24px; block-size: 24px; border-radius: 50%; background: var(--color-green-50); color: var(--color-text-success); box-shadow: inset 0 0 0 1px var(--color-green-100); }
+</style>

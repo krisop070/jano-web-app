@@ -1,23 +1,101 @@
 ---
-// Modal de inscripción (<dialog> nativo: foco atrapado, Esc para cerrar, foco devuelto al botón que lo abrió).
-// Se abre con cualquier elemento [data-inscribir="…"]: el valor define el título y el horario preseleccionado.
-import FormularioInscripcion from "./FormularioInscripcion.astro";
+// Onboarding de inscripción en un modal (<dialog> nativo: foco atrapado, Esc para cerrar, foco devuelto al botón que lo abrió).
+// Dos pasos: 1 · el curso (la misma ficha de Horarios y costos) · 2 · tus datos, y una pantalla de éxito.
+// Se abre con cualquier elemento [data-inscribir]. No hay selección de horario: solo se inscribe al grupo convocado.
+// La lógica vive en scripts/inscripcion.ts. Sin JavaScript, los botones llevan a la sección de horarios.
+import Button from "./Button.astro";
 import Icon from "./Icon.astro";
+import Suite from "./Suite.astro";
+import FichaCurso from "./FichaCurso.astro";
+import CamposContacto from "./CamposContacto.astro";
+import FondoBotanico from "./FondoBotanico.astro";
+import {
+  curso, etiquetaHorario, convocatoria,
+  horarioConvocatoria, textoConvocatoria, textoInicio, hayUrgencia, textoCupos, escuela, formulario,
+} from "../../content/curso";
+
+const abre = horarioConvocatoria();
+const titulos = ["El curso", "Tus datos"];
+// Solo se inscribe al grupo convocado (lunes). Sin convocatoria abierta, la persona deja sus datos para que le avisen.
+const horario = abre ? etiquetaHorario(abre) : "Por confirmar";
+const tipo = abre ? "convocatoria" : "aviso";
+const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
 ---
-<dialog class="modal" aria-labelledby="modal-titulo" data-modal>
-  <div class="contenido">
-    <header class="cabecera">
-      <div>
-        <h2 id="modal-titulo" data-modal-titulo>Quiero inscribirme</h2>
-        <p class="subtitulo" data-modal-subtitulo hidden></p>
+<dialog class="modal" aria-label="Inscripción al curso" data-modal>
+  <!-- Todos los pasos comparten el diseño de la tarjeta del curso: mismo papel y mismas plantas. -->
+  <FondoBotanico />
+  <form
+    class="asistente"
+    novalidate
+    data-wizard
+    data-endpoint={formulario.endpoint}
+    data-whatsapp={escuela.whatsapp}
+    data-mes={convocatoria.mes}
+    data-inicio={textoInicio()}
+    data-horario={horario}
+    data-tipo={tipo}
+  >
+    <header class="cab" data-cab>
+      <div class="progreso">
+        <p class="progreso-texto" data-progreso-texto aria-live="polite">Paso 1 de {titulos.length} · {titulos[0]}</p>
+        <ol class="segmentos" aria-hidden="true">
+          {titulos.map((_, i) => <li class:list={["seg", { actual: i === 0 }]} data-seg />)}
+        </ol>
       </div>
       <button class="cerrar" type="button" data-cerrar-modal>
         <span class="sr-only">Cerrar</span>
         <Icon nombre="x" tamano="lg" />
       </button>
     </header>
-    <FormularioInscripcion prefijo="modal" />
-  </div>
+
+    <div class="cuerpo" data-cuerpo>
+
+      <!-- Paso 1 · El curso: la misma ficha de "Horarios y costos" -->
+      <section class="paso activo" data-paso="0" aria-labelledby="paso-0-titulo">
+        <FichaCurso nivel="h2" idTitulo="paso-0-titulo" plano>
+        </FichaCurso>
+      </section>
+
+      <!-- Paso 2 · Tus datos -->
+      <section class="paso" data-paso="1" aria-labelledby="paso-1-titulo" inert>
+        <div class="ficha-cabecera">
+          <div class="ficha-titulo">
+            <h2 id="paso-1-titulo" tabindex="-1">Solo una cosa más</h2>
+            <p class="bajada">{abre ? "Dejanos tus datos y te escribimos para confirmar tu lugar. No te compromete a pagar." : "Dejanos tus datos y te avisamos apenas abra el próximo grupo. No te compromete a nada."}</p>
+          </div>
+          <Suite pieza="pergamino" class="ficha-lamina" ancho={360} sizes="(min-width: 768px) 9rem, 6.5rem" />
+        </div>
+        <dl class="resumen">
+          <div><dt>Horario</dt><dd>{horario}</dd></div>
+          <div><dt>Inicio</dt><dd>{textoInicio()}</dd></div>
+          <input type="hidden" name="horario" value={horario} />
+        </dl>
+        <CamposContacto prefijo="modal" />
+      </section>
+
+      <!-- Éxito: qué pasó, qué sigue y cuándo. El script lo personaliza con el nombre y el horario. -->
+      <div class="exito" data-exito hidden tabindex="-1">
+        <Suite pieza="sobre" class="exito-lamina" ancho={420} sizes="10rem" />
+        <h2 data-exito-titulo>¡Listo! Recibimos tus datos</h2>
+        <p class="lectura" data-exito-texto>Te escribimos por WhatsApp para confirmar tu horario y responder tus dudas.</p>
+        <dl class="exito-datos">
+          <div><dt>Dónde</dt><dd>{escuela.direccion}</dd></div>
+          <div class="exito-precios">
+            <div><dt>Mensualidad</dt><dd class="precio">{curso.mensualidad.cs}</dd></div>
+            <div><dt>Matrícula · una vez</dt><dd class="precio">{curso.matricula.cs}</dd></div>
+          </div>
+        </dl>
+        <Button variante="whatsapp" href={`https://wa.me/${escuela.whatsapp}`} externo data-exito-whatsapp>Escribir por WhatsApp ahora</Button>
+        <button type="button" class="texto-boton" data-cerrar-modal>Cerrar</button>
+      </div>
+    </div>
+
+    <footer class="pie" data-pie>
+      <button type="button" class="atras" data-anterior hidden><Icon nombre="arrow-right" tamano="md" class="volver" /> Atrás</button>
+      <Button type="button" tamano="grande" data-siguiente>{textoAccion} <Icon nombre="arrow-right" tamano="md" /></Button>
+      <Button type="submit" tamano="grande" data-enviar hidden>{abre ? "Confirmar mi lugar" : "Quiero que me avisen"}</Button>
+    </footer>
+  </form>
 </dialog>
 
 <script>
@@ -25,64 +103,114 @@ import Icon from "./Icon.astro";
 </script>
 
 <style>
-  /* Abrir y cerrar con transiciones (interrumpibles): entra en 250 ms y sale en 150 ms, ambos con ease-out.
-     display/overlay con allow-discrete mantienen el diálogo visible mientras se anima la salida.
-     Navegadores sin soporte: abre y cierra igual, sin animar la salida. */
+  /* Abrir y cerrar con transiciones (interrumpibles): entra en 250 ms y sale en 150 ms, con ease-out.
+     display/overlay con allow-discrete mantienen el diálogo visible mientras se anima la salida. */
   .modal {
     --modal-desde: translateY(var(--space-8)) scale(0.97);
-    width: min(100% - 2 * var(--space-16), 34rem);
-    max-height: calc(100dvh - 2 * var(--space-16));
-    padding: 0; border: 0; border-radius: var(--radius-superficie);
-    background: var(--color-surface-card); color: var(--color-text-primary);
-    box-shadow: var(--shadow-overlay);
-    overflow: auto; overscroll-behavior: contain;
-    opacity: 0;
-    transform: var(--modal-desde);
+    inline-size: min(100% - 2 * var(--space-16), 40rem);
+    block-size: min(52rem, 100dvh - 2 * var(--space-16));
+    padding: 0; border: 0; border-radius: var(--radius-xl);
+    background: var(--fondo-tarjeta); color: var(--color-text-primary); isolation: isolate;
+    box-shadow: var(--shadow-overlay); overflow: hidden; overscroll-behavior: contain;
+    opacity: 0; transform: var(--modal-desde);
     transition:
       opacity var(--duration-fast) var(--easing-gentle),
       transform var(--duration-fast) var(--easing-gentle),
       overlay var(--duration-fast) allow-discrete,
       display var(--duration-fast) allow-discrete;
   }
-  .modal[open] { opacity: 1; transform: none; transition-duration: var(--duration-base); }
-  @starting-style {
-    .modal[open] { opacity: 0; transform: var(--modal-desde); }
-  }
-
+  .modal[open] { display: block; opacity: 1; transform: none; transition-duration: var(--duration-base); }
+  @starting-style { .modal[open] { opacity: 0; transform: var(--modal-desde); } }
   .modal::backdrop {
     background: color-mix(in srgb, var(--color-petrol-800) 45%, transparent);
-    backdrop-filter: blur(4px);
-    opacity: 0;
-    transition:
-      opacity var(--duration-fast) var(--easing-gentle),
-      overlay var(--duration-fast) allow-discrete,
-      display var(--duration-fast) allow-discrete;
+    backdrop-filter: blur(4px); opacity: 0;
+    transition: opacity var(--duration-fast) var(--easing-gentle), overlay var(--duration-fast) allow-discrete, display var(--duration-fast) allow-discrete;
   }
   .modal[open]::backdrop { opacity: 1; transition-duration: var(--duration-base); }
-  @starting-style {
-    .modal[open]::backdrop { opacity: 0; }
-  }
-
-  /* Movimiento reducido: solo fundido, sin desplazamiento ni escala. */
+  @starting-style { .modal[open]::backdrop { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
     .modal { --modal-desde: none; }
     .modal, .modal::backdrop { transition-duration: var(--duration-fast) !important; }
   }
-  .contenido { display: grid; gap: var(--space-24); padding: var(--space-24); }
-  .cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-16); }
-  .cabecera .eyebrow { margin-block-end: var(--space-4); }
-  h2 { font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); text-wrap: balance; }
-  .subtitulo { margin-block-start: var(--space-4); color: var(--color-text-secondary); font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); }
+
+  /* Móvil: pantalla completa (sube desde abajo, sin hueco arriba). */
+  @media (max-width: 767px) {
+    .modal { --modal-desde: translateY(var(--space-24)); inline-size: 100%; max-inline-size: none; block-size: 100dvh; max-block-size: none; margin: 0; border-radius: 0; }
+  }
+
+  .asistente { position: relative; z-index: 1; display: flex; flex-direction: column; block-size: 100%; max-block-size: inherit; min-block-size: 0; }
+
+  /* ── Cabecera: progreso y cierre ── */
+  .cab { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); padding: var(--space-16) var(--space-16) var(--space-8) var(--space-24); }
+  .progreso { flex: 1; display: grid; gap: var(--space-8); }
+  .progreso-texto { margin: 0; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-etiqueta); text-transform: uppercase; color: var(--color-text-brand); }
+  .segmentos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; max-inline-size: 10rem; }
+  .seg { block-size: 4px; border-radius: var(--radius-full); background: var(--color-border-default); transition: background-color var(--duration-base) var(--easing-standard); }
+  .seg.hecho, .seg.actual { background: var(--color-surface-brand); }
+  .seg.hecho { background: var(--color-petrol-300); }
   .cerrar {
-    display: grid; place-items: center; flex: none; width: var(--touch-min); height: var(--touch-min);
+    display: grid; place-items: center; flex: none; inline-size: var(--touch-min); block-size: var(--touch-min);
     border: 0; border-radius: var(--radius-full); background: var(--color-surface-subtle); color: var(--color-text-primary); cursor: pointer;
-    transition:
-      transform var(--duration-fast) var(--easing-gentle),
-      background-color var(--duration-fast) var(--easing-standard);
+    transition: transform var(--duration-fast) var(--easing-gentle), background-color var(--duration-fast) var(--easing-standard);
   }
   .cerrar:active { transform: scale(0.97); }
-  @media (hover: hover) and (pointer: fine) {
-    .cerrar:hover { background: var(--color-surface-muted); }
+  @media (hover: hover) and (pointer: fine) { .cerrar:hover { background: var(--color-surface-muted); } }
+
+  /* ── Cuerpo con scroll y pie fijo ── */
+  /* En la pantalla de éxito se oculta el progreso (queda solo el botón de cerrar). */
+  .asistente[data-estado="exito"] .progreso { visibility: hidden; }
+  .cuerpo { flex: 1; min-block-size: min(26rem, 60dvh); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-16) var(--space-24) var(--space-24); }
+  .paso { display: none; gap: var(--space-20); align-content: start; }
+  .paso[hidden] { display: none !important; }
+  .paso.activo { display: grid; animation: entrar-paso var(--duration-slow) var(--easing-gentle) both; }
+  .paso.desde-atras { animation-name: entrar-paso-atras; }
+  @keyframes entrar-paso { from { opacity: 0; translate: var(--space-16) 0; } }
+  @keyframes entrar-paso-atras { from { opacity: 0; translate: calc(var(--space-16) * -1) 0; } }
+  @media (prefers-reduced-motion: reduce) { .paso.activo { animation: none; } }
+  h2 { margin: 0; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); text-wrap: balance; outline: none; }
+  .bajada { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); }
+
+  /* ── Paso 1: datos esenciales y precio ── */
+  .ficha-cabecera { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; }
+  .ficha-titulo { display: grid; gap: var(--space-12); justify-items: start; }
+  .ficha-cabecera :global(.ficha-lamina) { inline-size: 6.5rem; block-size: auto; }
+  @media (min-width: 768px) { .ficha-cabecera :global(.ficha-lamina) { inline-size: 9rem; } }
+
+  /* ── Paso 2: horarios como tarjetas elegibles ── */
+
+  /* ── Paso 2: resumen y campos ── */
+  .resumen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); margin: 0; padding: var(--space-12) var(--space-16); border-radius: var(--radius-card-inner); background: var(--color-surface-subtle); }
+  .resumen dt { font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-secondary); }
+  .resumen dd { margin: 0; font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); }
+  .asistente :global(.error-envio) { margin: 0; padding: var(--space-12) var(--space-16); border-radius: var(--radius-alert); background: var(--color-surface-accent-subtle); box-shadow: inset 0 0 0 1px var(--color-border-error); color: var(--color-text-error); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
+
+  /* ── Éxito ── */
+  .exito { display: grid; justify-items: center; gap: var(--space-16); padding-block: var(--space-24); text-align: center; outline: none; }
+  .exito[hidden] { display: none; }
+  .exito :global(.exito-lamina) { inline-size: 10rem; block-size: auto; animation: brotar var(--duration-slower) var(--easing-gentle) both; }
+  .exito .lectura { margin: 0; max-inline-size: 30rem; }
+  .exito-datos { display: grid; gap: var(--space-16); inline-size: 100%; max-inline-size: 30rem; margin: var(--space-8) 0 0; padding-block-start: var(--space-20); border-block-start: 1px solid var(--color-border-subtle); text-align: center; }
+  .exito-datos dt { font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); color: var(--color-text-secondary); }
+  .exito-datos dd { margin: var(--space-4) 0 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
+  .exito-precios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); }
+  .exito-datos .precio { font-family: var(--font-family-body); font-weight: var(--font-weight-semibold); font-size: var(--font-size-heading-h2); line-height: var(--line-height-heading-h2); color: var(--color-action-primary); }
+  .texto-boton { min-block-size: var(--touch-min); padding-inline: var(--space-16); border: 0; background: none; font: inherit; font-size: var(--font-size-label-default); color: var(--color-text-link); cursor: pointer; text-underline-offset: 4px; }
+  .texto-boton:hover { text-decoration: underline; }
+  @keyframes brotar { from { opacity: 0; transform: scale(0.6); } }
+
+  /* ── Pie fijo con las acciones ── */
+  .pie { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-12) var(--space-24) var(--space-16); border-block-start: 1px solid var(--color-border-subtle); background: transparent; padding-block-end: max(var(--space-16), env(safe-area-inset-bottom)); }
+  .pie[hidden] { display: none; }
+  .pie > :global(.boton) { margin-inline-start: auto; }
+  .atras { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); padding-inline: var(--space-8); border: 0; background: none; font: inherit; font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); cursor: pointer; }
+  .atras[hidden], .pie > :global(.boton[hidden]) { display: none; }
+  .atras :global(.volver) { rotate: 180deg; }
+  @media (hover: hover) and (pointer: fine) { .atras:hover { color: var(--color-text-primary); } }
+  /* Móvil: los botones principales ocupan todo el ancho; "Atrás" queda a un lado. */
+  @media (max-width: 767px) {
+    .cuerpo { padding-inline: var(--space-16); }
+    .cab { padding-inline-start: var(--space-16); }
+    .pie { padding-inline: var(--space-16); padding-block-end: max(var(--space-12), env(safe-area-inset-bottom)); }
+    .pie > :global(.boton) { flex: 1; justify-content: center; margin-inline-start: 0; }
   }
-  @media (min-width: 768px) { .contenido { padding: var(--space-40); } }
 </style>
