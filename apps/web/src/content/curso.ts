@@ -141,7 +141,7 @@ export const elCurso = {
     { lineas: ["Mientras empieza la clase: conversás con quienes están, con un café o algo de la cafetería."], rotulo: "Cuando llegás", deco: "bambu", boceto: "cafe", formato: "horizontal" },
     { lineas: ["Clases presenciales, en grupos pequeños. Te vas con ideas nuevas y algo concreto que te sirve en tu semana."], rotulo: "Tu clase", deco: "olivo", boceto: "ronda", formato: "vertical",
       imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante un grupo pequeño." },
-    { lineas: ["Acá se piensa en compañía y se forman lazos: conversás, escuchás, te reís, y en un lugar donde siempre tenés lugar."], rotulo: "Gente con quien conectar", deco: "hoja", boceto: "sede", formato: "horizontal",
+    { lineas: ["Acá se piensa en compañía y se forman lazos: conversás, escuchás y te reís en donde siempre tenés lugar."], rotulo: "Gente con quien conectar", deco: "hoja", boceto: "sede", formato: "horizontal",
       imagen: fotoAbrazo, alt: "Dos personas se abrazan sonriendo durante un encuentro en Jano." },
   ] as Momento[],
   cierre: { titulo: "Una vez por semana, en Los Robles.", detalle: "Con material de apoyo en cada módulo." },

@@ -29,12 +29,15 @@ const abre = horarioConvocatoria();
           <li><Icon nombre="calendar" tamano="sm" /> {curso.duracion}</li>
           <li><Icon nombre="users" tamano="sm" /> {curso.modalidad}</li>
         </ul>
-        {abre && <ul role="list"><li><Icon nombre="clock" tamano="sm" /> {abre.dia}, {abre.hora.replace(" – ", " a ")}</li></ul>}
       </div>
       <p class="prueba">{textoPersonas()}</p>
     </div>
     <Suite pieza={lamina} class="lamina" ancho={480} sizes="(min-width: 768px) 14rem, 7rem" />
   </header>
+
+  {abre && <p class="horario"><Icon nombre="clock" tamano="md" /><span>{abre.dia}, {abre.hora.replace(" – ", " a ")}</span></p>}
+
+  <ul class="incluye" role="list">{incluye.map((i) => <li><span class="check" aria-hidden="true"><Icon nombre="check" tamano="sm" /></span>{i}</li>)}</ul>
 
   <div class="precios">
     <div>
@@ -51,8 +54,6 @@ const abre = horarioConvocatoria();
 
   <!-- La sede ocupa todo el ancho: la dirección es larga. -->
   <p class="sede"><Icon nombre="map-pin" tamano="sm" /><span>{escuela.direccion}</span></p>
-
-  <ul class="incluye" role="list">{incluye.map((i) => <li><span class="check" aria-hidden="true"><Icon nombre="check" tamano="sm" /></span>{i}</li>)}</ul>
 
   <slot />
 </div>
@@ -90,7 +91,10 @@ const abre = horarioConvocatoria();
   }
   @container (min-width: 30rem) { .cabecera :global(.lamina) { inline-size: 10rem; scale: 1; } }
   @container (min-width: 40rem) { .cabecera :global(.lamina) { inline-size: 14rem; } }
-  .prueba { margin: 0; font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-secondary); opacity: .85; }
+  /* El horario es el dato que decide: línea propia, con ícono y peso medium. */
+  .horario { display: flex; align-items: center; gap: var(--space-8); margin: 0; font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); font-weight: var(--font-weight-medium); }
+  .horario :global(.icono) { flex: none; color: var(--color-icon-brand); }
+  .prueba { margin: 0; font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-secondary); }
 
 
   /* Precios sin caja: línea fina arriba y números grandes en el color de marca. */

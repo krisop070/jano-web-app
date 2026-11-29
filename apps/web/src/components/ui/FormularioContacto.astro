@@ -4,7 +4,7 @@
 import Button from "./Button.astro";
 import Suite from "./Suite.astro";
 import CamposContacto from "./CamposContacto.astro";
-import { escuela, formulario, horarioConvocatoria, etiquetaHorario } from "../../content/curso";
+import { curso, escuela, formulario, horarioConvocatoria, etiquetaHorario } from "../../content/curso";
 import { enlaceWhatsApp } from "../../lib/whatsapp";
 
 const abre = horarioConvocatoria();
@@ -24,6 +24,7 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y los costo
       </header>
       <input type="hidden" name="horario" value={horario} />
       <CamposContacto prefijo="inline" />
+      {abre && <p class="eco">{abre.dia} · {abre.hora.replace(" – ", " a ")} · {curso.mensualidad.cs} al mes</p>}
       <div class="acciones">
         <Button type="submit" tamano="grande" data-enviar-inline>{abre ? "Confirmar mi lugar" : "Quiero que me avisen"}</Button>
         <Button variante="whatsapp" href={enlaceWhatsApp(consulta)} externo>Prefiero escribir por WhatsApp</Button>
@@ -53,6 +54,8 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y los costo
   h3 { margin: 0; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); text-wrap: balance; }
   .bajada { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); }
   .cabecera :global(.lamina) { inline-size: 8rem; block-size: auto; }
+  /* Repite lo que se decide (día, hora y mensualidad) justo encima del botón, para no tener que volver a la ficha. */
+  .eco { margin: 0; text-align: center; font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
   .acciones { display: grid; gap: var(--space-12); }
   .acciones :global(.boton) { inline-size: 100%; justify-content: center; }
   .formulario :global(.error-envio) { margin: 0; padding: var(--space-12) var(--space-16); border-radius: var(--radius-alert); background: var(--color-surface-accent-subtle); box-shadow: inset 0 0 0 1px var(--color-border-error); color: var(--color-text-error); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
