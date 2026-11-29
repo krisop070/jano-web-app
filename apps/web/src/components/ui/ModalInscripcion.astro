@@ -1,6 +1,6 @@
 ---
 // Onboarding de inscripción en un modal (<dialog> nativo: foco atrapado, Esc para cerrar, foco devuelto al botón que lo abrió).
-// Dos pasos: 1 · el curso (la misma ficha de Horarios y costos) · 2 · tus datos, y una pantalla de éxito.
+// Dos pasos: 1 · el curso (la misma ficha de Horarios e inversión) · 2 · tus datos, y una pantalla de éxito.
 // Se abre con cualquier elemento [data-inscribir]. No hay selección de horario: solo se inscribe al grupo convocado.
 // La lógica vive en scripts/inscripcion.ts. Sin JavaScript, los botones llevan a la sección de horarios.
 import Button from "./Button.astro";
@@ -55,7 +55,7 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
 
     <div class="cuerpo" data-cuerpo>
 
-      <!-- Paso 1 · El curso: la misma ficha de "Horarios y costos" -->
+      <!-- Paso 1 · El curso: la misma ficha de "Horarios e inversión" -->
       <section class="paso activo" data-paso="0" aria-labelledby="paso-0-titulo">
         <FichaCurso nivel="h2" idTitulo="paso-0-titulo" plano>
         </FichaCurso>

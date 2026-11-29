@@ -10,7 +10,7 @@ import { enlaceWhatsApp } from "../../lib/whatsapp";
 const abre = horarioConvocatoria();
 const horario = abre ? etiquetaHorario(abre) : "Por confirmar";
 const tipo = abre ? "convocatoria" : "aviso";
-const consulta = "Hola, quiero consultar sobre los horarios, la sede y los costos del curso de filosofía.";
+const consulta = "Hola, quiero consultar sobre los horarios, la sede y la inversión del curso de filosofía.";
 ---
 <div class="panel" data-revelar style="--i: 1">
   <form class="formulario" novalidate data-form-inline data-endpoint={formulario.endpoint} data-whatsapp={escuela.whatsapp} data-horario={horario} data-tipo={tipo} aria-labelledby="form-titulo">

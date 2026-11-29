@@ -29,7 +29,8 @@ function mostrarError(form: HTMLFormElement, campo: string, mensaje: string) {
   if (control instanceof HTMLInputElement && control.type !== "radio") control.setAttribute("aria-invalid", mensaje ? "true" : "false");
 }
 
-const estado = { actual: 0, horario: "", tipo: "" as "" | "convocatoria" | "aviso" };
+// `origen`: paso con el que se abrió el modal (0 = ficha, 1 = datos). Si se abrió directo en los datos, "Atrás" lo cierra.
+const estado = { actual: 0, origen: 0, horario: "", tipo: "" as "" | "convocatoria" | "aviso" };
 
 function partes(form: HTMLFormElement) {
   const q = <T extends HTMLElement>(s: string) => form.querySelector<T>(s)!;
@@ -244,13 +245,14 @@ function registrarConversion(horario: string) {
   document.dispatchEvent(new CustomEvent("jano:inscripcion", { detail: { horario, ruta } }));
 }
 
-// `paso` = 2 abre directo en "Tus datos" (para quien ya decidió inscribirse desde la ficha de Horarios y costos).
+// `paso` = 2 abre directo en "Tus datos" (para quien ya decidió inscribirse desde la ficha de Horarios e inversión).
 function abrirModal(paso = 1) {
   const modal = document.querySelector<HTMLDialogElement>("dialog[data-modal]");
   const form = modal?.querySelector<HTMLFormElement>("[data-wizard]");
   if (!modal || !form) return false;
   reiniciar(form);
-  ir(form, paso === 2 ? TOTAL - 1 : 0, false);
+  estado.origen = paso === 2 ? TOTAL - 1 : 0;
+  ir(form, estado.origen, false);
   modal.showModal();
   document.documentElement.classList.add("modal-abierto");
   form.querySelector<HTMLElement>(`[data-paso='${estado.actual}'] h2`)?.focus({ preventScroll: true });
@@ -280,7 +282,10 @@ if (!(window as unknown as { __janoInscripcion?: boolean }).__janoInscripcion) {
 
     const form = objetivo.closest<HTMLFormElement>("[data-wizard]");
     if (!form) return;
-    if (objetivo.closest("[data-anterior]")) ir(form, estado.actual - 1);
+    if (objetivo.closest("[data-anterior]")) {
+      if (estado.actual <= estado.origen) modal?.close();
+      else ir(form, estado.actual - 1);
+    }
     else if (objetivo.closest("[data-corregir]")) corregir(form);
     else if (objetivo.closest("[data-siguiente]")) avanzar(form);
   });

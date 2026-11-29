@@ -34,7 +34,7 @@ Estado: **esperando confirmar la política de cupo con la escuela.**
 - **Desktop:** la ficha y el formulario tienen alturas distintas. Igualarlas o dejar el formulario fijo al hacer scroll.
 - **Frase de promesa** antes de los precios en la ficha (por ejemplo, "Una tarde por semana para pensar con otros"). Es texto nuevo: confirmar antes de escribirlo.
 - **Figma y el sitio se están separando:** el kit no tiene el estilo de precio (Poppins Bold) ni el degradado de la tarjeta. Decidir si el kit adopta ese estilo y sincronizar. El color de botón del kit es #064151, no #0B3B3C.
-- **Pie de página y menú:** el menú del navbar sigue en el orden anterior a mover "Horarios y costos".
+- **Pie de página y menú:** el menú del navbar sigue en el orden anterior a mover "Horarios e inversión".
 
 ## 4. Lo que ya está bien y conviene no romper
 

@@ -1,5 +1,5 @@
 ---
-// Horarios y costos (#horarios): la ficha del curso con su botón. Solo hay un grupo convocado a la vez, así que no hay selección de horario.
+// Horarios e inversión (#horarios): la ficha del curso con su botón. Solo hay un grupo convocado a la vez, así que no hay selección de horario.
 // El proceso de inscripción vive en el modal (ModalInscripcion).
 import Button from "../ui/Button.astro";
 import FichaCurso from "../ui/FichaCurso.astro";
@@ -8,18 +8,18 @@ import { horarioConvocatoria } from "../../content/curso";
 import { enlaceWhatsApp } from "../../lib/whatsapp";
 
 const abre = horarioConvocatoria();
-const consultaGeneral = "Hola, quiero consultar sobre los horarios, la sede y los costos del curso de filosofía.";
+const consultaGeneral = "Hola, quiero consultar sobre los horarios, la sede y la inversión del curso de filosofía.";
 ---
 <section id="horarios" class="seccion" aria-labelledby="horarios-titulo">
   <div class="container">
     <header class="encabezado encabezado-centro" data-revelar>
-      <p class="eyebrow">Horarios y costos</p>
+      <p class="eyebrow">Horarios e inversión</p>
       <h2 id="horarios-titulo">Todo claro desde el principio</h2>
       <p>Un solo programa, con el mismo precio y los mismos contenidos para todo el grupo. Si tenés dudas, escribinos.</p>
     </header>
 
     <div class="grilla">
-      <FichaCurso idTitulo="costos-titulo" data-revelar>
+      <FichaCurso idTitulo="inversion-titulo" data-revelar>
         <!-- Solo en pantallas angostas: en desktop la persona deja sus datos en el formulario de al lado. -->
         <div class="accion-ficha">
           <Button tamano="grande" data-inscribir="General" data-inscribir-paso="2">{abre ? "Quiero inscribirme" : "Quiero que me avisen"}</Button>

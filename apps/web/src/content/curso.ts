@@ -202,7 +202,7 @@ export const dinamica = [
 ];
 
 export const proceso = [
-  { icono: "calendar", titulo: "Conocé el curso", texto: "Revisás horario, costos y ubicación, sin compromiso." },
+  { icono: "calendar", titulo: "Conocé el curso", texto: "Revisás horario, inversión y ubicación, sin compromiso." },
   { icono: "whatsapp", titulo: "Dejanos tus datos", texto: "Completás un formulario corto o nos escribís por WhatsApp." },
   { icono: "check", titulo: "Confirmamos tu cupo", texto: "El equipo de Jano te contacta para confirmar tu espacio y la matrícula." },
   { icono: "map-pin", titulo: "Tu primera clase", texto: "Llegás a la sede en Los Robles y empezás desde cero." },
