@@ -13,7 +13,9 @@ export const escuela = {
   nombre: "Jano – Espacio Cultural",
   ciudad: "Managua",
   zona: "Los Robles",
-  direccion: "Managua, Los Robles, del MIFIC 1c al sur, costado derecho. Contiguo a la clínica Vida Saludable. Casa 25.",
+  direccion: "Managua, Los Robles, del MIFIC 1c al sur, costado derecho. Contiguo a la clínica Vida Saludable, Casa 25.",
+  // La sede, separada en título y señas para que se lea de un vistazo (ficha del curso).
+  sede: { titulo: "Sede Managua - Los Robles", senas: "Del MIFIC 1c al sur, costado derecho. Contiguo a la clínica Vida Saludable, Casa 25." },
   atencion: "Lunes a viernes · 2:00 – 7:00 p. m. · Sábados · 8:00 a. m. – 12:00 m.",
   whatsapp: "50500000000", // Formato internacional, sin "+" ni espacios.
   redes: [
@@ -87,7 +89,7 @@ export const textoConvocatoria = () => {
   const h = horarioConvocatoria();
   return h ? `Próxima apertura · ${convocatoria.fecha}` : "Próxima convocatoria: a confirmar";
 };
-export const textoPersonas = () => `${curso.personas.toLocaleString("en-US")} personas han pasado por este curso`;
+export const textoPersonas = () => `Más de ${curso.personas.toLocaleString("en-US")} estudiantes ya lo han tomado`;
 export const textoInicio = () => {
   const h = horarioConvocatoria();
   return h ? `${convocatoria.mes[0].toUpperCase()}${convocatoria.mes.slice(1)} · ${grupoDe(h)}` : "A confirmar";
@@ -99,7 +101,7 @@ export const etiquetaHorario = (h: Horario) => `${h.dia} · ${h.hora}`;
 export const incluye = [
   "Una clase presencial por semana",
   "Material de apoyo",
-  "Acceso clubes y charlas",
+  "Acceso a clubes y charlas",
   "Certificado de participación",
 ];
 

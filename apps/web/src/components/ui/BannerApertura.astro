@@ -11,8 +11,9 @@ const abre = horarioConvocatoria();
 <p class:list={["banner", { cerrada: !abre, completo }, clase]} {...resto}><Icon nombre="calendar" tamano="md" />{hayUrgencia() && <span class="punto-vivo" aria-hidden="true"></span>}{textoConvocatoria()}{hayUrgencia() && <span> · {textoCupos()}</span>}</p>
 
 <style>
-  .banner { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); margin: 0; padding: var(--space-8) var(--space-16); border-radius: var(--radius-card-inner); background: var(--color-green-50); color: var(--color-green-700); box-shadow: inset 0 0 0 1px var(--color-green-100); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); }
+  /* Píldora compacta: solo fondo verde muy suave y texto en negrita, sin borde. */
+  .banner { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); margin: 0; padding: var(--space-4) var(--space-16); border-radius: var(--radius-full); background: var(--color-green-50); color: var(--color-green-700); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-semibold); }
   .banner.completo { display: flex; padding-block: var(--space-12); }
-  .banner.cerrada { background: var(--color-sand-100); color: var(--color-sand-700); box-shadow: inset 0 0 0 1px var(--color-sand-200); }
+  .banner.cerrada { background: var(--color-sand-100); color: var(--color-sand-700); }
   .punto-vivo { inline-size: 8px; block-size: 8px; border-radius: 50%; background: currentColor; }
 </style>
