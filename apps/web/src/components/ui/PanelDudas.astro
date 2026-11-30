@@ -1,0 +1,211 @@
+---
+// Botón flotante de preguntas + panel "¿Tenés dudas?" con las preguntas frecuentes y el contacto por WhatsApp.
+// Tarjeta flotante con márgenes laterales, justo encima del botón (móvil y escritorio). No bloquea la página (<dialog>.show).
+// Las preguntas salen de la misma fuente que la sección Confianza (`preguntas` en content/curso.ts).
+import Icon from "./Icon.astro";
+import { preguntas } from "../../content/curso";
+import { enlaceWhatsApp } from "../../lib/whatsapp";
+---
+<div class="dudas" data-dudas>
+  <button class="fab" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel-dudas" data-dudas-boton>
+    <span class="sr-only">Preguntas frecuentes</span>
+    <Icon nombre="chat-help" tamano="md" class="ico-abrir" />
+    <Icon nombre="x" tamano="md" class="ico-cerrar" />
+  </button>
+
+  <dialog class="panel" id="panel-dudas" aria-labelledby="dudas-titulo" data-dudas-panel>
+    <header class="cab">
+      <div>
+        <h2 id="dudas-titulo" tabindex="-1">¿Tenés dudas?</h2>
+        <p>Respuestas rápidas a lo que más preguntan.</p>
+      </div>
+      <button class="cerrar" type="button" data-dudas-cerrar>
+        <span class="sr-only">Cerrar preguntas frecuentes</span>
+        <Icon nombre="x" tamano="sm" />
+      </button>
+    </header>
+
+    <div class="lista">
+      {preguntas.map((p) => (
+        <details class="item" name="dudas">
+          <summary>
+            <span>{p.pregunta}</span>
+            <Icon nombre="plus" tamano="md" class="signo" />
+          </summary>
+          <p class="lectura">{p.respuesta}</p>
+        </details>
+      ))}
+    </div>
+
+    <footer class="pie">
+      <Icon nombre="chat-help" tamano="xl" class="deco" />
+      <span class="sello"><Icon nombre="whatsapp" tamano="md" /></span>
+      <div>
+        <p class="pie-titulo">¿Todavía tenés dudas?</p>
+        <p class="pie-texto">
+          <a href={enlaceWhatsApp()} target="_blank" rel="noopener">Escríbenos por WhatsApp<span class="sr-only"> (se abre en otra pestaña)</span></a>.
+          Muy pronto también vas a poder chatear con nosotros desde acá.
+        </p>
+      </div>
+    </footer>
+  </dialog>
+</div>
+
+<script>
+  function iniciarDudas() {
+    const raiz = document.querySelector<HTMLElement>("[data-dudas]");
+    const boton = raiz?.querySelector<HTMLButtonElement>("[data-dudas-boton]");
+    const panel = raiz?.querySelector<HTMLDialogElement>("[data-dudas-panel]");
+    if (!raiz || !boton || !panel) return;
+
+    // Tarjeta flotante sobre el botón (móvil y escritorio): no bloquea la página ni oscurece el fondo.
+    const abrir = () => {
+      if (panel.open) return;
+      panel.show();
+      boton.setAttribute("aria-expanded", "true");
+      panel.querySelector<HTMLElement>("#dudas-titulo")?.focus({ preventScroll: true });
+    };
+    const cerrar = () => { if (panel.open) panel.close(); };
+
+    boton.addEventListener("click", () => (panel.open ? cerrar() : abrir()));
+    panel.querySelector("[data-dudas-cerrar]")?.addEventListener("click", cerrar);
+    // Esc cierra desde el botón o desde dentro del panel.
+    raiz.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
+    panel.addEventListener("close", () => {
+      boton.setAttribute("aria-expanded", "false");
+      if (panel.contains(document.activeElement)) boton.focus({ preventScroll: true });
+    });
+  }
+  document.addEventListener("astro:page-load", iniciarDudas);
+
+  // Un solo registro: tocar fuera del panel lo cierra, y abrir la inscripción también.
+  const marca = window as unknown as { __janoDudas?: boolean };
+  if (!marca.__janoDudas) {
+    marca.__janoDudas = true;
+    document.addEventListener("pointerdown", (e) => {
+      const panel = document.querySelector<HTMLDialogElement>("[data-dudas-panel]");
+      if (!panel?.open) return;
+      const destino = e.target as HTMLElement;
+      if (!destino.closest("[data-dudas]")) panel.close();
+    });
+    document.addEventListener("click", (e) => {
+      if ((e.target as HTMLElement).closest?.("[data-inscribir]")) document.querySelector<HTMLDialogElement>("[data-dudas-panel]")?.close();
+    });
+  }
+</script>
+
+<style>
+  /* Medidas compartidas por el botón y el panel: el panel siempre queda justo encima del botón. */
+  .dudas {
+    --fab: 48px;
+    --fab-abajo: calc(var(--alto-barra, 72px) + var(--space-12));
+    --fab-lado: var(--grid-margin);
+  }
+  @media (min-width: 1024px) { .dudas { --fab-abajo: var(--space-24); --fab-lado: var(--space-24); } }
+
+  .fab {
+    position: fixed; z-index: 17; inset-inline-end: var(--fab-lado); inset-block-end: var(--fab-abajo);
+    display: grid; place-items: center; inline-size: var(--fab); block-size: var(--fab); padding: 0;
+    border: 0; border-radius: var(--radius-full); cursor: pointer;
+    background: var(--gradient-marca); color: var(--color-text-inverse);
+    box-shadow: var(--shadow-raised);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--duration-fast) var(--easing-gentle), box-shadow var(--duration-fast) var(--easing-standard);
+  }
+  .fab:active { transform: scale(0.94); }
+  .fab:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 3px; }
+  .fab :global(.ico-cerrar) { display: none; }
+  .fab[aria-expanded="true"] :global(.ico-abrir) { display: none; }
+  .fab[aria-expanded="true"] :global(.ico-cerrar) { display: block; }
+  @media (hover: hover) and (pointer: fine) { .fab:hover { box-shadow: var(--shadow-overlay); transform: translateY(-2px); } }
+  @media (prefers-reduced-motion: reduce) { .fab { transition: none; } }
+
+  /* ── Panel: tarjeta con márgenes a los lados, justo sobre el botón ── */
+  .panel {
+    --desde: translateY(var(--space-8)) scale(0.97);
+    position: fixed; z-index: 19; margin: 0; padding: 0; border: 0; overflow: hidden; display: none; flex-direction: column;
+    color: var(--color-text-primary); background: var(--color-surface-card);
+    box-shadow: var(--shadow-overlay), inset 0 0 0 1px var(--color-border-subtle);
+    overscroll-behavior: contain; transform-origin: bottom right;
+    inset: auto var(--grid-margin) calc(var(--fab-abajo) + var(--fab) + var(--space-12)) var(--grid-margin);
+    inline-size: auto; max-inline-size: none;
+    /* Entra bajo el header y las pestañas, sin taparlos. */
+    max-block-size: calc(100dvh - var(--fab-abajo) - var(--fab) - var(--space-12) - var(--alto-header) - var(--alto-tabs, 0px) - var(--space-16));
+    border-radius: var(--radius-xl);
+    opacity: 0; transform: var(--desde);
+    transition: opacity var(--duration-fast) var(--easing-gentle), transform var(--duration-fast) var(--easing-gentle), display var(--duration-fast) allow-discrete;
+  }
+  .panel[open] { display: flex; opacity: 1; transform: none; transition-duration: var(--duration-base); }
+  @starting-style { .panel[open] { opacity: 0; transform: var(--desde); } }
+  @media (prefers-reduced-motion: reduce) {
+    .panel { --desde: none; transition-duration: var(--duration-fast) !important; }
+  }
+  @media (min-width: 1024px) {
+    .panel { inset: auto var(--fab-lado) calc(var(--fab-abajo) + var(--fab) + var(--space-12)) auto; inline-size: 24rem; max-block-size: min(40rem, 100dvh - 10rem); }
+  }
+
+  .cab {
+    position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-12);
+    padding: var(--space-16) var(--space-16) var(--space-16) var(--space-20);
+    background: var(--gradient-noche); color: var(--color-text-inverse);
+  }
+  .cab h2 { margin: 0; font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); color: inherit; }
+  .cab h2:focus { outline: none; }
+  .cab p { margin: var(--space-4) 0 0; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); white-space: nowrap; color: color-mix(in srgb, var(--color-text-inverse) 82%, transparent); }
+  .cerrar {
+    position: absolute; inset-block-start: var(--space-12); inset-inline-end: var(--space-12);
+    display: grid; place-items: center; inline-size: 36px; block-size: 36px;
+    border: 0; border-radius: var(--radius-full); cursor: pointer; color: inherit;
+    background: color-mix(in srgb, var(--color-text-inverse) 16%, transparent);
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--duration-fast) var(--easing-standard);
+  }
+  .cerrar:focus-visible { outline: 2px solid var(--color-text-inverse); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .cerrar:hover { background: color-mix(in srgb, var(--color-text-inverse) 28%, transparent); } }
+
+  .lista { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; padding-inline: var(--grid-margin); interpolate-size: allow-keywords; }
+  summary {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-12);
+    min-block-size: var(--touch-min); padding-block: var(--space-8); cursor: pointer; list-style: none;
+    font-size: var(--font-size-label-eyebrow); line-height: var(--line-height-label-eyebrow);
+    -webkit-tap-highlight-color: transparent;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+  /* Signo "+" que gira a "×" al abrir, igual que en las preguntas frecuentes de la página. */
+  .item :global(.signo) { flex: none; color: var(--color-icon-brand); transition: transform var(--duration-base) var(--easing-standard); }
+  .item[open] :global(.signo) { transform: rotate(45deg); }
+  summary:active :global(.signo) { transform: scale(0.85); transition-duration: var(--duration-instant); }
+  .item[open] summary:active :global(.signo) { transform: rotate(45deg) scale(0.85); }
+  @media (hover: hover) and (pointer: fine) { summary:hover { color: var(--color-text-link); } }
+  /* La respuesta se despliega en vez de aparecer de golpe (Chrome y Edge recientes; en el resto abre al instante). */
+  .item::details-content { block-size: 0; overflow: clip; transition: block-size var(--duration-base) var(--easing-standard), content-visibility var(--duration-base) allow-discrete; }
+  .item[open]::details-content { block-size: auto; }
+  .item p { margin: 0; padding-block-end: var(--space-12); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); }
+  summary { transition: color var(--duration-fast) var(--easing-standard); }
+  @media (prefers-reduced-motion: reduce) { .item :global(.signo), summary, .item::details-content { transition: none; } }
+
+  .pie {
+    display: flex; gap: var(--space-12); align-items: flex-start;
+    padding: var(--space-12) var(--grid-margin); background: var(--color-surface-subtle); border-block-start: 1px solid var(--color-border-subtle);
+  }
+  .sello { flex: none; display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: var(--radius-full); background: var(--color-surface-brand-subtle); color: var(--color-icon-brand); }
+  /* Globo de diálogo grande y muy tenue, asomando por la esquina (decorativo). */
+  .pie { position: relative; overflow: hidden; isolation: isolate; }
+  .pie :global(.deco) { position: absolute; z-index: -1; inset-inline-end: calc(var(--space-8) * -1); inset-block-end: calc(var(--space-16) * -1); inline-size: 5rem; block-size: 5rem; rotate: 10deg; color: var(--color-icon-brand); opacity: .1; pointer-events: none; }
+  .pie p { margin: 0; }
+  .pie-titulo { font-size: var(--font-size-label-eyebrow); line-height: var(--line-height-label-eyebrow); font-weight: var(--font-weight-medium); }
+  .pie-texto { font-family: var(--font-family-reading); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
+  .pie-texto a { color: var(--color-text-link); font-weight: var(--font-weight-medium); text-underline-offset: 3px; }
+
+  /* Tablet y escritorio: la tarjeta respira más y los textos suben un escalón. */
+  @media (min-width: 768px) {
+    .cab { padding: var(--space-24); }
+    summary { font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); }
+    .pie-titulo { font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); }
+    .cab p { font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); }
+    .item p { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
+    .pie { padding: var(--space-16) var(--space-24); }
+    .lista { padding-inline: var(--space-24); }
+  }
+</style>

@@ -16,7 +16,13 @@
 @media (min-width: 1024px) { :root { --alto-header: 84px; } }
 
 /* Las anclas se detienen debajo del header fijo. */
-html { scroll-padding-top: calc(var(--alto-header) + var(--space-16)); }
+html { scroll-padding-top: calc(var(--alto-header) + var(--alto-tabs, 0px) + var(--space-16)); }
+
+/* Móvil: barra de pestañas bajo el header y barra de inscripción fija abajo (solo en páginas que las incluyen). */
+@media (max-width: 1023px) {
+  html:has([data-tabs]) { --alto-tabs: 40px; }
+  html:has([data-barra]) .lienzo { padding-block-end: var(--alto-barra, 72px); }
+}
 
 /* Lienzo general: niebla muy suave. */
 .lienzo { background: linear-gradient(180deg, var(--color-neutral-0) 0%, var(--color-surface-subtle) 50%, var(--color-neutral-0) 100%); }

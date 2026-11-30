@@ -56,13 +56,15 @@ const enlaces = [
       if (Math.abs(delta) > 6) {
         const esconder = delta > 0 && y > 160 && !header.classList.contains("menu-abierto") && !header.contains(document.activeElement);
         header.classList.toggle("oculto", esconder);
+        // Las pestañas de sección suben al lugar del header cuando este se esconde.
+        document.documentElement.classList.toggle("header-oculto", esconder);
         ultimoY = y;
       }
-      if (y <= 12) header.classList.remove("oculto");
+      if (y <= 12) { header.classList.remove("oculto"); document.documentElement.classList.remove("header-oculto"); }
     };
     actualizar();
     window.addEventListener("scroll", actualizar, { passive: true });
-    header.addEventListener("focusin", () => header.classList.remove("oculto"));
+    header.addEventListener("focusin", () => { header.classList.remove("oculto"); document.documentElement.classList.remove("header-oculto"); });
 
     const boton = header.querySelector<HTMLButtonElement>("[data-menu-boton]");
     const cerrar = () => {
@@ -116,6 +118,12 @@ const enlaces = [
   .menu-boton {
     display: grid; place-items: center; width: var(--touch-min); height: var(--touch-min);
     border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-text-primary); cursor: pointer;
+  }
+  /* En móvil la inscripción vive en la barra fija inferior. */
+  @media (max-width: 1023px) { .acciones :global(.cta) { display: none; } }
+  /* Con las pestañas debajo (móvil), el navbar lleva siempre su sombra inferior sutil, sin línea. */
+  @media (max-width: 1023px) {
+    :global(html:has([data-tabs])) .header { box-shadow: var(--shadow-subtle); }
   }
   .menu-boton :global(.icono-cerrar) { display: none; }
   .header:global(.menu-abierto) .menu-boton :global(.icono-abrir) { display: none; }

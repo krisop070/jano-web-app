@@ -1,0 +1,100 @@
+---
+// Pestañas de sección (solo móvil): lista con scroll horizontal bajo el header. Marca la sección que se está leyendo.
+// Cuando el header se esconde al bajar, la barra sube a su lugar (clase `header-oculto` en <html>).
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const pestanas = [
+  { id: "el-curso", texto: "El curso" },
+  { id: "horarios", texto: "Horarios e inversión" },
+  { id: "clase", texto: "Qué se estudia" },
+  { id: "proceso", texto: "Cómo funciona" },
+];
+---
+<nav class="tabs" data-tabs aria-label="Secciones del curso">
+  <ul>
+    {pestanas.map((p) => (
+      <li><a href={`${base}#${p.id}`} data-tab={p.id}>{p.texto}</a></li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+  function iniciarTabs() {
+    const nav = document.querySelector<HTMLElement>("[data-tabs]");
+    if (!nav) return;
+    const enlaces = [...nav.querySelectorAll<HTMLAnchorElement>("[data-tab]")];
+    const secciones = enlaces.map((a) => document.getElementById(a.dataset.tab!));
+    let activa = -1;
+
+    const marcar = (i: number) => {
+      if (i === activa) return;
+      activa = i;
+      enlaces.forEach((a, k) => (k === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+      const a = enlaces[i];
+      const lista = nav.querySelector<HTMLElement>("ul");
+      if (a && lista) {
+        // Centra la pestaña activa dentro de la lista, sin mover la página.
+        const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        lista.scrollTo({ left: a.offsetLeft - (lista.clientWidth - a.offsetWidth) / 2, behavior: reducir ? "auto" : "smooth" });
+      }
+    };
+
+    const actualizar = () => {
+      // La sección activa es la última cuyo borde superior ya pasó la línea de lectura (bajo header + pestañas).
+      const linea = nav.getBoundingClientRect().bottom + window.innerHeight * 0.25;
+      let i = -1;
+      secciones.forEach((s, k) => { if (s && s.getBoundingClientRect().top <= linea) i = k; });
+      // Si ya pasó la última sección completa (certificado, confianza…), ninguna queda marcada.
+      const ultima = secciones[secciones.length - 1];
+      if (ultima && ultima.getBoundingClientRect().bottom < nav.getBoundingClientRect().bottom) i = -1;
+      marcar(i);
+      // Como el header: transparente arriba de todo, vidrio al hacer scroll.
+      nav.classList.toggle("con-scroll", window.scrollY > 12);
+    };
+    actualizar();
+    window.addEventListener("scroll", actualizar, { passive: true });
+    document.addEventListener("astro:before-swap", () => window.removeEventListener("scroll", actualizar), { once: true });
+  }
+  document.addEventListener("astro:page-load", iniciarTabs);
+</script>
+
+<style>
+  .tabs {
+    position: fixed; inset-inline: 0; inset-block-start: var(--alto-header); z-index: 19;
+    background: transparent;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--color-surface-secondary) 30%, transparent);
+    transition: translate var(--duration-slow) var(--easing-standard), background-color var(--duration-base) var(--easing-standard), box-shadow var(--duration-base) var(--easing-standard);
+  }
+  /* Como el header: transparente arriba de todo, vidrio al hacer scroll. */
+  .tabs.con-scroll {
+    background: var(--color-surface-glass);
+    backdrop-filter: blur(var(--blur-glass)); -webkit-backdrop-filter: blur(var(--blur-glass));
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--color-surface-secondary) 30%, transparent);
+  }
+  :global(html.header-oculto) .tabs { translate: 0 calc(var(--alto-header) * -1); }
+  @media (prefers-reduced-motion: reduce) { .tabs { transition: none; } }
+  @media (min-width: 1024px) { .tabs { display: none; } }
+
+  /* Lista deslizable: se desvanece en los bordes para insinuar que hay más, y se detiene en cada pestaña. */
+  ul {
+    display: flex; gap: var(--space-4); margin: 0; padding: var(--space-4) var(--grid-margin); list-style: none;
+    overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity; scroll-padding-inline: var(--grid-margin);
+    mask-image: linear-gradient(90deg, transparent 0, #000 var(--grid-margin), #000 calc(100% - var(--grid-margin)), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--grid-margin), #000 calc(100% - var(--grid-margin)), transparent 100%);
+  }
+  ul::-webkit-scrollbar { display: none; }
+  li { flex: none; scroll-snap-align: start; }
+  /* Pestaña: texto tenue; la activa es una píldora suave con el color de marca. */
+  a {
+    display: flex; align-items: center; min-height: 32px; padding-inline: var(--space-12);
+    border-radius: var(--radius-full);
+    color: var(--color-text-muted); text-decoration: none; white-space: nowrap;
+    font-size: var(--font-size-label-eyebrow); line-height: var(--line-height-label-eyebrow);
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--duration-fast) var(--easing-standard), background-color var(--duration-base) var(--easing-standard);
+  }
+  a[aria-current="true"] { background: var(--color-surface-brand-subtle); color: var(--color-text-link); font-weight: var(--font-weight-medium); }
+  a:active { background: var(--color-surface-muted); }
+  a:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 1px; }
+  @media (prefers-reduced-motion: reduce) { a { transition: none; } }
+</style>

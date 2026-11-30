@@ -159,7 +159,7 @@ const sombras = [
     position: relative; overflow: hidden; isolation: isolate;
     display: grid; align-content: center;
     min-height: min(100svh, 980px);
-    padding-block: calc(var(--alto-header) + var(--space-48)) var(--space-96);
+    padding-block: calc(var(--alto-header) + var(--alto-tabs, 0px) + var(--space-48)) var(--space-96);
     /* Pared cálida con la luz entrando desde arriba a la izquierda. */
     background:
       radial-gradient(ellipse 70% 80% at 30% 20%, color-mix(in srgb, var(--color-neutral-0) 70%, transparent), transparent 70%),
@@ -244,11 +244,8 @@ const sombras = [
     color: var(--color-text-secondary);
   }
   .botones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); margin-block-start: var(--space-8); }
-  /* Móvil: los botones ocupan todo el ancho, uno bajo el otro. */
-  @media (max-width: 767px) {
-    .botones { display: grid; grid-template-columns: minmax(0, 1fr); inline-size: 100%; }
-    .botones :global(.boton) { inline-size: 100%; justify-content: center; }
-  }
+  /* Móvil y tablet: la inscripción vive en la barra fija inferior (BarraInscripcion) y el contacto en el botón de dudas. */
+  @media (max-width: 1023px) { .botones { display: none; } }
   /* Datos clave debajo de los botones */
   .datos { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8) var(--space-24); margin: var(--space-8) 0 0; padding: 0; list-style: none; }
   .datos li { display: flex; align-items: center; gap: var(--space-8); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); color: var(--color-text-secondary); }

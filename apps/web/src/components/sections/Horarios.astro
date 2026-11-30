@@ -1,29 +1,25 @@
 ---
 // Horarios e inversión (#horarios): la ficha del curso con su botón. Solo hay un grupo convocado a la vez, así que no hay selección de horario.
 // El proceso de inscripción vive en el modal (ModalInscripcion).
-import Button from "../ui/Button.astro";
+import AccionInscripcion from "../ui/AccionInscripcion.astro";
 import FichaCurso from "../ui/FichaCurso.astro";
 import FormularioContacto from "../ui/FormularioContacto.astro";
-import { horarioConvocatoria } from "../../content/curso";
-import { enlaceWhatsApp } from "../../lib/whatsapp";
 
-const abre = horarioConvocatoria();
 const consultaGeneral = "Hola, quiero consultar sobre los horarios, la sede y la inversión del curso de filosofía.";
 ---
 <section id="horarios" class="seccion" aria-labelledby="horarios-titulo">
   <div class="container">
     <header class="encabezado encabezado-centro" data-revelar>
       <p class="eyebrow">Horarios e inversión</p>
-      <h2 id="horarios-titulo">Todo claro desde el principio</h2>
-      <p>Un solo programa, con el mismo precio y los mismos contenidos para todo el grupo. Si tenés dudas, escribinos.</p>
+      <h2 id="horarios-titulo">Cuándo, dónde y cuánto</h2>
+      <p>Un solo programa, pensado para empezar desde cero.</p>
     </header>
 
     <div class="grilla">
       <FichaCurso idTitulo="inversion-titulo" data-revelar>
-        <!-- Solo en pantallas angostas: en desktop la persona deja sus datos en el formulario de al lado. -->
-        <div class="accion-ficha">
-          <Button tamano="grande" data-inscribir="General" data-inscribir-paso="2">{abre ? "Quiero inscribirme" : "Quiero que me avisen"}</Button>
-          <Button variante="whatsapp" href={enlaceWhatsApp(consultaGeneral)} externo>Escribir por WhatsApp</Button>
+        <!-- Solo en pantallas angostas (debajo de los precios): en desktop la persona deja sus datos en el formulario de al lado. -->
+        <div class="accion-ficha" slot="accion">
+          <AccionInscripcion paso={2} mensaje={consultaGeneral} />
         </div>
       </FichaCurso>
       <FormularioContacto />
@@ -32,10 +28,12 @@ const consultaGeneral = "Hola, quiero consultar sobre los horarios, la sede y la
 </section>
 
 <style>
-  .container { display: grid; gap: var(--space-48); }
+  /* Título y ficha más juntos: sin el margen propio del encabezado (que sumaba 48 + 48 px). */
+  .container { display: grid; gap: var(--space-24); }
+  .encabezado { margin-block-end: 0; }
+  @media (min-width: 768px) { .container { gap: var(--space-32); } }
   .grilla { display: grid; gap: var(--space-24); inline-size: 100%; max-inline-size: 30rem; margin-inline: auto; } /* mismo ancho que la ficha del modal */
-  .accion-ficha { display: grid; gap: var(--space-12); justify-items: center; }
-  .accion-ficha :global(.boton) { inline-size: 100%; justify-content: center; }
+  .accion-ficha { display: grid; justify-items: center; }
   @media (min-width: 1024px) {
     .grilla { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-32); align-items: start; max-inline-size: none; }
     .accion-ficha { display: none; }

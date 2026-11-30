@@ -2,10 +2,9 @@
 // Cómo funciona (#proceso): los 4 pasos siguiendo un hilo que se dibuja al hacer scroll.
 // Cada paso lleva un ícono del UI kit (Figma › Iconografía). El hilo avanza con el scroll y cada nodo se enciende
 // cuando el hilo lo alcanza. Sin JavaScript o con "reducir movimiento", todo se ve completo.
-import Button from "../ui/Button.astro";
 import Icon from "../ui/Icon.astro";
 import { proceso } from "../../content/curso";
-import { enlaceWhatsApp } from "../../lib/whatsapp";
+import AccionInscripcion from "../ui/AccionInscripcion.astro";
 ---
 <section id="proceso" class="seccion" aria-labelledby="proceso-titulo">
   <div class="container">
@@ -31,10 +30,7 @@ import { enlaceWhatsApp } from "../../lib/whatsapp";
       </ol>
     </div>
 
-    <div class="cierre" data-revelar>
-      <Button tamano="grande" data-inscribir="General">Quiero inscribirme</Button>
-      <Button variante="whatsapp" tamano="grande" href={enlaceWhatsApp()} externo>Escribir por WhatsApp</Button>
-    </div>
+    <div data-revelar><AccionInscripcion /></div>
   </div>
 </section>
 
@@ -119,13 +115,10 @@ import { enlaceWhatsApp } from "../../lib/whatsapp";
     .nodo { transition: none; }
   }
 
-  .cierre { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); }
 
   /* Móvil: los botones ocupan todo el ancho. */
   @media (max-width: 767px) {
-    .cierre { display: grid; grid-template-columns: minmax(0, 1fr); }
-    .cierre :global(.boton) { inline-size: 100%; justify-content: center; }
-  }
+    }
 
   /* Escritorio: el hilo baja por el centro y los pasos se alternan a cada lado. */
   @media (min-width: 900px) {

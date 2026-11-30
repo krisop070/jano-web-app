@@ -3,18 +3,22 @@
 // cualquier cambio de diseño se hace aquí y se replica en todos lados. No se rediseña en cada sitio.
 // Apertura (píldora) · título + etiquetas + lámina · detalles (ResumenCurso: inicio, horario, sede, inversión) · qué incluye. Lo que va debajo (botones) entra por el slot.
 import Icon from "./Icon.astro";
+import CertificadoSvg from "./CertificadoSvg.astro";
 import Suite from "./Suite.astro";
 import ResumenCurso from "./ResumenCurso.astro";
 import BannerApertura from "./BannerApertura.astro";
 import FondoBotanico from "./FondoBotanico.astro";
 import type { Pieza } from "../../lib/suite";
 import {
-  curso, incluye, textoPersonas,
+  curso, incluye, textoPersonas, horarioConvocatoria, etiquetaHorario,
 } from "../../content/curso";
 
 interface Props { nivel?: "h2" | "h3"; idTitulo: string; lamina?: Pieza; plano?: boolean; [atributo: string]: unknown }
 const { nivel = "h3", idTitulo, lamina = "busto", plano = false, ...resto } = Astro.props;
 const Titulo = nivel;
+const abre = horarioConvocatoria();
+// "p. m." no se parte entre líneas.
+const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u00A0$2.\u00A0m.") : "";
 ---
 <article class:list={["tarjeta", { plano }]} aria-labelledby={idTitulo} {...resto}>
 {!plano && <FondoBotanico />}
@@ -24,20 +28,44 @@ const Titulo = nivel;
   <header class="cabecera">
     <div class="titulo">
       <Titulo id={idTitulo} tabindex={nivel === "h2" ? -1 : undefined}>{curso.nombre}</Titulo>
-      <p class="prueba"><span class="estrellas" aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <Icon nombre="star" tamano="sm" />)}</span><span>{textoPersonas()}</span></p>
-      <div class="etiquetas">
-        <ul class="par" role="list">
-          <li><Icon nombre="calendar" tamano="sm" /> {curso.duracion}</li>
-          <li><Icon nombre="users" tamano="sm" /> {curso.modalidad}</li>
-        </ul>
+      <div class="meta">
+        <p class="prueba">{textoPersonas()}</p>
+        <div class="etiquetas">
+          <ul class="par" role="list">
+            <li><Icon nombre="calendar" tamano="sm" /> {curso.duracion}</li>
+            <li><Icon nombre="users" tamano="sm" /> {curso.modalidad}</li>
+          </ul>
+        </div>
       </div>
     </div>
-    <Suite pieza={lamina} class="lamina" ancho={480} sizes="(min-width: 768px) 14rem, 7rem" />
+    <Suite pieza={lamina} class="lamina" ancho={480} sizes="(min-width: 768px) 14rem, 9rem" />
   </header>
 
-  <ResumenCurso ficha />
+  <!-- Orden: horario · sede · precios, como filas de una misma lista. -->
+  <div class="detalles">
+    {horario && (
+      <dl class="horario">
+        <dt><Icon nombre="clock" tamano="sm" /> Horario</dt>
+        <dd>{horario}</dd>
+      </dl>
+    )}
+    <ResumenCurso ficha parte="detalles" />
+    <ResumenCurso ficha parte="precios" etiqueta="Inversión" />
+  </div>
 
-  <ul class="incluye" role="list">{incluye.map((i) => <li><Icon nombre="check" tamano="sm" class="check" />{i}</li>)}</ul>
+  <!-- Acción (opcional): justo debajo de los precios. -->
+  <slot name="accion" />
+
+  <div class="incluye-bloque">
+    <p class="incluye-titulo">El curso incluye:</p>
+    <ul class="incluye" role="list">{incluye.map((i) => <li><Icon nombre="check" tamano="sm" class="check" />{i}</li>)}</ul>
+  </div>
+
+  <!-- Certificado: fila como las de arriba, con el certificado de la sección Certificación en miniatura. -->
+  <div class="cert-fila">
+    <span class="cert-mini"><CertificadoSvg prefijo={plano ? "cert-mini-modal" : "cert-mini"} decorativo /></span>
+    <p><strong>Certificado de participación</strong><span>Al terminar el curso recibís tu certificado, firmado por la dirección de Jano.</span></p>
+  </div>
 
   <slot />
 </div>
@@ -47,50 +75,61 @@ const Titulo = nivel;
   /* La tarjeta: papel, velo arena en una esquina, borde fino y sombra. El fondo botánico va dentro (FondoBotanico). */
   .tarjeta {
     position: relative; overflow: hidden; isolation: isolate;
-    padding: var(--space-20) var(--space-16); border-radius: var(--radius-card-inner);
+    padding: var(--space-24) var(--space-20); border-radius: var(--radius-card-inner);
     background: var(--fondo-tarjeta);
     box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-card);
   }
   @media (min-width: 768px) { .tarjeta { padding: var(--space-24); } }
   @media (min-width: 1024px) { .tarjeta { padding: var(--space-32); } }
-  /* Móvil: la tarjeta ocupa todo el ancho de la pantalla (sale de los márgenes de la página). */
-  @media (max-width: 767px) {
-    .tarjeta:not(.plano) { margin-inline: calc(50% - 50vw); border-radius: 0; }
-  }
   /* Plana: dentro del modal, que ya es la tarjeta (fondo y plantas propios). */
   .tarjeta.plano { overflow: visible; padding: 0; background: none; box-shadow: none; border-radius: 0; }
   .ficha { position: relative; z-index: 1; display: grid; gap: var(--space-32); container-type: inline-size; }
   /* Título a la izquierda y la lámina arriba a la derecha, con aire entre los dos para que nunca choquen. */
-  .cabecera { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-24); align-items: start; }
+  .cabecera { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); align-items: start; }
   /* La píldora queda cerca del título: 16px en vez de los 32px del resto de bloques. */
-  .ficha > :global(.banner) { justify-self: start; margin-block-end: calc(var(--space-16) * -1); }
-  .titulo { display: grid; gap: var(--space-16); justify-items: start; }
-  .cabecera :global(.lamina) { inline-size: 6rem; block-size: auto; }
-  h2, h3 { margin: 0; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); font-weight: var(--font-weight-semibold); text-wrap: balance; outline: none; }
+  .ficha > :global(.banner) { justify-self: start; margin-block-end: calc(var(--space-16) * -1); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); padding-inline: var(--space-16); }
+  .titulo { display: grid; gap: var(--space-4); justify-items: start; }
+  /* Prueba social y etiquetas, juntas debajo del título. */
+  .meta { display: grid; gap: var(--space-8); justify-items: start; }
+  
+  h2, h3 { margin: 0; font-size: var(--font-size-heading-h2); line-height: var(--line-height-heading-h2); font-weight: var(--font-weight-semibold); text-wrap: balance; outline: none; }
   /* 8 meses y Presencial siempre juntos (nowrap); el horario sigue en la misma fila si cabe y, si no, baja. */
   .etiquetas { display: flex; flex-wrap: wrap; gap: var(--space-8); white-space: nowrap; }
   .etiquetas ul { display: flex; gap: inherit; margin: 0; padding: 0; list-style: none; }
   .etiquetas li { display: inline-flex; align-items: center; gap: var(--space-8); padding: var(--space-4) var(--space-12); border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--color-border-default); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); }
   .etiquetas li :global(.icono) { color: var(--color-icon-brand); }
+  /* Horario, sede y precios: filas de una misma lista, pegadas a las etiquetas (a 16px) y separadas por una línea fina. */
+  .detalles { display: grid; margin-block-start: calc(var(--space-16) * -1); }
+  .detalles > :global(* + *) { border-block-start: 1px solid var(--color-border-subtle); }
+  .horario { display: grid; gap: var(--space-2); margin: 0; padding-block: var(--space-12); }
+  .horario dt { display: flex; align-items: center; gap: var(--space-8); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
+  .horario dt :global(.icono) { flex: none; color: var(--color-icon-brand); }
+  .horario dd { margin: 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
   /* 8 meses y Presencial siempre juntos, en una sola fila: en tarjetas angostas todo se compacta (según el ancho de la tarjeta, no de la pantalla). */
   @container (max-width: 30rem) {
     .etiquetas, .etiquetas ul { gap: var(--space-4); }
     .etiquetas li { gap: var(--space-4); padding: 2px var(--space-8); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); }
   }
-  /* Desktop (tarjeta y modal): el busto pasa a ser fondo, tenue y detrás del título, para que "Curso de Filosofía Práctica" se lea completo. */
-  @media (min-width: 768px) {
-    .cabecera { position: relative; grid-template-columns: minmax(0, 1fr); }
-    .cabecera :global(.lamina) { position: absolute; z-index: 0; inset-inline-end: calc(var(--space-16) * -1); inset-block-start: calc(var(--space-12) * -1); inline-size: 11rem; opacity: .22; }
-    .titulo { position: relative; z-index: 1; }
-  }
-  /* Prueba social como estaba (texto chico y secundario), con cinco estrellitas terracota delante. */
-  .prueba { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); margin: 0; font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-secondary); }
-  .estrellas { display: inline-flex; gap: 2px; color: var(--color-text-accent); }
-  .estrellas :global(.icono) { inline-size: 14px; block-size: 14px; fill: currentColor; }
+  /* El busto es fondo, tenue y detrás del título (en móvil y en escritorio), con su base alineada a la fila del horario, para que "Curso de Filosofía Práctica" se lea completo. */
+  .cabecera :global(.lamina) { position: absolute; z-index: 0; inset-inline-end: calc(var(--space-16) * -1); inset-block-end: calc(var(--space-16) * -1); inline-size: 9rem; block-size: auto; opacity: .22; }
+  .titulo { position: relative; z-index: 1; }
+  @media (min-width: 768px) { .cabecera :global(.lamina) { inline-size: 11rem; } }
+  /* Prueba social: texto chico y secundario. */
+  .prueba { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-8); margin: 0; font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-secondary); }
 
 
+  /* Certificado: miniatura a la izquierda; título en negrita y descripción a la derecha. Sin líneas divisorias. */
+  .cert-fila { display: flex; align-items: center; gap: var(--space-16); margin-block-start: calc(var(--space-16) * -1); }
+  .cert-fila p { display: grid; gap: var(--space-4); margin: 0; }
+  .cert-fila strong { font-size: var(--font-size-label-eyebrow); line-height: var(--line-height-label-eyebrow); font-weight: var(--font-weight-semibold); }
+  .cert-fila span:not(.cert-mini) { font-size: var(--font-size-label-eyebrow); line-height: var(--line-height-label-eyebrow); color: var(--color-text-secondary); }
+  /* Miniatura: el mismo certificado, apenas girado, como una foto sobre la mesa. */
+  .cert-mini { flex: none; inline-size: 3.5rem; line-height: 0; rotate: -3deg; border-radius: var(--radius-xs); box-shadow: 0 0 0 1px var(--color-border-subtle), var(--shadow-card); overflow: hidden; }
+  .cert-mini :global(svg) { display: block; inline-size: 100%; block-size: auto; }
+  .incluye-bloque { display: grid; gap: var(--space-12); }
+  .incluye-titulo { margin: 0; font-size: var(--font-size-label-eyebrow); line-height: var(--line-height-label-eyebrow); font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
   .incluye { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
-  .incluye li { display: flex; gap: var(--space-12); align-items: flex-start; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
+  .incluye li { display: flex; gap: var(--space-12); align-items: flex-start; font-size: var(--font-size-label-eyebrow); line-height: var(--line-height-label-eyebrow); }
   /* Check ligero, sin círculo, centrado con la primera línea del texto. */
-  .incluye li :global(.check) { flex: none; margin-block-start: calc((var(--line-height-body-small) - 16px) / 2); color: var(--color-green-600); }
+  .incluye li :global(.check) { flex: none; margin-block-start: calc((var(--line-height-label-eyebrow) - 16px) / 2); color: var(--color-green-600); }
 </style>

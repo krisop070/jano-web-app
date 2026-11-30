@@ -5,9 +5,12 @@
 import Icon from "./Icon.astro";
 import { curso, escuela, convocatoria, horarioConvocatoria, etiquetaHorario } from "../../content/curso";
 
-interface Props { telefono?: boolean; etiqueta?: string; ficha?: boolean }
+interface Props { telefono?: boolean; etiqueta?: string; ficha?: boolean; parte?: "todo" | "precios" | "detalles" }
 // `ficha`: versión de la ficha del curso (sin caja y solo con el horario). Sin ella, la de la pantalla de éxito (en tarjeta, con el inicio).
-const { telefono = false, etiqueta = "Detalles del curso", ficha = false } = Astro.props;
+// `parte`: la ficha del curso muestra los precios arriba del horario, así que los pide por separado ("precios" y "detalles": sede).
+const { telefono = false, etiqueta = "Detalles del curso", ficha = false, parte = "todo" } = Astro.props;
+const conDetalles = parte !== "precios";
+const conPrecios = parte !== "detalles";
 const abre = horarioConvocatoria();
 // Que "p. m." no se parta entre líneas (ni "m." quede solo): se une con espacios duros.
 const sinCortes = (t: string) => t.replace(/(\d) ([ap])\. m\./g, "$1\u00A0$2.\u00A0m.");
@@ -15,18 +18,13 @@ const inicio = abre ? `${abre.dia} ${convocatoria.fecha}` : "";
 const horario = abre ? sinCortes(etiquetaHorario(abre)) : "";
 ---
 <dl class:list={["resumen", { caja: !ficha }]} aria-label={etiqueta}>
-  {abre && !ficha && (
+  {conDetalles && abre && !ficha && (
     <div class="fila dos">
       <div><dt><Icon nombre="calendar" tamano="sm" /> Inicio del curso</dt><dd>{inicio}</dd></div>
       <div><dt><Icon nombre="clock" tamano="sm" /> Horario</dt><dd>{horario}</dd></div>
     </div>
   )}
-  {abre && ficha && (
-    <div class="fila">
-      <dt><Icon nombre="clock" tamano="sm" /> Horario</dt><dd>{horario}</dd>
-    </div>
-  )}
-  {telefono && (
+  {conDetalles && telefono && (
     <div class="fila">
       <dt><Icon nombre="phone" tamano="sm" /> Teléfono registrado</dt>
       <dd class="telefono-fila">
@@ -35,18 +33,18 @@ const horario = abre ? sinCortes(etiquetaHorario(abre)) : "";
       </dd>
     </div>
   )}
-  <div class="fila">
+  {conDetalles && <div class="fila">
     <dt><Icon nombre="map-pin" tamano="sm" /> Sede</dt>
     <dd>
       {escuela.direccion}
       <span class="mapas">Ver ubicación en <a href={escuela.mapa} target="_blank" rel="noopener">Google Maps<span class="sr-only"> (se abre en otra pestaña)</span></a> o <a href={escuela.waze} target="_blank" rel="noopener">Waze<span class="sr-only"> (se abre en otra pestaña)</span></a></span>
     </dd>
-  </div>
+  </div>}
   <!-- Inversión: la mensualidad manda; la matrícula es un pago único y se ve más chica, para que no parezca un cobro mensual. -->
-  <div class="fila dos inversion">
-    <div><dt><Icon nombre="wallet" tamano="sm" /> Mensualidad</dt><dd class="precio principal">{curso.mensualidad.cs}</dd></div>
+  {conPrecios && <div class="fila dos inversion">
     <div><dt>Matrícula (pago único)</dt><dd class="precio">{curso.matricula.cs}</dd></div>
-  </div>
+    <div><dt><Icon nombre="wallet" tamano="sm" /> Mensualidad</dt><dd class="precio principal">{curso.mensualidad.cs}</dd></div>
+  </div>}
 </dl>
 
 <style>
@@ -64,9 +62,13 @@ const horario = abre ? sinCortes(etiquetaHorario(abre)) : "";
   .corregir { display: inline-flex; align-items: center; gap: var(--space-4); min-block-size: var(--touch-min); margin-block: calc(var(--space-12) * -1); padding-inline: var(--space-8); border: 0; background: none; font: inherit; font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-link); cursor: pointer; }
   .corregir :global(.icono) { color: currentColor; }
   @media (hover: hover) and (pointer: fine) { .corregir:hover { color: var(--color-action-primary-hover); } }
-  .mapas { display: block; margin-block-start: var(--space-4); font-weight: var(--font-weight-regular, 400); color: var(--color-text-secondary); }
+  .mapas { display: block; margin-block-start: var(--space-4); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-regular, 400); color: var(--color-text-secondary); }
   .mapas a { color: var(--color-text-link); font-weight: var(--font-weight-medium); text-decoration: none; }
   .inversion { align-items: end; }
+  /* Precios centrados en su mitad de la fila, con una línea fina entre los dos. */
+  .inversion > div { justify-items: center; text-align: center; }
+  .inversion > div + div { border-inline-start: 1px solid var(--color-border-subtle); }
+  .inversion dt { justify-content: center; }
   .precio { font-family: var(--font-family-body); font-weight: var(--font-weight-medium); font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); letter-spacing: -0.01em; }
   .precio.principal { font-weight: 700; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); color: var(--color-action-primary); }
 </style>

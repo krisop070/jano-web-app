@@ -101,7 +101,7 @@ export const textoConvocatoria = () => {
   const h = horarioConvocatoria();
   return h ? `Próxima apertura · ${convocatoria.fecha}` : "Próxima convocatoria: a confirmar";
 };
-export const textoPersonas = () => `+${curso.personas.toLocaleString("en-US")} estudiantes ya lo han tomado`;
+export const textoPersonas = () => `+${curso.personas.toLocaleString("en-US")} estudiantes lo han tomado`;
 // Fecha de inicio que se muestra en el resumen del modal: "4 de enero de 2027" (sin repetir el día del grupo).
 export const textoInicio = () => (horarioConvocatoria() ? convocatoria.fecha : "A confirmar");
 
@@ -112,7 +112,6 @@ export const incluye = [
   "Una clase presencial por semana",
   "Material de apoyo",
   "Acceso a clubes y charlas",
-  "Certificado de participación",
 ];
 
 // Sección "El curso": tres bloques (creemos · el curso · además del curso).
