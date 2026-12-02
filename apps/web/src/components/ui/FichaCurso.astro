@@ -35,9 +35,13 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
     <Suite pieza={lamina} class="lamina" ancho={480} sizes="(min-width: 768px) 14rem, 9rem" />
   </header>
 
-  <!-- Orden: inversión (el foco) · logística (horario y sede), como filas de una misma lista. -->
+  <!-- Orden: qué es → cuánto cuesta → cuándo y dónde → qué incluye → acción. -->
   <div class="detalles">
     <ResumenCurso ficha parte="precios" etiqueta="Inversión" />
+  </div>
+
+  <!-- Logística: horario y sede, juntos. -->
+  <div class="logistica">
     {horario && (
       <dl class="horario">
         <dt><Icon nombre="clock" tamano="sm" /> Horario</dt>
@@ -47,19 +51,22 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
     <ResumenCurso ficha parte="detalles" />
   </div>
 
-  <!-- Acción (opcional): justo debajo de los precios. -->
+  <!-- Beneficios: lo que incluye el curso, justo debajo de horario y sede. -->
+  <div class="beneficios">
+    <div class="incluye-bloque">
+      <p class="incluye-titulo">El curso incluye:</p>
+      <ul class="incluye" role="list">{incluye.map((i) => <li><Icon nombre="check" tamano="sm" class="check" />{i}</li>)}</ul>
+    </div>
+
+    <!-- Certificado: fila con el certificado de la sección Certificación en miniatura. -->
+    <div class="cert-fila">
+      <span class="cert-mini"><CertificadoSvg prefijo={plano ? "cert-mini-modal" : "cert-mini"} decorativo /></span>
+      <p><strong>Certificado de participación</strong><span>Al terminar el curso recibís tu certificado, firmado por la dirección de Jano.</span></p>
+    </div>
+  </div>
+
+  <!-- Acción (opcional): al final, después de saber qué es, cuánto cuesta y dónde. -->
   <slot name="accion" />
-
-  <div class="incluye-bloque">
-    <p class="incluye-titulo">El curso incluye:</p>
-    <ul class="incluye" role="list">{incluye.map((i) => <li><Icon nombre="check" tamano="sm" class="check" />{i}</li>)}</ul>
-  </div>
-
-  <!-- Certificado: fila como las de arriba, con el certificado de la sección Certificación en miniatura. -->
-  <div class="cert-fila">
-    <span class="cert-mini"><CertificadoSvg prefijo={plano ? "cert-mini-modal" : "cert-mini"} decorativo /></span>
-    <p><strong>Certificado de participación</strong><span>Al terminar el curso recibís tu certificado, firmado por la dirección de Jano.</span></p>
-  </div>
 
   <slot />
 </div>
@@ -89,7 +96,9 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
   h2, h3 { margin: 0; font-size: var(--font-size-heading-h2); line-height: var(--line-height-heading-h2); font-weight: var(--font-weight-semibold); text-wrap: balance; outline: none; }
   /* 8 meses y Presencial siempre juntos (nowrap); el horario sigue en la misma fila si cabe y, si no, baja. */
   /* Horario, sede y precios: filas de una misma lista, pegadas a las etiquetas (a 16px) sin líneas divisorias. */
-  .detalles { display: grid; margin-block-start: calc(var(--space-16) * -1); }
+  .detalles { display: grid; gap: var(--space-24); margin-block-start: calc(var(--space-16) * -1); }
+  .logistica { display: grid; margin-block-start: calc(var(--space-20) * -1); } /* el horario sube hacia el precio */
+  .beneficios { display: grid; gap: var(--space-24); margin-block-start: calc(var(--space-24) * -1); } /* sube un poco hacia la sede */
   .horario { display: grid; gap: var(--space-2); margin: 0; padding-block: var(--space-12); }
   /* Horario y sede van juntos: casi sin aire entre los dos. */
   .horario { padding-block-end: var(--space-4); }
@@ -108,7 +117,7 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
 
 
   /* Certificado: miniatura a la izquierda; título en negrita y descripción a la derecha. Sin líneas divisorias. */
-  .cert-fila { display: flex; align-items: center; gap: var(--space-16); margin-block-start: calc(var(--space-16) * -1); }
+  .cert-fila { display: flex; align-items: center; gap: var(--space-16); margin-block-start: calc(var(--space-8) * -1); }
   .cert-fila p { display: grid; gap: var(--space-4); margin: 0; }
   .cert-fila strong { font-size: var(--font-size-label-eyebrow); line-height: var(--line-height-label-eyebrow); font-weight: var(--font-weight-semibold); }
   .cert-fila span:not(.cert-mini) { font-size: var(--font-size-label-eyebrow); line-height: var(--line-height-label-eyebrow); color: var(--color-text-secondary); }

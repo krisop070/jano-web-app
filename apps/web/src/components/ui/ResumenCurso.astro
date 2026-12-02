@@ -101,8 +101,8 @@ const horario = abre ? sinCortes(etiquetaHorario(abre)) : "";
   .precio { font-family: var(--font-family-body); font-weight: var(--font-weight-medium); font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); letter-spacing: -0.01em; }
   .precio.principal { font-weight: 700; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); color: var(--color-action-primary); }
   /* Ficha: la mensualidad es la cifra principal; la matrícula, un dato secundario debajo. */
-  /* Tarjeta sin borde: ancla visual del precio, para que no se mezcle con horario y sede. */
-  .inversion-ficha { position: relative; gap: var(--space-12); margin-block-end: var(--space-12); padding: var(--space-16); border-radius: var(--radius-md); background: var(--color-surface-card); }
+  /* Contenedor crema muy suave, sin borde: ancla visual del precio. */
+  .inversion-ficha { position: relative; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-md); background: var(--color-neutral-50); }
   .inversion-ficha .monto { font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
   .inversion-ficha [hidden] { display: none; }
   /* Interruptor de moneda en la esquina superior derecha de la tarjeta. */
