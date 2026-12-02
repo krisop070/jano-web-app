@@ -33,15 +33,36 @@ const horario = abre ? sinCortes(etiquetaHorario(abre)) : "";
       </dd>
     </div>
   )}
-  {conDetalles && <div class="fila">
+  {conDetalles && !ficha && <div class="fila">
     <dt><Icon nombre="map-pin" tamano="sm" /> Sede</dt>
     <dd>
       {escuela.direccion}
       <span class="mapas">Ver ubicación en <a href={escuela.mapa} target="_blank" rel="noopener">Google Maps<span class="sr-only"> (se abre en otra pestaña)</span></a> o <a href={escuela.waze} target="_blank" rel="noopener">Waze<span class="sr-only"> (se abre en otra pestaña)</span></a></span>
     </dd>
   </div>}
+  <!-- Ficha: dirección corta y dos chips (Maps y Waze) en vez de texto corrido. -->
+  {conDetalles && ficha && <div class="fila">
+    <dt><Icon nombre="map-pin" tamano="sm" /> Sede</dt>
+    <dd>
+      {escuela.direccionCorta}
+      <span class="chips">
+        <a class="chip" href={escuela.mapa} target="_blank" rel="noopener"><Icon nombre="map-pin" tamano="sm" /> Google Maps<span class="sr-only"> (se abre en otra pestaña)</span></a>
+        <a class="chip" href={escuela.waze} target="_blank" rel="noopener"><Icon nombre="map-pin" tamano="sm" /> Waze<span class="sr-only"> (se abre en otra pestaña)</span></a>
+      </span>
+    </dd>
+  </div>}
   <!-- Inversión: la mensualidad manda; la matrícula es un pago único y se ve más chica, para que no parezca un cobro mensual. -->
-  {conPrecios && <div class="fila dos inversion">
+  {conPrecios && ficha && <div class="fila inversion-ficha">
+    <div class="mensual">
+      <dt>Mensualidad</dt>
+      <dd class="precio principal">{curso.mensualidad.cs}<span class="por"> / mes</span></dd>
+    </div>
+    <div class="matricula">
+      <dt>Matrícula</dt>
+      <dd>{curso.matricula.cs} <span>· pago único</span></dd>
+    </div>
+  </div>}
+  {conPrecios && !ficha && <div class="fila dos inversion">
     <div><dt>Matrícula (pago único)</dt><dd class="precio">{curso.matricula.cs}</dd></div>
     <div><dt><Icon nombre="wallet" tamano="sm" /> Mensualidad</dt><dd class="precio principal">{curso.mensualidad.cs}</dd></div>
   </div>}
@@ -71,4 +92,16 @@ const horario = abre ? sinCortes(etiquetaHorario(abre)) : "";
   .inversion dt { justify-content: center; }
   .precio { font-family: var(--font-family-body); font-weight: var(--font-weight-medium); font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); letter-spacing: -0.01em; }
   .precio.principal { font-weight: 700; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); color: var(--color-action-primary); }
+  /* Ficha: la mensualidad es la cifra principal; la matrícula, un dato secundario debajo. */
+  .inversion-ficha { display: grid; gap: var(--space-12); }
+  .inversion-ficha > div { display: grid; gap: var(--space-2); }
+  .inversion-ficha .precio.principal { font-size: var(--font-size-display-number); line-height: var(--line-height-display-number); letter-spacing: var(--tracking-display-number); }
+  .inversion-ficha .por { font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); font-weight: var(--font-weight-regular); color: var(--color-text-secondary); }
+  .inversion-ficha .matricula dd { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
+  .inversion-ficha .matricula dd span { font-weight: var(--font-weight-regular); color: var(--color-text-secondary); }
+  /* Ficha: sede con dos chips pequeños (Maps y Waze), de un toque. */
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-block-start: var(--space-8); }
+  .chip { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); padding-inline: var(--space-16); border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--color-border-default); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-link); text-decoration: none; }
+  .chip :global(.icono) { color: var(--color-icon-brand); }
+  @media (hover: hover) and (pointer: fine) { .chip:hover { background: color-mix(in srgb, var(--color-petrol-700) 6%, transparent); } }
 </style>

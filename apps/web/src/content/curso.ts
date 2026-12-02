@@ -14,6 +14,8 @@ export const escuela = {
   ciudad: "Managua",
   zona: "Los Robles",
   direccion: "Managua, Los Robles, del MIFIC 1c al sur, costado derecho. Contiguo a la clínica Vida Saludable, Casa 25.",
+  // Versión corta para la ficha del curso (la completa queda para el resto del sitio).
+  direccionCorta: "Los Robles, Managua · Del MIFIC 1c al sur",
   // La sede, separada en título y señas para que se lea de un vistazo (ficha del curso).
   sede: { titulo: "Sede Managua - Los Robles", senas: "Del MIFIC 1c al sur, costado derecho. Contiguo a la clínica Vida Saludable, Casa 25." },
   atencion: "Lunes a viernes · 2:00 – 7:00 p. m. · Sábados · 8:00 a. m. – 12:00 m.",
@@ -150,8 +152,8 @@ export const elCurso = {
       imagen: fotoPatio, alt: "Una charla de noche en el patio de Jano: el público sentado bajo las luces escucha al expositor." },
     { lineas: ["Después del trabajo o de un día pesado, un lugar para bajar el ritmo y reconectar con vos."], rotulo: "Te relajás", deco: "pipal", boceto: "pausa", formato: "vertical" },
     { lineas: ["Mientras empieza la clase: conversás con quienes están, con un café o algo de la cafetería."], rotulo: "Cuando llegás", deco: "bambu", boceto: "cafe", formato: "horizontal" },
-    { lineas: ["Clases presenciales, en grupos pequeños. Te vas con ideas nuevas y algo concreto que te sirve en tu semana."], rotulo: "Tu clase", deco: "olivo", boceto: "ronda", formato: "vertical",
-      imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante un grupo pequeño." },
+    { lineas: ["Clases presenciales. Te vas con ideas nuevas y algo concreto que te sirve en tu semana."], rotulo: "Tu clase", deco: "olivo", boceto: "ronda", formato: "vertical",
+      imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante su público." },
     { lineas: ["Acá se piensa en compañía y se forman lazos: conversás, escuchás y te reís en donde siempre tenés lugar."], rotulo: "Gente con quien conectar", deco: "hoja", boceto: "sede", formato: "horizontal",
       imagen: fotoAbrazo, alt: "Dos personas se abrazan sonriendo durante un encuentro en Jano." },
   ] as Momento[],

@@ -2,13 +2,13 @@
 // Banner "Próxima apertura · 4 de enero de 2027": el mismo en la ficha del curso (ancho completo) y en el hero (ajustado al texto).
 // Verde con convocatoria abierta; arena cuando no hay grupo abierto.
 import Icon from "./Icon.astro";
-import { horarioConvocatoria, textoConvocatoria, hayUrgencia, textoCupos } from "../../content/curso";
+import { convocatoria, horarioConvocatoria, textoConvocatoria, hayUrgencia, textoCupos } from "../../content/curso";
 
 interface Props { completo?: boolean; class?: string; [atributo: string]: unknown }
 const { completo = false, class: clase, ...resto } = Astro.props;
 const abre = horarioConvocatoria();
 ---
-<p class:list={["banner", { cerrada: !abre, completo }, clase]} {...resto}><Icon nombre="calendar" tamano="md" />{hayUrgencia() && <span class="punto-vivo" aria-hidden="true"></span>}{textoConvocatoria()}{hayUrgencia() && <span> · {textoCupos()}</span>}</p>
+<p class:list={["banner", { cerrada: !abre, completo }, clase]} {...resto}><Icon nombre="calendar" tamano="md" />{hayUrgencia() && <span class="punto-vivo" aria-hidden="true"></span>}{abre ? <>Próxima apertura · <span class="fecha">{convocatoria.fecha}</span></> : textoConvocatoria()}{hayUrgencia() && <span> · {textoCupos()}</span>}</p>
 
 <style>
   /* Píldora compacta: solo fondo verde muy suave, sin borde y con peso medio. */

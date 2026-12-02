@@ -139,7 +139,7 @@ const sombras = [
   </div>
 
   <div class="container texto">
-    <BannerApertura style="--i: 0" />
+    <BannerApertura class="en-hero" style="--i: 0" />
     <h1 id="hero-titulo" style="--i: 1"><span class="linea">Filosofía para entender</span> <em class="linea">lo que vivís cada día</em></h1>
     <p class="lead" style="--i: 2">Clases presenciales para reflexionar sobre tus experiencias, mirar tus ideas desde otros ángulos y tomar mejores decisiones.</p>
     <div class="botones" style="--i: 3">
@@ -147,7 +147,6 @@ const sombras = [
       <Button variante="whatsapp" tamano="grande" href={enlaceWhatsApp()} externo>Escribir por WhatsApp</Button>
     </div>
     <ul class="datos" role="list" style="--i: 4">
-      <li><Icon nombre="users" tamano="sm" /> Grupos pequeños</li>
       <li><Icon nombre="calendar" tamano="sm" /> Una vez por semana</li>
       <li><Icon nombre="map-pin" tamano="sm" /> Los Robles, Managua</li>
     </ul>
@@ -231,23 +230,47 @@ const sombras = [
   @keyframes girar { to { rotate: 1turn; } }
 
   /* ── Texto ── */
-  .texto { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-20); text-align: center; }
+  /* Ritmo vertical (8pt): cada separación la pone su elemento, no un gap uniforme. */
+  .texto { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0; text-align: center; }
   .texto > * { animation: entrar var(--duration-slower) var(--easing-gentle) both; animation-delay: calc(var(--i, 0) * var(--duration-instant) + var(--duration-fast)); }
+  /* Píldora de próxima apertura: etiqueta editorial, no botón. Se acerca al H1 (agrupa con el título). */
+  .texto :global(.banner.en-hero) {
+    margin: 0 0 var(--space-12);
+    padding: var(--space-4) var(--space-12);
+    background: color-mix(in srgb, var(--color-petrol-700) 6%, transparent);
+    border: var(--border-width-default) solid color-mix(in srgb, var(--color-sand-500) 50%, transparent);
+    border-radius: var(--radius-sm);
+    box-shadow: none;
+    font-size: var(--font-size-label-eyebrow); line-height: var(--line-height-label-eyebrow); letter-spacing: var(--tracking-label-eyebrow);
+    font-weight: var(--font-weight-regular);
+  }
+  /* El calendario estándar se cambia por un punto vivo, que pulsa suave. */
+  .texto :global(.banner.en-hero .icono), .texto :global(.banner.en-hero .punto-vivo) { display: none; }
+  .texto :global(.banner.en-hero)::before {
+    content: ""; flex: none; inline-size: var(--space-8); block-size: var(--space-8); border-radius: 50%; background: currentColor;
+  }
+  .texto :global(.banner.en-hero .fecha) { font-weight: var(--font-weight-semibold); }
+  @media (prefers-reduced-motion: no-preference) {
+    .texto :global(.banner.en-hero)::before { animation: pulso 2.8s ease-in-out infinite; }
+  }
+  @keyframes pulso { 50% { opacity: .4; } }
   h1 {
+    margin: 0 0 var(--space-16);
     max-width: 18ch; text-wrap: balance;
     font-size: var(--font-size-display-hero); line-height: var(--line-height-display-hero); letter-spacing: var(--tracking-display-hero);
   }
   h1 em { font-style: italic; color: var(--color-text-brand); }
   .lead {
-    max-width: 36rem;
+    margin: 0 0 var(--space-24);
+    max-width: 36rem; text-wrap: balance;
     font-family: var(--font-family-reading); font-size: var(--font-size-body-reading); line-height: var(--line-height-body-reading);
     color: var(--color-text-secondary);
   }
-  .botones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); margin-block-start: var(--space-8); }
+  .botones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); margin: 0 0 var(--space-24); }
   /* Móvil y tablet: la inscripción vive en la barra fija inferior (BarraInscripcion) y el contacto en el botón de dudas. */
   @media (max-width: 1023px) { .botones { display: none; } }
-  /* Datos clave debajo de los botones */
-  .datos { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8) var(--space-24); margin: var(--space-8) 0 0; padding: 0; list-style: none; }
+  /* Datos clave: separados del bloque anterior por el margen del lead o de los botones */
+  .datos { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8) var(--space-24); margin: 0; padding: 0; list-style: none; }
   .datos li { display: flex; align-items: center; gap: var(--space-8); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); color: var(--color-text-secondary); }
   .datos :global(.icono) { color: var(--color-text-brand); }
 
@@ -261,13 +284,18 @@ const sombras = [
 
   /* Móvil: medallón arriba al centro, más chico; laurel discreto en las esquinas. */
   @media (max-width: 1199px) {
-    .hero { align-content: start; }
+    /* Header → emblema: 24px (el alto del header ya viene en el padding). */
+    .hero { align-content: start; padding-block-start: calc(var(--alto-header) + var(--alto-tabs, 0px) + var(--space-24)); }
     /* Debajo del anillo arena que rodea el botón del menú. */
-    .medallon { position: relative; inset: auto; translate: none; inline-size: clamp(9rem, 38vw, 14rem); margin: calc(var(--space-4) + var(--empuje, 0px)) auto var(--space-16); }
+    .medallon { position: relative; inset: auto; translate: none; inline-size: clamp(9rem, 38vw, 14rem); margin: var(--empuje, 0px) auto var(--space-20); }
     .arte { display: contents; }
     .arte > :not(.medallon) { z-index: -1; }
     .ramas.izquierda { display: none; } /* en pantallas chicas taparía el texto */
     .ramas.derecha { inline-size: 42vw; }
+  }
+  /* Teléfono: emblema de ~140–160px para que el texto respire sobre la barra fija. */
+  @media (max-width: 639px) {
+    .medallon { inline-size: clamp(8.75rem, 37vw, 10rem); }
   }
   /* Escritorio: texto a la izquierda, medallón a la derecha, en dos líneas limpias. */
   @media (min-width: 1200px) {
