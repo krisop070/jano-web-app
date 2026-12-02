@@ -15,6 +15,8 @@ const abre = horarioConvocatoria();
 // Que "p. m." no se parta entre líneas (ni "m." quede solo): se une con espacios duros.
 const sinCortes = (t: string) => t.replace(/(\d) ([ap])\. m\./g, "$1\u00A0$2.\u00A0m.");
 const inicio = abre ? `${abre.dia} ${convocatoria.fecha}` : "";
+// El interruptor C$ | USD solo aparece si están cargados los dos montos en dólares (curso.ts).
+const tieneUsd = Boolean(curso.matricula.usd && curso.mensualidad.usd);
 const horario = abre ? sinCortes(etiquetaHorario(abre)) : "";
 ---
 <dl class:list={["resumen", { caja: !ficha }]} aria-label={etiqueta}>
@@ -52,14 +54,20 @@ const horario = abre ? sinCortes(etiquetaHorario(abre)) : "";
     </dd>
   </div>}
   <!-- Inversión: la mensualidad manda; la matrícula es un pago único y se ve más chica, para que no parezca un cobro mensual. -->
-  {conPrecios && ficha && <div class="fila inversion-ficha">
+  {conPrecios && ficha && <div class="fila inversion-ficha" data-precios>
+    {tieneUsd && (
+      <div class="moneda" role="group" aria-label="Moneda">
+        <button type="button" aria-pressed="true" data-moneda="cs">C$</button>
+        <button type="button" aria-pressed="false" data-moneda="usd">USD</button>
+      </div>
+    )}
     <div class="mensual">
       <dt>Mensualidad</dt>
-      <dd class="precio principal">{curso.mensualidad.cs}<span class="por"> / mes</span></dd>
+      <dd class="precio principal"><span data-cs>{curso.mensualidad.cs}</span>{tieneUsd && <span data-usd hidden>{curso.mensualidad.usd}</span>}<span class="por"> / mes</span></dd>
     </div>
     <div class="matricula">
       <dt>Matrícula</dt>
-      <dd>{curso.matricula.cs} <span>· pago único</span></dd>
+      <dd><span class="monto" data-cs>{curso.matricula.cs}</span>{tieneUsd && <span class="monto" data-usd hidden>{curso.matricula.usd}</span>} <span>· pago único</span></dd>
     </div>
   </div>}
   {conPrecios && !ficha && <div class="fila dos inversion">
@@ -73,7 +81,7 @@ const horario = abre ? sinCortes(etiquetaHorario(abre)) : "";
   .resumen { margin: 0; padding: 0; }
   .resumen.caja { padding: var(--space-4) var(--space-16); border-radius: var(--radius-card-inner); background: color-mix(in srgb, var(--color-sand-100) 45%, var(--color-surface-card)); box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
   .fila { display: grid; gap: var(--space-2); padding-block: var(--space-12); }
-  .fila + .fila { border-block-start: 1px solid var(--color-border-subtle); }
+  .resumen.caja .fila + .fila { border-block-start: 1px solid var(--color-border-subtle); } /* solo en la tarjeta de éxito; la ficha va sin líneas */
   .fila.dos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); }
   .fila.dos > div { display: grid; gap: var(--space-2); align-content: start; }
   dt { display: flex; align-items: center; gap: var(--space-8); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
@@ -93,15 +101,37 @@ const horario = abre ? sinCortes(etiquetaHorario(abre)) : "";
   .precio { font-family: var(--font-family-body); font-weight: var(--font-weight-medium); font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); letter-spacing: -0.01em; }
   .precio.principal { font-weight: 700; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); color: var(--color-action-primary); }
   /* Ficha: la mensualidad es la cifra principal; la matrícula, un dato secundario debajo. */
-  .inversion-ficha { display: grid; gap: var(--space-12); }
+  /* Tarjeta sin borde: ancla visual del precio, para que no se mezcle con horario y sede. */
+  .inversion-ficha { position: relative; gap: var(--space-12); margin-block-end: var(--space-12); padding: var(--space-16); border-radius: var(--radius-md); background: var(--color-surface-card); }
+  .inversion-ficha .monto { font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
+  .inversion-ficha [hidden] { display: none; }
+  /* Interruptor de moneda en la esquina superior derecha de la tarjeta. */
+  .moneda { position: absolute; inset-block-start: var(--space-12); inset-inline-end: var(--space-12); display: inline-flex; padding: var(--space-2); border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-petrol-700) 6%, transparent); }
+  .moneda button { position: relative; padding: var(--space-2) var(--space-8); border: 0; border-radius: var(--radius-full); background: none; font: inherit; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); cursor: pointer; }
+  .moneda button::after { content: ""; position: absolute; inset: calc(var(--space-8) * -1) calc(var(--space-2) * -1); } /* área táctil más grande */
+  .moneda button[aria-pressed="true"] { background: var(--color-surface-card); color: var(--color-text-primary); box-shadow: var(--shadow-subtle); }
   .inversion-ficha > div { display: grid; gap: var(--space-2); }
   .inversion-ficha .precio.principal { font-size: var(--font-size-display-number); line-height: var(--line-height-display-number); letter-spacing: var(--tracking-display-number); }
   .inversion-ficha .por { font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); font-weight: var(--font-weight-regular); color: var(--color-text-secondary); }
   .inversion-ficha .matricula dd { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
   .inversion-ficha .matricula dd span { font-weight: var(--font-weight-regular); color: var(--color-text-secondary); }
   /* Ficha: sede con dos chips pequeños (Maps y Waze), de un toque. */
-  .chips { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-block-start: var(--space-8); }
-  .chip { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); padding-inline: var(--space-16); border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--color-border-default); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-link); text-decoration: none; }
+  .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); margin-block-start: var(--space-8); }
+  .chip { display: flex; align-items: center; justify-content: center; gap: var(--space-8); min-block-size: var(--touch-min); padding-inline: var(--space-16); border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--color-border-default); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-regular); color: var(--color-text-link); text-decoration: none; }
   .chip :global(.icono) { color: var(--color-icon-brand); }
   @media (hover: hover) and (pointer: fine) { .chip:hover { background: color-mix(in srgb, var(--color-petrol-700) 6%, transparent); } }
 </style>
+
+<script>
+  // Cambia la moneda de todas las tarjetas de precio de la página a la vez (la ficha y la del modal).
+  document.addEventListener("click", (e) => {
+    const boton = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-moneda]");
+    if (!boton) return;
+    const moneda = boton.dataset.moneda;
+    document.querySelectorAll("[data-precios]").forEach((tarjeta) => {
+      tarjeta.querySelectorAll<HTMLElement>("[data-cs]").forEach((el) => (el.hidden = moneda !== "cs"));
+      tarjeta.querySelectorAll<HTMLElement>("[data-usd]").forEach((el) => (el.hidden = moneda !== "usd"));
+      tarjeta.querySelectorAll<HTMLButtonElement>("[data-moneda]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.moneda === moneda)));
+    });
+  });
+</script>

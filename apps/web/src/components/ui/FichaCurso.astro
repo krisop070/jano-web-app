@@ -10,7 +10,7 @@ import BannerApertura from "./BannerApertura.astro";
 import FondoBotanico from "./FondoBotanico.astro";
 import type { Pieza } from "../../lib/suite";
 import {
-  curso, incluye, textoPersonas, horarioConvocatoria, etiquetaHorario,
+  curso, incluye, horarioConvocatoria, etiquetaHorario,
 } from "../../content/curso";
 
 interface Props { nivel?: "h2" | "h3"; idTitulo: string; lamina?: Pieza; plano?: boolean; [atributo: string]: unknown }
@@ -29,8 +29,7 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
     <div class="titulo">
       <Titulo id={idTitulo} tabindex={nivel === "h2" ? -1 : undefined}>{curso.nombre}</Titulo>
       <div class="meta">
-        <p class="prueba"><Icon nombre="star" tamano="sm" /> {textoPersonas()}</p>
-        <p class="badge">{curso.duracion} · {curso.modalidad}</p>
+        <p class="prueba"><Icon nombre="star" tamano="sm" /><span>+{curso.personas.toLocaleString("en-US")} estudiantes</span><span aria-hidden="true">·</span><span>{curso.duracion}</span><span aria-hidden="true">·</span><span>{curso.modalidad}</span></p>
       </div>
     </div>
     <Suite pieza={lamina} class="lamina" ancho={480} sizes="(min-width: 768px) 14rem, 9rem" />
@@ -70,12 +69,12 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
   /* La tarjeta: papel, velo arena en una esquina, borde fino y sombra. El fondo botánico va dentro (FondoBotanico). */
   .tarjeta {
     position: relative; overflow: hidden; isolation: isolate;
-    padding: var(--space-24) var(--space-20); border-radius: var(--radius-card-inner);
+    padding: var(--space-40) var(--space-32); border-radius: var(--radius-card-inner);
     background: var(--fondo-tarjeta);
     box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-card);
   }
-  @media (min-width: 768px) { .tarjeta { padding: var(--space-24); } }
-  @media (min-width: 1024px) { .tarjeta { padding: var(--space-32); } }
+  @media (min-width: 768px) { .tarjeta { padding: var(--space-48); } }
+  @media (min-width: 1024px) { .tarjeta { padding: var(--space-64); } }
   /* Plana: dentro del modal, que ya es la tarjeta (fondo y plantas propios). */
   .tarjeta.plano { overflow: visible; padding: 0; background: none; box-shadow: none; border-radius: 0; }
   .ficha { position: relative; z-index: 1; display: grid; gap: var(--space-32); container-type: inline-size; }
@@ -89,12 +88,12 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
   
   h2, h3 { margin: 0; font-size: var(--font-size-heading-h2); line-height: var(--line-height-heading-h2); font-weight: var(--font-weight-semibold); text-wrap: balance; outline: none; }
   /* 8 meses y Presencial siempre juntos (nowrap); el horario sigue en la misma fila si cabe y, si no, baja. */
-  /* Duración y modalidad en una sola píldora: "8 meses · Presencial". */
-  .badge { margin: 0; display: inline-flex; align-items: center; padding: var(--space-4) var(--space-12); border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--color-border-default); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-primary); white-space: nowrap; }
-  /* Horario, sede y precios: filas de una misma lista, pegadas a las etiquetas (a 16px) y separadas por una línea fina. */
+  /* Horario, sede y precios: filas de una misma lista, pegadas a las etiquetas (a 16px) sin líneas divisorias. */
   .detalles { display: grid; margin-block-start: calc(var(--space-16) * -1); }
-  .detalles > :global(* + *) { border-block-start: 1px solid var(--color-border-subtle); }
   .horario { display: grid; gap: var(--space-2); margin: 0; padding-block: var(--space-12); }
+  /* Horario y sede van juntos: casi sin aire entre los dos. */
+  .horario { padding-block-end: var(--space-4); }
+  .horario + :global(.resumen > .fila) { padding-block-start: var(--space-4); }
   .horario dt { display: flex; align-items: center; gap: var(--space-8); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
   .horario dt :global(.icono) { flex: none; color: var(--color-icon-brand); }
   .horario dd { margin: 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
@@ -102,8 +101,10 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
   .cabecera :global(.lamina) { position: absolute; z-index: 0; inset-inline-end: calc(var(--space-16) * -1); inset-block-end: calc(var(--space-16) * -1); inline-size: 9rem; block-size: auto; opacity: .22; }
   .titulo { position: relative; z-index: 1; }
   @media (min-width: 768px) { .cabecera :global(.lamina) { inline-size: 11rem; } }
-  /* Prueba social: texto chico y secundario. */
-  .prueba { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-8); margin: 0; font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-secondary); }
+  /* Prueba social, duración y modalidad: una sola línea de texto plano (sin cajas) para dejar aire al título. */
+  .prueba :global(.icono) { flex: none; color: var(--color-icon-brand); }
+  .prueba span { white-space: nowrap; }
+  .prueba { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); margin: 0; font-size: var(--font-size-caption); line-height: var(--line-height-caption); color: var(--color-text-secondary); }
 
 
   /* Certificado: miniatura a la izquierda; título en negrita y descripción a la derecha. Sin líneas divisorias. */
