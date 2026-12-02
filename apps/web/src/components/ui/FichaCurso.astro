@@ -4,17 +4,15 @@
 // Apertura (píldora) · título + etiquetas + lámina · detalles (ResumenCurso: inicio, horario, sede, inversión) · qué incluye. Lo que va debajo (botones) entra por el slot.
 import Icon from "./Icon.astro";
 import CertificadoSvg from "./CertificadoSvg.astro";
-import Suite from "./Suite.astro";
 import ResumenCurso from "./ResumenCurso.astro";
 import BannerApertura from "./BannerApertura.astro";
 import FondoBotanico from "./FondoBotanico.astro";
-import type { Pieza } from "../../lib/suite";
 import {
   curso, incluye, horarioConvocatoria, etiquetaHorario,
 } from "../../content/curso";
 
-interface Props { nivel?: "h2" | "h3"; idTitulo: string; lamina?: Pieza; plano?: boolean; [atributo: string]: unknown }
-const { nivel = "h3", idTitulo, lamina = "busto", plano = false, ...resto } = Astro.props;
+interface Props { nivel?: "h2" | "h3"; idTitulo: string; plano?: boolean; [atributo: string]: unknown }
+const { nivel = "h3", idTitulo, plano = false, ...resto } = Astro.props;
 const Titulo = nivel;
 const abre = horarioConvocatoria();
 // "p. m." no se parte entre líneas.
@@ -32,7 +30,6 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
         <p class="prueba"><Icon nombre="star" tamano="sm" /><span>+{curso.personas.toLocaleString("en-US")} estudiantes</span><span aria-hidden="true">·</span><span>{curso.duracion}</span><span aria-hidden="true">·</span><span>{curso.modalidad}</span></p>
       </div>
     </div>
-    <Suite pieza={lamina} class="lamina" ancho={480} sizes="(min-width: 768px) 14rem, 9rem" />
   </header>
 
   <!-- Orden: qué es → cuánto cuesta → cuándo y dónde → qué incluye → acción. -->
@@ -106,10 +103,7 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
   .horario dt { display: flex; align-items: center; gap: var(--space-8); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
   .horario dt :global(.icono) { flex: none; color: var(--color-icon-brand); }
   .horario dd { margin: 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
-  /* El busto es fondo, tenue y detrás del título (en móvil y en escritorio), con su base alineada a la fila del horario, para que "Curso de Filosofía Práctica" se lea completo. */
-  .cabecera :global(.lamina) { position: absolute; z-index: 0; inset-inline-end: calc(var(--space-16) * -1); inset-block-end: calc(var(--space-16) * -1); inline-size: 9rem; block-size: auto; opacity: .22; }
   .titulo { position: relative; z-index: 1; }
-  @media (min-width: 768px) { .cabecera :global(.lamina) { inline-size: 11rem; } }
   /* Prueba social, duración y modalidad: una sola línea de texto plano (sin cajas) para dejar aire al título. */
   .prueba :global(.icono) { flex: none; color: var(--color-icon-brand); }
   .prueba span { white-space: nowrap; }

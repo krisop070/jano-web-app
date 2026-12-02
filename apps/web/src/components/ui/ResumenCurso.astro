@@ -3,6 +3,7 @@
 // La usan la ficha del curso (Horarios e inversión y paso 1 del modal) y la pantalla de éxito, que además
 // muestra el teléfono registrado con "Corregir" (`telefono`). Un solo diseño para todos lados.
 import Icon from "./Icon.astro";
+import Suite from "./Suite.astro";
 import { curso, escuela, convocatoria, horarioConvocatoria, etiquetaHorario } from "../../content/curso";
 
 interface Props { telefono?: boolean; etiqueta?: string; ficha?: boolean; parte?: "todo" | "precios" | "detalles" }
@@ -55,6 +56,8 @@ const horario = abre ? sinCortes(etiquetaHorario(abre)) : "";
   </div>}
   <!-- Inversión: la mensualidad manda; la matrícula es un pago único y se ve más chica, para que no parezca un cobro mensual. -->
   {conPrecios && ficha && <div class="fila inversion-ficha" data-precios>
+    <!-- Busto de fondo, muy tenue (decorativo). -->
+    <span class="busto-precio" aria-hidden="true"><Suite pieza="busto" ancho={360} sizes="8rem" /></span>
     {tieneUsd && (
       <div class="moneda" role="group" aria-label="Moneda">
         <button type="button" aria-pressed="true" data-moneda="cs">C$</button>
@@ -102,10 +105,14 @@ const horario = abre ? sinCortes(etiquetaHorario(abre)) : "";
   .precio.principal { font-weight: 700; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); color: var(--color-action-primary); }
   /* Ficha: la mensualidad es la cifra principal; la matrícula, un dato secundario debajo. */
   /* Contenedor crema muy suave, sin borde: ancla visual del precio. */
-  .inversion-ficha { position: relative; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-md); background: var(--color-neutral-50); }
+  .inversion-ficha { position: relative; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-md); background: var(--color-neutral-50); overflow: hidden; isolation: isolate; }
+  .inversion-ficha > :not(.busto-precio) { position: relative; z-index: 1; }
+  .busto-precio { position: absolute; z-index: 0; inset-inline-end: calc(var(--space-8) * -1); inset-block-end: calc(var(--space-16) * -1); inline-size: 8rem; opacity: .14; pointer-events: none; }
+  .busto-precio :global(img) { inline-size: 100%; block-size: auto; }
   .inversion-ficha .monto { font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
   .inversion-ficha [hidden] { display: none; }
   /* Interruptor de moneda en la esquina superior derecha de la tarjeta. */
+  .inversion-ficha > .moneda { position: absolute; z-index: 1; }
   .moneda { position: absolute; inset-block-start: var(--space-12); inset-inline-end: var(--space-12); display: inline-flex; padding: var(--space-2); border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-petrol-700) 6%, transparent); }
   .moneda button { position: relative; padding: var(--space-2) var(--space-8); border: 0; border-radius: var(--radius-full); background: none; font: inherit; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); cursor: pointer; }
   .moneda button::after { content: ""; position: absolute; inset: calc(var(--space-8) * -1) calc(var(--space-2) * -1); } /* área táctil más grande */
