@@ -178,6 +178,8 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
   .paso { display: none; gap: var(--space-20); align-content: start; }
   /* Paso de datos: en pantallas altas el espacio entre bloques crece con el alto (hasta 32px), para no dejar un hueco al final. */
   .paso[data-paso="1"] { gap: clamp(var(--space-20), 3.4svh, var(--space-32)); }
+  /* La ficha del paso 1 con el mismo aire que la tarjeta de la página (40px arriba y abajo, 32px a los lados), sumado al padding del cuerpo. */
+  .paso[data-paso="0"] { padding: var(--space-24) var(--space-8) var(--space-16); }
   .paso[hidden] { display: none !important; }
   .paso :global(.banner-paso) { justify-self: start; margin-block-end: calc(var(--space-4) * -1); } /* píldora compacta, a 16px del título */
   .paso.activo { display: grid; animation: entrar-paso var(--duration-slow) var(--easing-gentle) both; }
@@ -243,6 +245,7 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
   /* Móvil: los botones principales ocupan todo el ancho; "Atrás" queda a un lado. */
   @media (max-width: 767px) {
     .cuerpo { padding-inline: var(--space-16); }
+    .paso[data-paso="0"] { padding-inline: var(--space-16); }
     .cab { padding-inline-start: var(--space-16); }
     .pie { padding-inline: var(--space-16); padding-block-end: max(var(--space-12), env(safe-area-inset-bottom)); }
     .pie > :global(.boton) { flex: 1; justify-content: center; margin-inline-start: 0; }
