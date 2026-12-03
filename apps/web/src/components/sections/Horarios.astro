@@ -34,6 +34,10 @@ const consultaGeneral = "Hola, quiero consultar sobre los horarios, la sede y la
   @media (min-width: 768px) { .container { gap: var(--space-32); } }
   .grilla { display: grid; gap: var(--space-24); inline-size: 100%; max-inline-size: 30rem; margin-inline: auto; } /* mismo ancho que la ficha del modal */
   .accion-ficha { display: grid; justify-items: center; }
+  /* Móvil: la ficha con un margen lateral pequeño (8px) en vez del margen completo de la página. */
+  @media (max-width: 767px) {
+    .grilla > :global(.tarjeta) { margin-inline: calc(var(--space-8) - var(--grid-margin)); }
+  }
   @media (min-width: 1024px) {
     .grilla { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-32); align-items: start; max-inline-size: none; }
     .accion-ficha { display: none; }

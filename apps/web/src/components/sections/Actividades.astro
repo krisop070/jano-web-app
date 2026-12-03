@@ -4,6 +4,7 @@
 // los cuadros vecinos se asoman por los bordes. Con mouse, se cierra al sacar el cursor de la franja de los cuadros.
 import { Image } from "astro:assets";
 import Suite from "../ui/Suite.astro";
+import Recorte from "../ui/Recorte.astro";
 import type { Pieza } from "../../lib/suite";
 
 // Cada actividad sin foto muestra una lámina de la suite clásico-botánica.
@@ -49,6 +50,8 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
         <section id={`actividad-${a.tipo}`} class:list={["panel", `tono-${a.tipo}`]} hidden aria-labelledby={`actividad-${a.tipo}-titulo`}>
           {a.imagen && <div class="foto-fondo" aria-hidden="true"><Image src={a.imagen} alt="" widths={[768, 1280]} sizes="80vw" /></div>}
           <div class="revelado">
+            <span class="adorno izq" aria-hidden="true"><Recorte pieza="olivo" ancho={240} sizes="6rem" /></span>
+            <span class="adorno der" aria-hidden="true"><Recorte pieza="hoja" ancho={240} sizes="5rem" /></span>
             {a.proximamente && <span class="pronto en-detalle">Próximamente</span>}
             <h4 id={`actividad-${a.tipo}-titulo`} tabindex="-1">{a.titulo}</h4>
             <p>{a.detalle}</p>
@@ -107,10 +110,7 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
     block-size: var(--alto-cuadro); aspect-ratio: 23 / 31; padding: calc(var(--alto-cuadro) * 0.1) var(--space-12) 0; overflow: hidden;
     border: 0; border-radius: var(--radius-xs); cursor: pointer; text-align: center; color: inherit; font: inherit;
     background: var(--color-surface-card);
-    box-shadow:
-      inset 0 0 0 1px var(--color-border-subtle),
-      0 42px 34px -30px color-mix(in srgb, var(--color-neutral-900) 34%, transparent),
-      0 20px 56px -12px color-mix(in srgb, var(--color-neutral-900) 10%, transparent);
+    box-shadow: var(--shadow-card), 0 1px 3px var(--color-border-default); /* mismo borde que las polaroids */
     transition: translate var(--duration-base) var(--easing-standard);
   }
   .cuadro:hover { translate: 0 calc(var(--space-8) * -1); }
@@ -160,33 +160,30 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
   .tono-historia { --tono: var(--color-sand-200); --tinta: var(--color-sand-800); }
 
   /* ── Detalle: los cuadros se desvanecen y el texto aparece en el centro de la pared ── */
-  .detalle { position: relative; block-size: calc(var(--alto-cuadro) + var(--space-48) + var(--space-24)); visibility: hidden; pointer-events: none; }
+  .detalle { position: relative; block-size: calc(var(--alto-cuadro) + var(--space-120)); visibility: hidden; pointer-events: none; }
   .sala.abierta .cuadros { opacity: 0; scale: .96; visibility: hidden; transition-delay: 0s, 0s, var(--duration-base); }
   .sala.abierta .detalle { visibility: visible; pointer-events: auto; }
-  .panel { position: absolute; inset: 0; display: grid; place-items: center; padding-block-end: var(--space-24); }
-  .panel[hidden] { display: none; }
-  /* Detalle con foto: la imagen de fondo, fundida en la pared, y un velo de color detrás del texto. */
-  .foto-fondo {
-    position: absolute; inset: 0 var(--borde) var(--space-24); overflow: hidden; border-radius: var(--radius-md);
-    -webkit-mask-image: radial-gradient(closest-side, black 35%, transparent 100%);
-    mask-image: radial-gradient(closest-side, black 35%, transparent 100%);
-    animation: aparecer var(--duration-slower) var(--easing-gentle) both;
-  }
-  .foto-fondo :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 45%; opacity: .6; }
-  .foto-fondo + .revelado {
-    position: relative;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-sand-50) 96%, transparent) 55%, color-mix(in srgb, var(--tono) 85%, transparent) 78%, transparent);
-  }
-  .revelado {
-    display: grid; justify-items: center; gap: var(--space-12); max-inline-size: min(34rem, 100% - 2 * var(--space-96)); text-align: center;
-    padding: var(--space-48) var(--space-96);
-    /* La luz de color va detrás del texto. */
-    background: radial-gradient(closest-side, var(--tono), color-mix(in srgb, var(--tono) 45%, transparent) 60%, transparent);
+  /* El detalle es una polaroid grande: foto nítida arriba y el texto debajo, sin velos ni nubes. */
+  .panel {
+    position: absolute; inset: var(--space-16) var(--borde) var(--space-24); max-inline-size: 32rem; margin-inline: auto;
+    display: flex; flex-direction: column; justify-content: center; overflow: hidden;
+    padding: var(--space-8); border-radius: var(--radius-xs); background: var(--color-surface-card);
+    box-shadow: var(--shadow-card), 0 1px 3px var(--color-border-default);
     animation: aparecer var(--duration-slow) var(--easing-gentle) both;
   }
-  .revelado h4 { font-weight: var(--font-weight-regular); font-size: var(--font-size-heading-h2); line-height: var(--line-height-heading-h2); animation: subir var(--duration-slow) var(--easing-gentle) 80ms both; }
+  .panel[hidden] { display: none; }
+  .foto-fondo { flex: 1 1 0; min-block-size: 0; overflow: hidden; border-radius: var(--radius-xs); }
+  .foto-fondo :global(img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 45%; }
+  .revelado { position: relative; isolation: isolate; display: grid; justify-items: center; gap: var(--space-8); padding: var(--space-16) var(--space-16) var(--space-12); text-align: center; border-radius: var(--radius-xs); background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--tono) 45%, transparent)); }
+  /* Decoración: ramas tenues en las esquinas y un filete con rombo bajo el título, en el color de cada actividad. */
+  .adorno { position: absolute; z-index: -1; inset-block-end: calc(var(--space-12) * -1); opacity: .3; pointer-events: none; }
+  .adorno.izq { inset-inline-start: calc(var(--space-16) * -1); inline-size: 6rem; rotate: 18deg; }
+  .adorno.der { inset-inline-end: calc(var(--space-12) * -1); inline-size: 4.5rem; rotate: -24deg; }
+  .adorno :global(img) { display: block; inline-size: 100%; block-size: auto; }
+  .revelado h4::after { content: "✦"; display: flex; align-items: center; justify-content: center; gap: var(--space-8); margin-block-start: var(--space-4); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-accent); }
+  .revelado h4 { font-weight: var(--font-weight-regular); font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); animation: subir var(--duration-slow) var(--easing-gentle) 80ms both; }
   .revelado h4:focus { outline: none; }
-  .revelado p { max-inline-size: 32ch; font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); color: var(--color-text-secondary); text-wrap: pretty; animation: subir var(--duration-slow) var(--easing-gentle) 160ms both; }
+  .revelado p { max-inline-size: 34ch; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-secondary); text-wrap: pretty; animation: subir var(--duration-slow) var(--easing-gentle) 160ms both; }
 
   /* Los cuadros vecinos se asoman en los bordes, como en una pared más larga. */
   .asomo {
@@ -221,7 +218,6 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
     .escenario { grid-column: 1; }
     .escenario { grid-row: 2; }
     .controles { grid-row: 3; grid-column: 1; justify-self: center; align-self: start; position: relative; z-index: 1; }
-    .revelado { max-inline-size: calc(100% - 2 * var(--borde)); padding: var(--space-32) var(--space-24); }
     .asomo { display: none; }
   }
   @media (min-width: 768px) {
@@ -234,7 +230,7 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
   @media (prefers-reduced-motion: reduce) {
     .cuadro, .cuadros, .asomo { transition: none; }
     .cuadro:hover { translate: none; }
-    .revelado, .revelado h4, .revelado p { animation: none; }
+    .panel, .revelado h4, .revelado p { animation: none; }
   }
 </style>
 

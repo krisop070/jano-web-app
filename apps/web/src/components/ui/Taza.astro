@@ -1,0 +1,11 @@
+---
+// Taza de café para la polaroid "Cuando llegás": lámina en aguada y lápiz (PNG/webp transparente),
+// con el mismo acabado que las láminas botánicas. Decorativa.
+import { Image } from "astro:assets";
+import taza from "../../assets/fondos/taza.webp";
+---
+<Image class="taza" src={taza} alt="" widths={[240, 480, 720]} sizes="(min-width: 768px) 11rem, 7rem" loading="lazy" decoding="async" />
+
+<style>
+  .taza { display: block; inline-size: 100%; block-size: auto; opacity: .9; }
+</style>

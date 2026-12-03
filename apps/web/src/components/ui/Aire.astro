@@ -1,0 +1,15 @@
+---
+// El aire, para la polaroid "Te relajás": lámina en aguada y lápiz (webp transparente), con el mismo
+// acabado que las láminas botánicas y la taza. Decorativa. Flota apenas (se apaga con prefers-reduced-motion).
+import { Image } from "astro:assets";
+import aire from "../../assets/fondos/aire.webp";
+---
+<Image class="aire" src={aire} alt="" widths={[240, 480, 720]} sizes="(min-width: 768px) 11rem, 7rem" loading="lazy" decoding="async" />
+
+<style>
+  .aire { display: block; inline-size: 100%; block-size: auto; opacity: .9; }
+  @media (prefers-reduced-motion: no-preference) {
+    .aire { animation: flotar-aire 9s ease-in-out infinite; }
+  }
+  @keyframes flotar-aire { 0%, 100% { translate: 0 0; } 50% { translate: var(--space-4) calc(var(--space-4) * -1); } }
+</style>

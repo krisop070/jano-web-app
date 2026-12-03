@@ -18,6 +18,9 @@ const sinCortes = (t: string) => t.replace(/(\d) ([ap])\. m\./g, "$1\u00A0$2.\u0
 const inicio = abre ? `${abre.dia} ${convocatoria.fecha}` : "";
 // El interruptor C$ | USD solo aparece si están cargados los dos montos en dólares (curso.ts).
 const tieneUsd = Boolean(curso.matricula.usd && curso.mensualidad.usd);
+// Logos de Google Maps y Waze (trazos de Simple Icons, CC0), en el color del texto.
+const logoMaps = "M19.527 4.799c1.212 2.608.937 5.678-.405 8.173-1.101 2.047-2.744 3.74-4.098 5.614-.619.858-1.244 1.75-1.669 2.727-.141.325-.263.658-.383.992-.121.333-.224.673-.34 1.008-.109.314-.236.684-.627.687h-.007c-.466-.001-.579-.53-.695-.887-.284-.874-.581-1.713-1.019-2.525-.51-.944-1.145-1.817-1.79-2.671L19.527 4.799zM8.545 7.705l-3.959 4.707c.724 1.54 1.821 2.863 2.871 4.18.247.31.494.622.737.936l4.984-5.925-.029.01c-1.741.601-3.691-.291-4.392-1.987a3.377 3.377 0 0 1-.209-.716c-.063-.437-.077-.761-.004-1.198l.001-.007zM5.492 3.149l-.003.004c-1.947 2.466-2.281 5.88-1.117 8.77l4.785-5.689-.058-.05-3.607-3.035zM14.661.436l-3.838 4.563a.295.295 0 0 1 .027-.01c1.6-.551 3.403.15 4.22 1.626.176.319.323.683.377 1.045.068.446.085.773.012 1.22l-.003.016 3.836-4.561A8.382 8.382 0 0 0 14.67.439l-.009-.003zM9.466 5.868L14.162.285l-.047-.012A8.31 8.31 0 0 0 11.986 0a8.439 8.439 0 0 0-6.169 2.766l-.016.018 3.665 3.084z";
+const logoWaze = "M13.218 0C9.915 0 6.835 1.49 4.723 4.148c-1.515 1.913-2.31 4.272-2.31 6.706v1.739c0 .894-.62 1.738-1.862 1.813-.298.025-.547.224-.547.522-.05.82.82 2.31 2.012 3.502.82.844 1.788 1.515 2.832 2.036a3 3 0 0 0 2.955 3.528 2.966 2.966 0 0 0 2.931-2.385h2.509c.323 1.689 2.086 2.856 3.974 2.21 1.64-.546 2.36-2.409 1.763-3.924a12.84 12.84 0 0 0 1.838-1.465 10.73 10.73 0 0 0 3.18-7.65c0-2.882-1.118-5.589-3.155-7.625A10.899 10.899 0 0 0 13.218 0zm0 1.217c2.558 0 4.967.994 6.78 2.807a9.525 9.525 0 0 1 2.807 6.78A9.526 9.526 0 0 1 20 17.585a9.647 9.647 0 0 1-6.78 2.807h-2.46a3.008 3.008 0 0 0-2.93-2.41 3.03 3.03 0 0 0-2.534 1.367v.024a8.945 8.945 0 0 1-2.41-1.788c-.844-.844-1.316-1.614-1.515-2.11a2.858 2.858 0 0 0 1.441-.846 2.959 2.959 0 0 0 .795-2.036v-1.789c0-2.11.696-4.197 2.012-5.861 1.863-2.385 4.62-3.726 7.6-3.726zm-2.41 5.986a1.192 1.192 0 0 0-1.191 1.192 1.192 1.192 0 0 0 1.192 1.193A1.192 1.192 0 0 0 12 8.395a1.192 1.192 0 0 0-1.192-1.192zm7.204 0a1.192 1.192 0 0 0-1.192 1.192 1.192 1.192 0 0 0 1.192 1.193 1.192 1.192 0 0 0 1.192-1.193 1.192 1.192 0 0 0-1.192-1.192zm-7.377 4.769a.596.596 0 0 0-.546.845 4.813 4.813 0 0 0 4.346 2.757 4.77 4.77 0 0 0 4.347-2.757.596.596 0 0 0-.547-.845h-.025a.561.561 0 0 0-.521.348 3.59 3.59 0 0 1-3.254 2.061 3.591 3.591 0 0 1-3.254-2.061.64.64 0 0 0-.546-.348z";
 const horario = abre ? sinCortes(etiquetaHorario(abre)) : "";
 ---
 <dl class:list={["resumen", { caja: !ficha }]} aria-label={etiqueta}>
@@ -45,12 +48,12 @@ const horario = abre ? sinCortes(etiquetaHorario(abre)) : "";
   </div>}
   <!-- Ficha: dirección corta y dos chips (Maps y Waze) en vez de texto corrido. -->
   {conDetalles && ficha && <div class="fila">
-    <dt><Icon nombre="map-pin" tamano="sm" /> Sede</dt>
+    <dt><Icon nombre="map-pin" tamano="sm" /> Cómo llegar</dt>
     <dd>
       {escuela.direccionCorta}
       <span class="chips">
-        <a class="chip" href={escuela.mapa} target="_blank" rel="noopener"><Icon nombre="map-pin" tamano="sm" /> Google Maps<span class="sr-only"> (se abre en otra pestaña)</span></a>
-        <a class="chip" href={escuela.waze} target="_blank" rel="noopener"><Icon nombre="map-pin" tamano="sm" /> Waze<span class="sr-only"> (se abre en otra pestaña)</span></a>
+        <a class="chip" href={escuela.mapa} target="_blank" rel="noopener"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d={logoMaps} /></svg> Google Maps<span class="sr-only"> (se abre en otra pestaña)</span></a>
+        <a class="chip" href={escuela.waze} target="_blank" rel="noopener"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d={logoWaze} /></svg> Waze<span class="sr-only"> (se abre en otra pestaña)</span></a>
       </span>
     </dd>
   </div>}
@@ -125,7 +128,7 @@ const horario = abre ? sinCortes(etiquetaHorario(abre)) : "";
   /* Ficha: sede con dos chips pequeños (Maps y Waze), de un toque. */
   .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); margin-block-start: var(--space-8); }
   .chip { display: flex; align-items: center; justify-content: center; gap: var(--space-8); min-block-size: var(--touch-min); padding-inline: var(--space-16); border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--color-border-default); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-regular); color: var(--color-text-link); text-decoration: none; }
-  .chip :global(.icono) { color: var(--color-icon-brand); }
+  .chip .logo { flex: none; inline-size: var(--space-16); block-size: var(--space-16); fill: var(--color-icon-brand); }
   @media (hover: hover) and (pointer: fine) { .chip:hover { background: color-mix(in srgb, var(--color-petrol-700) 6%, transparent); } }
 </style>
 

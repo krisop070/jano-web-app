@@ -67,7 +67,7 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
         <!-- La misma píldora de apertura que en el paso 1 -->
         <BannerApertura class="banner-paso" />
         <div class="ficha-cabecera">
-          <h2 id="paso-1-titulo" tabindex="-1">Dejanos tus datos</h2>
+          <h2 id="paso-1-titulo" tabindex="-1">Déjanos tus datos</h2>
           <Suite pieza="pergamino" class="ficha-lamina" ancho={360} sizes="(min-width: 768px) 9rem, 5rem" />
           <p class="bajada">{abre ? "Te escribimos para confirmar tu lugar." : "Te avisamos apenas abra el próximo grupo."}<br /><strong class="sin-compromiso">{abre ? "No te compromete a pagar." : "No te compromete a nada."}</strong></p>
         </div>
@@ -177,7 +177,8 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
   .cuerpo { flex: 1; min-block-size: min(26rem, 60dvh); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-16) var(--space-24) var(--space-24); }
   .paso { display: none; gap: var(--space-20); align-content: start; }
   /* Paso de datos: en pantallas altas el espacio entre bloques crece con el alto (hasta 32px), para no dejar un hueco al final. */
-  .paso[data-paso="1"] { gap: clamp(var(--space-20), 3.4svh, var(--space-32)); }
+  .paso[data-paso="1"] { gap: var(--space-12); }
+  .paso[data-paso="1"] .ficha-cabecera { margin-block-end: var(--space-8); }
   /* La ficha del paso 1 con el mismo aire que la tarjeta de la página (40px arriba y abajo, 32px a los lados), sumado al padding del cuerpo. */
   .paso[data-paso="0"] { padding: var(--space-24) var(--space-8) var(--space-16); }
   .paso[hidden] { display: none !important; }
@@ -193,7 +194,10 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
   /* ── Paso 1: datos esenciales y precio ── */
   /* Título y texto juntos a la izquierda; la lámina a la derecha, a lo alto de los dos (sin dejar un hueco entre título y texto). */
   .ficha-cabecera { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-16); row-gap: var(--space-8); align-items: start; }
-  .sin-compromiso { font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
+  .sin-compromiso { font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
+  /* Jerarquía del paso de datos: título grande, bajada pequeña, campos como protagonistas. */
+  .ficha-cabecera h2 { font-family: var(--font-family-heading); font-size: var(--font-size-heading-h2); line-height: var(--line-height-heading-h2); }
+  .ficha-cabecera .bajada { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
   .ficha-cabecera h2 { grid-column: 1; grid-row: 1; }
   .ficha-cabecera .bajada { grid-column: 1; grid-row: 2; }
   .ficha-cabecera :global(.ficha-lamina) { grid-column: 2; grid-row: 1 / span 2; inline-size: 4.5rem; block-size: auto; align-self: center; }

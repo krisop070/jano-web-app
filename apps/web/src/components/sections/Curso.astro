@@ -15,6 +15,10 @@ const lamina: Record<string, Pieza> = {
   semana: "libro",
   sede: "columna",
 };
+import Aire from "../ui/Aire.astro";
+import Idea from "../ui/Idea.astro";
+import Gente from "../ui/Gente.astro";
+import Taza from "../ui/Taza.astro";
 import Button from "../ui/Button.astro";
 import Actividades from "./Actividades.astro";
 import Icon from "../ui/Icon.astro";
@@ -31,6 +35,8 @@ const escenas = [[0, 1], [2, 3], [4]];
 const claseEscena = ["escena-a", "escena-b", "escena-c"];
 // Cada frase se parte en dos para dar jerarquía: la idea (serif, grande) y su desarrollo (texto de lectura, más tranquilo).
 function partir(lineas: string[]) {
+  // Dos líneas = partición hecha a mano (idea, resto), tal cual está escrita.
+  if (lineas.length === 2) return { idea: lineas[0], resto: lineas[1] };
   const t = lineas.join(" ");
   for (const corte of [": ", ". ", ", "]) {
     const k = t.indexOf(corte);
@@ -63,7 +69,7 @@ function partir(lineas: string[]) {
                   </figure>
                 </div>
                 <div class:list={["frase", `frase-${n}`]} data-hilo>
-                  <span class="deco" aria-hidden="true"><PlantaViva pieza={m.deco} ancho={480} giro={giroPlanta[i]} prof={profPlanta[i]} dur={durPlanta[i]} retraso={i * 2.3} sizes="(min-width: 768px) 11rem, 7rem" /></span>
+                  <span class="deco" aria-hidden="true" data-revelar>{m.deco === "taza" ? <Taza /> : m.deco === "aire" ? <Aire /> : m.deco === "idea" ? <Idea /> : m.deco === "gente" ? <Gente /> : <PlantaViva pieza={m.deco} ancho={480} giro={giroPlanta[i]} prof={profPlanta[i]} dur={durPlanta[i]} retraso={i * 2.3} sizes="(min-width: 768px) 11rem, 7rem" />}</span>
                   <p class="rotulo">{m.rotulo}</p>
                   <p class="texto"><span class="idea">{partir(m.lineas).idea}</span>{partir(m.lineas).resto && <span class="resto">{partir(m.lineas).resto}</span>}</p>
                 </div>
@@ -209,7 +215,7 @@ function partir(lineas: string[]) {
 </script>
 
 <style>
-  .seccion { background: var(--color-surface-subtle); }
+  .seccion { background: var(--color-surface-subtle); overflow-x: clip; } /* las polaroids entran ladeadas sin crear scroll horizontal */
   .container { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-48); }
   .cuerpo { max-width: 65ch; font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); color: var(--color-text-secondary); }
   /* ── Escenas de fotos: polaroids superpuestas, frases y láminas alrededor ── */
@@ -217,15 +223,36 @@ function partir(lineas: string[]) {
   /* Hilo de acento que une un rótulo con el siguiente y se dibuja al hacer scroll (ver el script). */
   .hilo { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; z-index: 0; }
   /* Las fotos y los textos aparecen siguiendo al hilo (solo con JS; sin JS o con "reducir movimiento" se ven siempre). */
-  :global(.js-revelar) [data-hilo] { opacity: var(--p, 0); transform: translateY(calc((1 - var(--p, 0)) * var(--space-16))); }
-  @media (prefers-reduced-motion: reduce) { :global(.js-revelar) [data-hilo] { opacity: 1; transform: none; } }
+  :global(.js-revelar) [data-hilo] > :not(.deco) { opacity: var(--p, 0); transform: translateY(calc((1 - var(--p, 0)) * var(--space-16))); }
+  @media (prefers-reduced-motion: reduce) { :global(.js-revelar) [data-hilo] > :not(.deco) { opacity: 1; transform: none; } }
   .hilo :global(path) { fill: none; stroke: var(--color-text-accent); stroke-width: 1.5; stroke-linecap: round; opacity: .7; }
   .hilo :global(circle) { fill: var(--color-text-accent); transition: opacity var(--duration-base) var(--easing-gentle), r var(--duration-base) var(--easing-gentle); }
 
   .escena { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); }
   .marco { position: relative; z-index: 1; }
+  /* Entrada "barajando cartas", suave: primero la polaroid sube ladeada y se asienta; después llega su planta.
+     Opacidad y movimiento duran lo mismo: Base.astro quita data-revelar al primer transitionend. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js-revelar) .marco[data-revelar] {
+      opacity: 0; transform: translate(calc(var(--space-24) * -1), var(--space-64)) rotate(-8deg);
+      transition: transform calc(var(--duration-slower) * 2.5) var(--easing-enter), opacity calc(var(--duration-slower) * 2.5) ease-in;
+      transition-delay: calc(var(--i, 0) * var(--duration-base));
+    }
+    :global(.js-revelar) .marco-2[data-revelar] { transform: translate(var(--space-24), var(--space-64)) rotate(9deg); }
+    :global(.js-revelar) .marco[data-revelar]:global(.visible) { opacity: 1; transform: none; }
+    /* La planta entra cuando ella está en pantalla y su polaroid (hermana anterior) ya salió: nunca antes que la foto. */
+    :global(.js-revelar) .frase .deco {
+      opacity: 0; transform: translateY(var(--space-48)) rotate(8deg);
+      transition: transform calc(var(--duration-slower) * 2.5) var(--easing-enter), opacity calc(var(--duration-slower) * 2.5) ease-in;
+    }
+    :global(.js-revelar) .marco:global(.visible) + .frase .deco:global(.visible) { opacity: 1; transform: none; transition-delay: calc(var(--duration-slower) * 2.5); }
+    /* La segunda foto del par sale 250ms después: su planta también. */
+    :global(.js-revelar) .marco-2:global(.visible) + .frase .deco:global(.visible) { transition-delay: calc(var(--duration-slower) * 2.5 + var(--duration-base)); }
+  }
+  /* Las plantas de las polaroids no se desplazan con el scroll: una vez que llegan, quedan en su sitio (solo la brisa). */
+  .deco :global(.pv) { animation: none; }
   .foto {
-    margin: 0; padding: var(--space-12); background: var(--color-surface-card);
+    margin: 0; padding: var(--space-8); background: var(--color-surface-card);
     border-radius: var(--radius-xs); box-shadow: var(--shadow-card), 0 1px 3px var(--color-border-default);
     rotate: var(--giro, 0deg);
   }
@@ -238,13 +265,13 @@ function partir(lineas: string[]) {
   .lamina :global(.suite) { inline-size: 100%; block-size: 100%; object-fit: cover; }
 
   /* Bloque de cada frase: etiqueta → texto → línea dorada, con una planta recortada de decoración. */
-  .frase { position: relative; display: grid; gap: var(--space-12); align-content: start; justify-items: start; padding-block: var(--space-16); padding-inline-end: calc(7.5rem - var(--grid-margin) + var(--space-8)); }
+  .frase { position: relative; display: grid; gap: var(--space-12); align-content: start; justify-items: start; padding-block: var(--space-16); padding-inline-end: calc(6rem - var(--grid-margin) + var(--space-4)); }
   /* La planta tiene su propio espacio a un costado del texto (no se superpone). */
   /* Móvil: la lámina sale hasta el borde de la pantalla; el texto reserva ese espacio, así que nunca queda detrás. */
-  .deco { position: absolute; inset-block-start: var(--space-4); inset-inline-end: calc(var(--grid-margin) * -1); inline-size: 7.5rem; }
+  .deco { position: absolute; inset-block-start: var(--space-4); inset-inline-end: calc(var(--grid-margin) * -1); inline-size: 6rem; }
   /* Etiqueta pequeña; la idea va grande y el desarrollo en texto de lectura. */
   .rotulo { display: inline-flex; align-items: baseline; gap: var(--space-12); margin: 0; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-etiqueta); text-transform: uppercase; color: var(--color-text-brand); }
-  .texto { margin: 0; display: grid; gap: var(--space-12); max-inline-size: 28ch; text-wrap: pretty; }
+  .texto { margin: 0; display: grid; gap: var(--space-12); max-inline-size: 34ch; text-wrap: pretty; }
   .idea {
     font-family: var(--font-family-heading); font-weight: var(--font-weight-regular); text-wrap: balance;
     font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); color: var(--color-text-primary);
@@ -285,18 +312,30 @@ function partir(lineas: string[]) {
   /* Móvil: como un álbum. Fotos que se pisan y cada frase debajo de su foto, con la planta asomando a la derecha. */
   @media (max-width: 767px) {
     .escena-a .marco-1 { inline-size: 74%; }
-    .escena-a .marco-2 { inline-size: 88%; justify-self: end; margin-block-start: calc(var(--space-48) * -1); z-index: 2; }
+    .escena-a .marco-2 { inline-size: 70%; justify-self: end; margin-block-start: calc(var(--space-48) * -1); z-index: 2; }
     .escena-a .frase-1 { order: 0; } .escena-a .marco-1 { order: 1; } .escena-a .marco-2 { order: 2; } .escena-a .frase-2 { order: 3; }
     .escena-b .marco-1 { inline-size: 70%; }
-    .escena-b .marco-2 { inline-size: 82%; justify-self: end; }
+    .escena-b .marco-2 { inline-size: 68%; justify-self: end; }
     .escena-c .marco-1 { inline-size: 86%; }
     .frase { inline-size: 100%; }
+    /* Mismo aire entre el final de un texto y la polaroid que sigue (40px = 16 de la frase + 24 de separación),
+       tanto dentro de una escena como al pasar a la siguiente. */
+    .momentos { gap: var(--space-24); }
+    /* Primera frase: usa todo el ancho y su planta baja a un costado de la primera polaroid. */
+    .escena-a .frase-1 { padding-inline-end: 0; }
+    .escena-a .frase-1 .deco { inline-size: 7.5rem; inset-block-start: calc(100% + var(--space-96)); }
+    /* Cada planta va junto a su polaroid, del lado contrario: foto a la izquierda → planta a la derecha, y viceversa.
+       En estas frases la foto va arriba del texto, así que la planta sube a su costado. */
+    .escena-a .frase-2, .escena-b .frase { padding-inline-end: 0; }
+    .escena-a .frase-2 .deco, .escena-b .frase .deco { inline-size: 7rem; inset-block: auto calc(100% + var(--space-80)); }
+    /* Fotos a la derecha → planta a la izquierda. */
+    .escena-a .frase-2 .deco, .escena-b .frase-2 .deco { inset-inline: calc(var(--grid-margin) * -1) auto; }
   }
 
   @media (min-width: 768px) {
     .frase { padding-inline-end: 12rem; }
     .deco { inline-size: 11rem; inset-block: 0 auto; inset-inline-end: 0; }
-    .texto { max-inline-size: 30ch; }
+    .texto { max-inline-size: 34ch; }
     .idea { font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); }
     .resto { font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); }
     .cierre { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: var(--space-32) var(--space-48); }
@@ -310,12 +349,12 @@ function partir(lineas: string[]) {
     .escena-a .marco-1 { grid-column: 1 / 7; grid-row: 1 / 3; align-self: start; }
     .escena-a .frase-1 { grid-column: 8 / 13; grid-row: 1; align-self: center; }
     .escena-a .marco-2 { grid-column: 7 / 13; grid-row: 2 / 4; margin-block-start: var(--space-24); }
-    .escena-a .marco-2.vertical { inline-size: 100%; max-inline-size: 26rem; justify-self: center; }
+    .escena-a .marco-2.vertical { inline-size: 100%; max-inline-size: 21rem; justify-self: center; }
     .escena-a .frase-2 { grid-column: 2 / 7; grid-row: 3; align-self: center; }
     /* Escena B: foto horizontal con su frase a la derecha; foto vertical a la derecha con su frase a la izquierda. */
     .escena-b .marco-1 { grid-column: 1 / 7; grid-row: 1; }
     .escena-b .frase-1 { grid-column: 8 / 13; grid-row: 1; align-self: center; }
-    .escena-b .marco-2 { grid-column: 7 / 13; grid-row: 2 / 4; justify-self: end; inline-size: 100%; max-inline-size: 30rem; }
+    .escena-b .marco-2 { grid-column: 7 / 13; grid-row: 2 / 4; justify-self: end; inline-size: 100%; max-inline-size: 23rem; }
     .escena-b .frase-2 { grid-column: 1 / 6; grid-row: 2 / 4; align-self: center; }
     /* Escena C: una sola foto grande a la izquierda y la frase a la derecha. */
     .escena-c .marco-1 { grid-column: 1 / 8; grid-row: 1; }

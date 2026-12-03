@@ -90,6 +90,9 @@ Suite clásico-botánica: 18 láminas de trazo clásico en 5 grupos (personajes,
 número de archivo. En Figma están en "Suite" (Styles & Foundations) con el componente `Suite/Tarjeta`; en código, `apps/web/src/lib/suite.ts`
 y `components/ui/Suite.astro`. El papel de la lámina coincide con el de la tarjeta (`mix-blend-mode: multiply`).
 
+**Aguada y lápiz** (láminas que representan ideas: café, aire, ideas, conversación): estilo, pigmentos y receta en
+[`ilustracion.md`](ilustracion.md). Antes de crear una ilustración nueva, leer ese archivo y reutilizar sus pinceles.
+
 ## Accesibilidad (WCAG 2.1 AA)
 Contraste 4.5:1 (texto) y 3:1 (texto grande) · área táctil mínima 44px (`--touch-min`) · foco visible siempre · un solo H1 por página con títulos en orden ·
 alt descriptivo en fotos · formularios con etiqueta visible y errores en texto (no solo color) · botón de WhatsApp con texto, no solo ícono · navegación completa con Tab · `lang="es"`.

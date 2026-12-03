@@ -17,8 +17,8 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y la invers
     <div class="cuerpo" data-form-cuerpo>
       <header class="cabecera">
         <div class="titulo">
-          <h3 id="form-titulo">Dejanos tus datos</h3>
-          <p class="bajada">{abre ? "Te escribimos para confirmar tu lugar. No te compromete a pagar." : "Te avisamos apenas abra el próximo grupo. No te compromete a nada."}</p>
+          <h3 id="form-titulo">Déjanos tus datos</h3>
+          <p class="bajada">{abre ? "Te escribimos para confirmar tu lugar." : "Te avisamos apenas abra el próximo grupo."}<br />{abre ? "No te compromete a pagar." : "No te compromete a nada."}</p>
         </div>
         <Suite pieza="pergamino" class="lamina" ancho={420} sizes="9rem" />
       </header>
@@ -47,15 +47,16 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y la invers
   @media (min-width: 1024px) {
     .panel { display: block; padding: var(--space-32); border-radius: var(--radius-card-inner); background: var(--color-surface-card); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-card); }
   }
-  .cuerpo { display: grid; gap: var(--space-24); }
+  .cuerpo { display: grid; gap: var(--space-12); }
+  .cabecera { margin-block-end: var(--space-8); }
   .cuerpo[hidden] { display: none; }
   .cabecera { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-16); align-items: center; }
   .titulo { display: grid; gap: var(--space-12); }
-  h3 { margin: 0; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); text-wrap: balance; }
-  .bajada { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); }
+  h3 { margin: 0; font-size: var(--font-size-heading-h2); line-height: var(--line-height-heading-h2); text-wrap: balance; }
+  .bajada { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
   .cabecera :global(.lamina) { inline-size: 8rem; block-size: auto; }
   /* Repite lo que se decide (día, hora y mensualidad) justo encima del botón, para no tener que volver a la ficha. */
-  .eco { margin: 0; text-align: center; font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
+  .eco { margin: var(--space-40) 0 0; text-align: center; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
   .acciones { display: grid; gap: var(--space-12); }
   .acciones :global(.boton) { inline-size: 100%; justify-content: center; }
   .formulario :global(.error-envio) { margin: 0; padding: var(--space-12) var(--space-16); border-radius: var(--radius-alert); background: var(--color-surface-accent-subtle); box-shadow: inset 0 0 0 1px var(--color-border-error); color: var(--color-text-error); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }

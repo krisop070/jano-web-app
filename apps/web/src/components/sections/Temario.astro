@@ -1,0 +1,118 @@
+---
+// Temario como un recorrido horizontal: se desliza de lado (o con las flechas); un sendero punteado sube y baja de tema en tema.
+// Cada etapa tiene su color (petróleo, terracota, ámbar) y una lámina de la suite.
+import Suite from "../ui/Suite.astro";
+import Icon from "../ui/Icon.astro";
+import { temario } from "../../content/curso";
+
+// Numeración corrida entre etapas.
+let n = 0;
+const etapas = temario.map((e) => ({ ...e, inicio: n + 1, temas: e.temas.map((titulo) => ({ titulo, numero: ++n })) }));
+---
+<div class="temario" data-temario>
+  <h3 class="temario-titulo" data-revelar>Temario del curso</h3>
+
+  <div class="pista" tabindex="0" role="group" aria-label="Temario del curso: deslizá hacia los lados" data-pista>
+    {etapas.map((etapa) => (
+      <section class:list={["etapa", etapa.tono]} aria-label={`${etapa.antes} ${etapa.destacado}`}>
+        <header class="etapa-cab">
+          <span class="etapa-lamina" aria-hidden="true"><Suite pieza={etapa.lamina} ancho={240} sizes="5rem" /></span>
+          <h4><span class="antes">{etapa.antes}</span> <span class="destacado">{etapa.destacado}</span></h4>
+        </header>
+        <ol class="sendero" start={etapa.inicio}>
+          {etapa.temas.map((t) => (
+            <li class:list={["paso", t.numero % 2 ? "arriba" : "abajo"]}>
+              <span class="ficha-tema"><span class="num" aria-hidden="true">{t.numero}</span><span>{t.titulo}</span></span>
+              <svg class="tramo" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <path d={t.numero % 2 ? "M0 22 C65 22 35 78 100 78" : "M0 78 C65 78 35 22 100 22"} />
+              </svg>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+
+  <div class="controles">
+    <button type="button" class="control" data-dir="-1" aria-label="Temas anteriores"><Icon nombre="chevron-down" tamano="md" class="izq" /></button>
+    <span class="ayuda">Deslizá para ver los 17 temas</span>
+    <button type="button" class="control" data-dir="1" aria-label="Temas siguientes"><Icon nombre="chevron-down" tamano="md" class="der" /></button>
+  </div>
+</div>
+
+<script>
+  function prepararTemario() {
+    document.querySelectorAll<HTMLElement>("[data-temario]").forEach((bloque) => {
+      if (bloque.dataset.listo) return;
+      bloque.dataset.listo = "1";
+      const pista = bloque.querySelector<HTMLElement>("[data-pista]")!;
+      const botones = [...bloque.querySelectorAll<HTMLButtonElement>("[data-dir]")];
+      const estado = () => {
+        botones[0].disabled = pista.scrollLeft < 8;
+        botones[1].disabled = pista.scrollLeft + pista.clientWidth >= pista.scrollWidth - 8;
+      };
+      const suave = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      botones.forEach((b) => b.addEventListener("click", () =>
+        pista.scrollBy({ left: Number(b.dataset.dir) * pista.clientWidth * 0.75, behavior: suave ? "smooth" : "auto" })));
+      pista.addEventListener("scroll", estado, { passive: true });
+      new ResizeObserver(estado).observe(pista);
+    });
+  }
+  document.addEventListener("astro:page-load", prepararTemario);
+</script>
+
+<style>
+  /* A todo el ancho de la pantalla, para que el recorrido se pueda deslizar de borde a borde. */
+  .temario { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); margin-block-start: var(--layout-block-gap); margin-inline: calc(50% - 50vw); }
+  .temario-titulo { margin: 0; text-align: center; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); font-weight: var(--font-weight-regular); }
+  .pista {
+    display: flex; gap: var(--space-32); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    padding: var(--space-8) max(var(--grid-margin), calc(50vw - var(--grid-max-width) / 2)) var(--space-16);
+  }
+  .pista::-webkit-scrollbar { display: none; }
+
+  .petroleo { --tinta: var(--color-petrol-700); --suave: var(--color-petrol-50); --borde: var(--color-petrol-200); }
+  .terracota { --tinta: var(--color-terracota-700); --suave: var(--color-terracota-50); --borde: var(--color-terracota-200); }
+  .ambar { --tinta: var(--color-amber-700); --suave: var(--color-amber-50); --borde: var(--color-amber-200); }
+
+  /* Cada etapa en un bloque suave de su color. */
+  .etapa { flex: none; display: grid; align-content: start; gap: var(--space-16); padding: var(--space-24); border-radius: var(--radius-xl); background: color-mix(in srgb, var(--suave) 70%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--borde) 45%, transparent); }
+  /* El título de la etapa queda a la vista mientras se recorren sus temas. */
+  .etapa-cab { position: sticky; inset-inline-start: 0; justify-self: start; display: flex; align-items: center; gap: var(--space-12); }
+  .etapa-lamina { display: block; inline-size: 5rem; }
+  /* El papel de la lámina se funde con la pared: bordes difuminados, sin recuadro. */
+  .etapa-lamina :global(.suite) { inline-size: 100%; block-size: auto; -webkit-mask-image: radial-gradient(closest-side, black 62%, transparent 100%); mask-image: radial-gradient(closest-side, black 62%, transparent 100%); }
+  h4 { margin: 0; font-family: var(--font-family-heading); font-weight: var(--font-weight-regular); color: var(--tinta); white-space: nowrap; }
+  .antes { display: block; font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); }
+  .destacado { display: block; font-style: italic; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); }
+
+  .sendero { display: flex; gap: var(--space-40); margin: 0; padding: 0; list-style: none; }
+  .paso { position: relative; flex: none; display: flex; inline-size: 9rem; block-size: 13rem; }
+  .arriba { align-items: flex-start; }
+  .abajo { align-items: flex-end; }
+  .ficha-tema {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-8); inline-size: 100%; block-size: 44%; padding: var(--space-8) var(--space-12);
+    border-radius: var(--radius-md); background: var(--color-surface-card); box-shadow: inset 0 0 0 1px var(--borde); text-align: center;
+    font-size: var(--font-size-body-small); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-primary); text-wrap: balance;
+  }
+  .num {
+    flex: none; display: grid; place-items: center; inline-size: var(--space-32); block-size: var(--space-32); border-radius: var(--radius-full);
+    background: var(--suave); color: var(--tinta); font-family: var(--font-family-heading); box-shadow: inset 0 0 0 1px var(--borde);
+  }
+  /* Sendero punteado hasta el tema siguiente, de arriba a abajo y viceversa. */
+  .tramo { position: absolute; inset-block: 0; inset-inline-start: 100%; inline-size: var(--space-40); block-size: 100%; overflow: visible; }
+  .tramo path { fill: none; stroke: var(--tinta); stroke-width: 1.5; stroke-dasharray: 3 6; stroke-linecap: round; opacity: .55; vector-effect: non-scaling-stroke; }
+  /* El sendero no se corta entre etapas: el último tema cruza el margen de su bloque y el espacio hasta el siguiente. */
+  .paso:last-child .tramo { inline-size: var(--space-80); }
+  .etapa:last-child .paso:last-child .tramo { display: none; }
+
+  .controles { display: flex; align-items: center; justify-content: center; gap: var(--space-16); }
+  .control {
+    display: grid; place-items: center; inline-size: var(--touch-min); block-size: var(--touch-min); border-radius: var(--radius-full); cursor: pointer;
+    border: 1px solid var(--color-border-default); background: var(--color-surface-card); color: var(--color-text-primary); box-shadow: var(--shadow-subtle);
+  }
+  .control:disabled { opacity: .4; cursor: default; }
+  .control :global(.izq) { rotate: 90deg; }
+  .control :global(.der) { rotate: -90deg; }
+  .ayuda { font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
+</style>

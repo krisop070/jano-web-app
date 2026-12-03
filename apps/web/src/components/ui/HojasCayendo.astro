@@ -1,0 +1,40 @@
+---
+// Hojas en sombra que caen por el lado derecho, como en el hero, dentro de la sección que las incluya
+// (esa sección debe ser position: relative). Van en el fondo: detrás del contenido. Decorativas.
+let s = 211;
+const al = () => (s = (s * 16807) % 2147483647) / 2147483647;
+const forma = (L: number, W: number) => `M0 0 C${W * 0.62} ${-L * 0.24} ${W * 0.5} ${-L * 0.74} 0 ${-L} C${-W * 0.5} ${-L * 0.74} ${-W * 0.62} ${-L * 0.24} 0 0 Z`;
+const hojas = Array.from({ length: 9 }, (_, k) => {
+  const largo = Math.round(18 + al() * 20);
+  return {
+    x: Math.round(8 + ((k * 37) % 84)), largo, ancho: Math.round(largo * 0.42),
+    t: +(18 + al() * 10).toFixed(1), d: +(-al() * 28).toFixed(1),
+    deriva: Math.round((al() - 0.65) * 120), giro: Math.round(140 + al() * 260) * (k % 2 ? 1 : -1),
+  };
+});
+---
+<div class="hojas-cayendo" aria-hidden="true">
+  {hojas.map((h) => (
+    <svg class="cae" width={h.ancho} height={h.largo} viewBox={`${-h.ancho / 2} ${-h.largo} ${h.ancho} ${h.largo}`} style={`inset-inline-start:${h.x}%; --t:${h.t}s; --d:${h.d}s; --deriva:${h.deriva}px; --giro:${h.giro}deg`}>
+      <path d={forma(h.largo, h.ancho)} />
+    </svg>
+  ))}
+</div>
+
+<style>
+  .hojas-cayendo {
+    position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: 45%; z-index: 0; overflow: hidden; pointer-events: none;
+    container-type: size; mix-blend-mode: multiply; display: none;
+  }
+  .cae { position: absolute; inset-block-start: calc(var(--space-48) * -1); fill: var(--color-sand-900); opacity: .1; filter: blur(var(--space-2)); }
+  /* Sin movimiento no se muestran. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hojas-cayendo { display: block; }
+    .cae { animation: caer-hoja var(--t) linear var(--d) infinite; }
+  }
+  @keyframes caer-hoja {
+    0% { translate: 0 0; rotate: 0deg; }
+    50% { translate: calc(var(--deriva) * .8) 55cqh; }
+    100% { translate: var(--deriva) calc(100cqh + var(--space-96)); rotate: var(--giro); }
+  }
+</style>

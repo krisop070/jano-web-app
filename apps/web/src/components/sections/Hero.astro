@@ -55,6 +55,16 @@ const arcoEsquina = meandro(48, 236, 214);
 const sombras = [
   rama(-60, 60, 22, 760, 11, 2.3, 83), rama(-60, 420, 8, 640, 10, 2.1, 97), rama(-60, 820, -20, 700, 10, 2.2, 101),
 ];
+// Hojas en sombra que caen por el lado derecho (deterministas). El retraso negativo hace que ya haya hojas cayendo al cargar.
+const al = azar(131);
+const cayendo = Array.from({ length: 9 }, (_, k) => {
+  const largo = Math.round(18 + al() * 20);
+  return {
+    x: Math.round(8 + ((k * 37) % 84)), largo, ancho: Math.round(largo * 0.42),
+    t: +(18 + al() * 10).toFixed(1), d: +(-al() * 28).toFixed(1),
+    deriva: Math.round((al() - 0.65) * 120), giro: Math.round(140 + al() * 260) * (k % 2 ? 1 : -1),
+  };
+});
 ---
 <section id="hero" class="hero" aria-labelledby="hero-titulo">
   <div class="arte" aria-hidden="true">
@@ -79,6 +89,15 @@ const sombras = [
         ))}
       </g>
     </svg>
+
+    <!-- Hojas que caen, en sombra, del lado derecho -->
+    <div class="caida">
+      {cayendo.map((h) => (
+        <svg class="cae" width={h.ancho} height={h.largo} viewBox={`${-h.ancho / 2} ${-h.largo} ${h.ancho} ${h.largo}`} style={`inset-inline-start:${h.x}%; --t:${h.t}s; --d:${h.d}s; --deriva:${h.deriva}px; --giro:${h.giro}deg`}>
+          <path d={forma(h.largo, h.ancho)} />
+        </svg>
+      ))}
+    </div>
 
     <!-- Arco de meandro arena, recortado en la esquina -->
     <svg class="arco" viewBox="0 0 500 500"><path d={arcoEsquina} /></svg>
@@ -166,13 +185,26 @@ const sombras = [
   }
   .arte { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
   .estuco { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; mix-blend-mode: multiply; opacity: .14; }
-  .sombras { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; mix-blend-mode: multiply; opacity: .1; }
+  .sombras { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; mix-blend-mode: multiply; opacity: .13; }
   .sombras path { fill: var(--color-sand-900); }
   .sombras .tallo-sombra { fill: none; stroke: var(--color-sand-900); stroke-width: 6; }
 
+  /* Hojas cayendo: misma tinta que las sombras de la pared, difusas. Sin movimiento no se muestran. */
+  .caida { position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: 45%; overflow: hidden; container-type: size; mix-blend-mode: multiply; display: none; }
+  .cae { position: absolute; inset-block-start: calc(var(--space-48) * -1); fill: var(--color-sand-900); opacity: .1; filter: blur(var(--space-2)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .caida { display: block; }
+    .cae { animation: caer var(--t) linear var(--d) infinite; }
+  }
+  @keyframes caer {
+    0% { translate: 0 0; rotate: 0deg; }
+    50% { translate: calc(var(--deriva) * .8) 55cqh; }
+    100% { translate: var(--deriva) calc(100cqh + var(--space-96)); rotate: var(--giro); }
+  }
+
   /* Medallón y arco: máscaras de la portada, coloreadas con tokens. */
   .medallon, .arco { position: absolute; aspect-ratio: 1; }
-  .medallon { inline-size: clamp(12rem, 30vw, 30rem); inset-inline-end: max(var(--grid-margin), 8vw); inset-block-start: 50%; translate: 0 -46%; }
+  .medallon { inline-size: clamp(10rem, 23vw, 23rem); inset-inline-end: max(var(--grid-margin), 8vw); inset-block-start: 50%; translate: 0 -46%; }
   .cabeza {
     display: block; -webkit-mask: var(--mascara) center / contain no-repeat; mask: var(--mascara) center / contain no-repeat;
   }
@@ -216,6 +248,8 @@ const sombras = [
   .hoja { transform-box: fill-box; transform-origin: 50% 100%; }
   @media (prefers-reduced-motion: no-preference) {
     .rama { animation: brisa var(--t) ease-in-out var(--d) infinite; }
+    /* Las sombras de la pared se mecen más amplio que el laurel, para que la brisa se note. */
+    .sombras .rama { animation-name: brisa-sombra; }
     .hoja { animation: aleteo var(--t) ease-in-out var(--d) infinite alternate; }
     .anillo { animation: girar 160s linear infinite; }
     .arco { animation: girar 240s linear infinite reverse; }
@@ -226,34 +260,25 @@ const sombras = [
     55% { rotate: -.4deg; }
     78% { rotate: .9deg; }
   }
+  @keyframes brisa-sombra {
+    0%, 100% { rotate: 0deg; }
+    30% { rotate: 3deg; }
+    55% { rotate: -1deg; }
+    78% { rotate: 2deg; }
+  }
   @keyframes aleteo { from { rotate: -3deg; } to { rotate: 3.5deg; } }
   @keyframes girar { to { rotate: 1turn; } }
 
   /* ── Texto ── */
   /* Ritmo vertical (8pt): cada separación la pone su elemento, no un gap uniforme. */
   .texto { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0; text-align: center; }
-  .texto > * { animation: entrar var(--duration-slower) var(--easing-gentle) both; animation-delay: calc(var(--i, 0) * var(--duration-instant) + var(--duration-fast)); }
-  /* Píldora de próxima apertura: etiqueta editorial, no botón. Se acerca al H1 (agrupa con el título). */
-  .texto :global(.banner.en-hero) {
-    margin: 0 0 var(--space-12);
-    padding: var(--space-4) var(--space-12);
-    background: color-mix(in srgb, var(--color-petrol-700) 6%, transparent);
-    border: var(--border-width-default) solid color-mix(in srgb, var(--color-sand-500) 50%, transparent);
-    border-radius: var(--radius-sm);
-    box-shadow: none;
-    font-size: var(--font-size-label-eyebrow); line-height: var(--line-height-label-eyebrow); letter-spacing: var(--tracking-label-eyebrow);
-    font-weight: var(--font-weight-regular);
+  /* Misma entrada que las polaroids: suben en ease-out (1500ms) con un desvanecido gradual, una detrás de otra. */
+  .texto > * {
+    animation: entrar calc(var(--duration-slower) * 2.5) var(--easing-enter) both, desvanecer calc(var(--duration-slower) * 2.5) ease-in both;
+    animation-delay: calc(var(--i, 0) * var(--duration-base) + var(--duration-base));
   }
-  /* El calendario estándar se cambia por un punto vivo, que pulsa suave. */
-  .texto :global(.banner.en-hero .icono), .texto :global(.banner.en-hero .punto-vivo) { display: none; }
-  .texto :global(.banner.en-hero)::before {
-    content: ""; flex: none; inline-size: var(--space-8); block-size: var(--space-8); border-radius: 50%; background: currentColor;
-  }
-  .texto :global(.banner.en-hero .fecha) { font-weight: var(--font-weight-semibold); }
-  @media (prefers-reduced-motion: no-preference) {
-    .texto :global(.banner.en-hero)::before { animation: pulso 2.8s ease-in-out infinite; }
-  }
-  @keyframes pulso { 50% { opacity: .4; } }
+  /* Píldora de próxima apertura (estilo en BannerApertura): se acerca al H1 para agruparse con el título. */
+  .texto :global(.banner.en-hero) { margin: 0 0 var(--space-12); }
   h1 {
     margin: 0 0 var(--space-16);
     max-width: 18ch; text-wrap: balance;
@@ -267,35 +292,44 @@ const sombras = [
     color: var(--color-text-secondary);
   }
   .botones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); margin: 0 0 var(--space-24); }
-  /* Móvil y tablet: la inscripción vive en la barra fija inferior (BarraInscripcion) y el contacto en el botón de dudas. */
-  @media (max-width: 1023px) { .botones { display: none; } }
+  /* Móvil y tablet: solo "Quiero inscribirme" (el contacto vive en el botón de dudas).
+     La barra fija inferior aparece recién cuando este botón sale de pantalla. */
+  @media (max-width: 1023px) {
+    .botones :global(.boton-whatsapp) { display: none; }
+    .botones :global(.boton-primario) { inline-size: 100%; max-inline-size: 20rem; justify-content: center; }
+    .botones { inline-size: 100%; }
+  }
   /* Datos clave: separados del bloque anterior por el margen del lead o de los botones */
-  .datos { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8) var(--space-24); margin: 0; padding: 0; list-style: none; }
-  .datos li { display: flex; align-items: center; gap: var(--space-8); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); color: var(--color-text-secondary); }
-  .datos :global(.icono) { color: var(--color-text-brand); }
+  .datos { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8) var(--space-12); margin: 0; padding: 0; list-style: none; }
+  .datos li { display: flex; align-items: center; gap: var(--space-4); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); letter-spacing: var(--tracking-label-small); color: var(--color-text-secondary); white-space: nowrap; }
+  /* Filete fino entre los dos datos, en arena. */
+  .datos li + li { padding-inline-start: var(--space-12); border-inline-start: var(--border-width-default) solid color-mix(in srgb, var(--color-sand-500) 50%, transparent); }
+  .datos :global(.icono) { inline-size: var(--space-12); block-size: var(--space-12); color: var(--color-text-brand); }
 
-  @keyframes entrar { from { opacity: 0; transform: translateY(var(--space-16)); } }
-  .medallon, .arco, .ramas { animation: aparecer calc(var(--duration-slower) * 2) var(--easing-gentle) both; }
+  @keyframes entrar { from { transform: translateY(var(--space-48)); } }
+  @keyframes desvanecer { from { opacity: 0; } }
+  .medallon, .arco, .ramas { animation: aparecer calc(var(--duration-slower) * 2.5) var(--easing-enter) both; }
   .ramas.izquierda { --desde: calc(var(--space-24) * -1) 0; }
   .ramas.derecha { --desde: var(--space-24) var(--space-24); }
   @keyframes aparecer { from { opacity: 0; translate: var(--desde, 0 0); } }
   .medallon { animation-name: aparecer-medallon; animation-delay: 300ms; }
   @keyframes aparecer-medallon { from { opacity: 0; scale: .94; } }
+  @media (prefers-reduced-motion: reduce) { .texto > *, .medallon, .arco, .ramas { animation: none; } }
 
   /* Móvil: medallón arriba al centro, más chico; laurel discreto en las esquinas. */
   @media (max-width: 1199px) {
     /* Header → emblema: 24px (el alto del header ya viene en el padding). */
     .hero { align-content: start; padding-block-start: calc(var(--alto-header) + var(--alto-tabs, 0px) + var(--space-24)); }
     /* Debajo del anillo arena que rodea el botón del menú. */
-    .medallon { position: relative; inset: auto; translate: none; inline-size: clamp(9rem, 38vw, 14rem); margin: var(--empuje, 0px) auto var(--space-20); }
+    .medallon { position: relative; inset: auto; translate: none; inline-size: clamp(7rem, 28vw, 10.5rem); margin: var(--empuje, 0px) auto var(--space-20); }
     .arte { display: contents; }
     .arte > :not(.medallon) { z-index: -1; }
     .ramas.izquierda { display: none; } /* en pantallas chicas taparía el texto */
     .ramas.derecha { inline-size: 42vw; }
   }
-  /* Teléfono: emblema de ~140–160px para que el texto respire sobre la barra fija. */
+  /* Teléfono: emblema de ~104–120px para que el texto respire sobre la barra fija. */
   @media (max-width: 639px) {
-    .medallon { inline-size: clamp(8.75rem, 37vw, 10rem); }
+    .medallon { inline-size: clamp(6.5rem, 28vw, 7.5rem); }
   }
   /* Escritorio: texto a la izquierda, medallón a la derecha, en dos líneas limpias. */
   @media (min-width: 1200px) {

@@ -3,18 +3,20 @@
 // Papel con grano, greca del logo en el borde, sello de loto y firma. Colores y fuentes del sistema.
 import Icon from "../ui/Icon.astro";
 import PlantaViva from "../ui/PlantaViva.astro";
+import HojasCayendo from "../ui/HojasCayendo.astro";
 import CertificadoSvg from "../ui/CertificadoSvg.astro";
-import { curso, escuela } from "../../content/curso";
+import { curso } from "../../content/curso";
 
 ---
 <section id="certificado" class="seccion" aria-labelledby="certificado-titulo">
+  <HojasCayendo />
   <span class="adorno izq" aria-hidden="true"><PlantaViva pieza="hoja" ancho={420} giro={5} prof={1} dur={10} retraso={2} sizes="12rem" /></span>
   <div class="container grilla">
     <div class="texto">
       <header class="encabezado" data-revelar>
         <p class="eyebrow">Certificación</p>
         <h2 id="certificado-titulo">Al terminar, te llevás tu certificado</h2>
-        <p>Cada persona que completa el curso recibe un certificado de participación de {escuela.nombre}: el registro de lo que pensaste, conversaste y aprendiste.</p>
+        <p class="bajada-cert">Al completar el curso recibís un certificado de participación de Jano.</p>
       </header>
       <ul class="puntos" data-revelar style="--i: 1">
         <li><Icon nombre="check" tamano="md" /> Con tu nombre y el del curso</li>
@@ -32,6 +34,9 @@ import { curso, escuela } from "../../content/curso";
 </section>
 
 <style>
+  #certificado { position: relative; }
+  /* Líneas parejas; mismo tamaño que las demás bajadas de sección. */
+  .encabezado .bajada-cert { text-wrap: balance; }
   .grilla { display: grid; gap: var(--layout-block-gap); align-items: center; }
   .puntos { display: grid; gap: var(--space-12); list-style: none; margin: 0; padding: 0; }
   .puntos li { display: flex; align-items: center; gap: var(--space-12); }

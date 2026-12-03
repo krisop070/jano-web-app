@@ -1,19 +1,29 @@
 ---
 // Banner "Próxima apertura · 4 de enero de 2027": el mismo en la ficha del curso (ancho completo) y en el hero (ajustado al texto).
-// Verde con convocatoria abierta; arena cuando no hay grupo abierto.
-import Icon from "./Icon.astro";
+// Texto verde con convocatoria abierta; arena cuando no hay grupo abierto.
 import { convocatoria, horarioConvocatoria, textoConvocatoria, hayUrgencia, textoCupos } from "../../content/curso";
 
 interface Props { completo?: boolean; class?: string; [atributo: string]: unknown }
 const { completo = false, class: clase, ...resto } = Astro.props;
 const abre = horarioConvocatoria();
 ---
-<p class:list={["banner", { cerrada: !abre, completo }, clase]} {...resto}><Icon nombre="calendar" tamano="md" />{hayUrgencia() && <span class="punto-vivo" aria-hidden="true"></span>}{abre ? <>Próxima apertura · <span class="fecha">{convocatoria.fecha}</span></> : textoConvocatoria()}{hayUrgencia() && <span> · {textoCupos()}</span>}</p>
+<p class:list={["banner", { cerrada: !abre, completo }, clase]} {...resto}><span>{abre ? <>Próxima apertura · <span class="fecha">{convocatoria.fecha}</span></> : textoConvocatoria()}{hayUrgencia() && <span> · {textoCupos()}</span>}</span></p>
 
 <style>
-  /* Píldora compacta: solo fondo verde muy suave, sin borde y con peso medio. */
-  .banner { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); margin: 0; padding: var(--space-4) var(--space-16); border-radius: var(--radius-full); background: var(--color-green-50); color: var(--color-green-700); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); }
+  /* Etiqueta editorial (no botón): la misma en el hero, la ficha y el modal. */
+  .banner {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); margin: 0; padding: var(--space-4) var(--space-12);
+    border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-petrol-700) 6%, transparent);
+    border: 0.5px solid color-mix(in srgb, var(--color-sand-500) 35%, transparent); color: var(--color-green-700);
+    font-size: var(--font-size-label-eyebrow); line-height: var(--line-height-label-eyebrow); letter-spacing: var(--tracking-label-eyebrow); font-weight: var(--font-weight-regular);
+  }
+  /* Teléfono: sin espaciado extra para que entre en una sola línea. */
+  @media (max-width: 479px) { .banner { font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); letter-spacing: var(--tracking-label-small); } }
   .banner.completo { display: flex; padding-block: var(--space-12); }
-  .banner.cerrada { background: var(--color-sand-100); color: var(--color-sand-700); }
-  .punto-vivo { inline-size: 8px; block-size: 8px; border-radius: 50%; background: currentColor; }
+  .banner.cerrada { color: var(--color-sand-700); }
+  /* Punto vivo en vez de icono de calendario. */
+  .banner::before { content: ""; flex: none; inline-size: var(--space-8); block-size: var(--space-8); border-radius: 50%; background: currentColor; }
+  .fecha { font-weight: var(--font-weight-semibold); }
+  @media (prefers-reduced-motion: no-preference) { .banner::before { animation: pulso 2.8s ease-in-out infinite; } }
+  @keyframes pulso { 50% { opacity: .4; } }
 </style>

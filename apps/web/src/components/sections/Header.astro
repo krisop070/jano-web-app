@@ -96,6 +96,11 @@ const enlaces = [
   .fila { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-height: var(--alto-header); }
   .marca { display: block; line-height: 0; flex: none; }
   .marca :global(img) { width: 112px; height: auto; }
+  /* Logo: aparece con zoom suave al cargar, como el medallón del hero. */
+  @media (prefers-reduced-motion: no-preference) {
+    .marca :global(img) { animation: aparecer-logo calc(var(--duration-slower) * 2.5) var(--easing-enter) 300ms both; }
+  }
+  @keyframes aparecer-logo { from { opacity: 0; scale: .85; } }
 
   /* Navegación: desplegable en móvil, en línea en escritorio. */
   .nav {

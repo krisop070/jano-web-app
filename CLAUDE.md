@@ -22,4 +22,5 @@ Este proyecto es, en una primera etapa, el **sitio web de la Escuela de Filosof�
 - Tras cambios en Figma, ejecutar `/sync-design` (ver `.claude/commands/sync-design.md`).
 - **Siempre tokens, nunca valores sueltos** (`var(--color-text-primary)`, `var(--space-24)`…). Preferir tokens semánticos sobre primitivos.
 - Antes de escribir textos de la interfaz, leer "Tono y voz" en `docs/design.md` (voseo, frases cortas, botones con verbo).
+- **Ilustraciones nuevas:** seguir `docs/ilustracion.md` (estilo "aguada y lápiz", se pintan con `tools/ilustraciones/`).
 - Accesibilidad WCAG 2.1 AA: foco visible, áreas táctiles de 44px, respetar `prefers-reduced-motion`, `lang="es"`.

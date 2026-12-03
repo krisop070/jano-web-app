@@ -1,0 +1,11 @@
+---
+// Las ideas, para la polaroid "Tu clase": bombilla con un brote dentro, en aguada y lápiz (webp transparente),
+// con el mismo acabado que las láminas botánicas, la taza y el aire. Decorativa.
+import { Image } from "astro:assets";
+import idea from "../../assets/fondos/idea.webp";
+---
+<Image class="idea-lamina" src={idea} alt="" widths={[240, 480, 720]} sizes="(min-width: 768px) 11rem, 7rem" loading="lazy" decoding="async" />
+
+<style>
+  .idea-lamina { display: block; inline-size: 100%; block-size: auto; opacity: .9; }
+</style>

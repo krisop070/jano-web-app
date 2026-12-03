@@ -22,32 +22,37 @@ const { prefijo } = Astro.props;
 <p class="privacidad">Usamos tus datos solo para contactarte sobre el curso.<slot /></p>
 
 <style>
-  .campo { display: grid; gap: var(--space-8); }
-  label[for] { font-weight: var(--font-weight-medium); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); }
+  .campo { display: grid; gap: var(--space-4); }
+  label[for] { font-weight: var(--font-weight-medium); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
+  /* Campos suaves y minimalistas: relleno blanco, borde muy tenue y foco en petróleo apagado. */
   input[type="text"], input[type="tel"] {
     inline-size: 100%; min-block-size: 52px; padding: var(--space-12) var(--space-16); font: inherit; font-size: var(--font-size-body-default); color: var(--color-text-primary);
-    background: var(--color-surface-card); border: var(--border-width-strong) solid var(--color-border-default); border-radius: var(--radius-input);
-    transition: border-color var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard);
+    background: var(--color-surface-card); border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-input);
+    transition: background-color var(--duration-fast) var(--easing-standard), border-color var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard);
   }
-  input[type="text"]:hover, input[type="tel"]:hover { border-color: var(--color-border-strong); }
-  input[type="text"]:focus-visible, input[type="tel"]:focus-visible { outline: none; border-color: var(--color-border-focus); box-shadow: var(--focus-ring); }
-  input[aria-invalid="true"] { border-color: var(--color-border-error); }
-  /* El campo de WhatsApp: prefijo +505 fijo (no editable) a la izquierda, con una línea divisoria; la derecha queda limpia para los 8 dígitos. */
+  input::placeholder { color: var(--color-text-muted); opacity: .75; }
+  input[type="text"]:hover, input[type="tel"]:hover { border-color: var(--color-border-default); }
+  input[type="text"]:focus-visible, input[type="tel"]:focus-visible { outline: none; background: var(--color-surface-card); border-color: var(--color-border-brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-border-brand) 12%, transparent); }
+  input[aria-invalid="true"] { border-color: color-mix(in srgb, var(--color-border-error) 55%, transparent); }
+  /* El campo de WhatsApp: prefijo +505 fijo (no editable) a la izquierda, con una línea divisoria. */
   .telefono {
     display: flex; align-items: stretch; overflow: hidden;
-    background: var(--color-surface-card); border: var(--border-width-strong) solid var(--color-border-default); border-radius: var(--radius-input);
-    transition: border-color var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard);
+    background: var(--color-surface-card); border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-input);
+    transition: background-color var(--duration-fast) var(--easing-standard), border-color var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard);
   }
-  .telefono:hover { border-color: var(--color-border-strong); }
-  .telefono:focus-within { border-color: var(--color-border-focus); box-shadow: var(--focus-ring); }
-  .telefono:has(input[aria-invalid="true"]) { border-color: var(--color-border-error); }
+  .telefono:hover { border-color: var(--color-border-default); }
+  .telefono:focus-within { background: var(--color-surface-card); border-color: var(--color-border-brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-border-brand) 12%, transparent); }
+  .telefono:has(input[aria-invalid="true"]) { border-color: color-mix(in srgb, var(--color-border-error) 55%, transparent); }
   .prefijo { flex: none; display: grid; place-items: center; padding-inline: var(--space-16); background: var(--color-surface-subtle); border-inline-end: 1px solid var(--color-border-default); color: var(--color-text-secondary); font-weight: var(--font-weight-medium); user-select: none; }
-  .telefono input[type="tel"], .telefono input[type="tel"]:hover, .telefono input[type="tel"]:focus-visible { flex: 1; min-inline-size: 0; min-block-size: calc(52px - 2 * var(--border-width-strong)); border: 0; border-radius: 0; box-shadow: none; background: transparent; }
-  .ayuda, .error { margin: 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
+  .telefono input[type="tel"], .telefono input[type="tel"]:hover, .telefono input[type="tel"]:focus-visible { flex: 1; min-inline-size: 0; min-block-size: calc(52px - 2 * var(--border-width-default)); border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+  /* La etiqueta del campo activo toma el color principal: se ve de un vistazo dónde estás. */
+  label[for] { transition: color var(--duration-fast) var(--easing-standard); }
+  .campo:focus-within label[for] { color: var(--color-text-brand); }
+  .ayuda, .error { margin: 0; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); }
   .ayuda { color: var(--color-text-secondary); }
   .error { color: var(--color-text-error); }
   .error:empty { display: none; }
-  .privacidad { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
+  .privacidad { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); text-wrap: pretty; }
   /* Si la nota lleva un enlace (p. ej. "Escribinos por WhatsApp"), se distingue por color y por peso, no solo por color. */
   .privacidad :global(a) { color: var(--color-text-link); font-weight: var(--font-weight-medium); text-decoration: none; }
   @media (hover: hover) and (pointer: fine) { .privacidad :global(a:hover) { color: var(--color-action-primary-hover); } }

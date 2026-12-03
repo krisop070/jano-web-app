@@ -7,7 +7,7 @@ import Icon from "./Icon.astro";
 import { curso } from "../../content/curso";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
-<div class="barra" data-barra>
+<div class="barra oculta" data-barra>
   <span class="fondo" aria-hidden="true">
     <span class="rama hoja"><Recorte pieza="hoja" ancho={240} sizes="6rem" /></span>
     <span class="rama olivo"><Recorte pieza="olivo" ancho={320} sizes="9rem" /></span>
@@ -22,16 +22,33 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   <Button variante="secundario" data-inscribir="General" href={`${base}#horarios`} class="accion">Quiero inscribirme</Button>
 </div>
 
+<noscript><style>.barra.oculta { translate: none !important; visibility: visible !important; }</style></noscript>
+
 <script>
-  // La altura real de la barra reserva el espacio inferior de la página y ubica el botón de dudas encima.
-  function medirBarra() {
+  // La barra aparece al bajar, cuando el botón del hero ya salió por arriba de la pantalla.
+  // Su altura reserva el espacio inferior y ubica el botón de dudas encima (0 mientras está oculta).
+  let limpiar = () => {};
+  function prepararBarra() {
+    limpiar();
     const barra = document.querySelector<HTMLElement>("[data-barra]");
     if (!barra) return;
-    const fijar = () => document.documentElement.style.setProperty("--alto-barra", `${barra.offsetHeight}px`);
+    const fijar = () => {
+      const alto = barra.classList.contains("oculta") ? 0 : barra.offsetHeight;
+      document.documentElement.style.setProperty("--alto-barra", `${alto}px`);
+    };
+    const mostrar = (si: boolean) => { barra.classList.toggle("oculta", !si); fijar(); };
+    const tamano = new ResizeObserver(fijar);
+    tamano.observe(barra);
+    const ancla = document.querySelector("#hero .botones");
+    let vista: IntersectionObserver | undefined;
+    if (ancla) {
+      vista = new IntersectionObserver(([e]) => mostrar(!e.isIntersecting && e.boundingClientRect.top < 0));
+      vista.observe(ancla);
+    } else mostrar(true);
     fijar();
-    if ("ResizeObserver" in window) new ResizeObserver(fijar).observe(barra);
+    limpiar = () => { tamano.disconnect(); vista?.disconnect(); };
   }
-  document.addEventListener("astro:page-load", medirBarra);
+  document.addEventListener("astro:page-load", prepararBarra);
 </script>
 
 <style>
@@ -42,6 +59,11 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
     background: var(--gradient-noche); color: var(--color-text-inverse);
     box-shadow: 0 -1px 0 color-mix(in srgb, var(--color-surface-secondary) 35%, transparent), 0 -8px 24px #0a3a4829;
   }
+  /* Entra deslizándose desde abajo. Oculta no recibe foco (visibility). */
+  /* Arranca con impulso y se asienta despacio (900ms al entrar); al salir es más corta. */
+  .barra { translate: 0 0; transition: translate calc(var(--duration-slower) * 1.5) var(--easing-gentle), visibility calc(var(--duration-slower) * 1.5); }
+  .barra.oculta { translate: 0 100%; visibility: hidden; transition-duration: var(--duration-slow); }
+  @media (prefers-reduced-motion: reduce) { .barra { transition: none; } }
   @media (min-width: 1024px) { .barra { display: none; } }
 
   /* Ramas de la suite, muy tenues, que asoman por las esquinas (decorativas). */

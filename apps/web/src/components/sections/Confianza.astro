@@ -47,17 +47,18 @@ import { tranquilidad, preguntas } from "../../content/curso";
   .nota h3 { font-family: var(--font-family-body); font-size: var(--font-size-label-large); line-height: var(--line-height-label-large); font-weight: var(--font-weight-medium); margin-block: var(--space-4); }
 
   /* interpolate-size permite animar hasta la altura "auto" de cada respuesta. */
-  .faq { display: grid; gap: var(--space-8); max-width: 44rem; margin-inline: auto; interpolate-size: allow-keywords; }
-  .faq-titulo { font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); text-align: center; margin-block-end: var(--space-16); }
+  .faq { display: grid; gap: var(--space-8); max-width: 40rem; inline-size: calc(100% - 2 * var(--space-12)); margin-inline: auto; interpolate-size: allow-keywords; }
+  .faq-titulo { font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); text-align: center; margin-block-end: var(--space-16); }
   .pregunta { border-block-end: var(--border-width-default) solid var(--color-border-default); }
   summary {
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-16);
-    min-height: 60px; padding-block: var(--space-16); cursor: pointer; list-style: none;
-    font-size: var(--font-size-body-large); line-height: var(--line-height-body-large);
+    min-height: 52px; padding-block: var(--space-12); cursor: pointer; list-style: none;
+    font-size: var(--font-size-body-small); line-height: var(--line-height-body-small);
     -webkit-tap-highlight-color: transparent;
     transition: color var(--duration-fast) var(--easing-standard);
   }
   summary::-webkit-details-marker { display: none; }
+  .pregunta .lectura { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
   .pregunta :global(.signo) {
     flex: none; color: var(--color-icon-brand);
     transition: transform var(--duration-base) var(--easing-standard);

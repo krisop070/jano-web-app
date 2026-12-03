@@ -14,8 +14,8 @@ export const escuela = {
   ciudad: "Managua",
   zona: "Los Robles",
   direccion: "Managua, Los Robles, del MIFIC 1c al sur, costado derecho. Contiguo a la clínica Vida Saludable, Casa 25.",
-  // Versión corta para la ficha del curso (la completa queda para el resto del sitio).
-  direccionCorta: "Los Robles, Managua · Del MIFIC 1c al sur",
+  // La que muestra la ficha del curso.
+  direccionCorta: "Los Robles, Managua · Del MIFIC 1c al sur, costado derecho. Contiguo a la clínica Vida Saludable, Casa 25.",
   // La sede, separada en título y señas para que se lea de un vistazo (ficha del curso).
   sede: { titulo: "Sede Managua - Los Robles", senas: "Del MIFIC 1c al sur, costado derecho. Contiguo a la clínica Vida Saludable, Casa 25." },
   atencion: "Lunes a viernes · 2:00 – 7:00 p. m. · Sábados · 8:00 a. m. – 12:00 m.",
@@ -136,7 +136,7 @@ export const creemos = {
 export interface Momento {
   lineas: string[];
   boceto: "escritorio" | "pausa" | "cafe" | "ronda" | "semana" | "sede";                      // etiqueta corta en mayúscula sobre la frase
-  deco: "hoja" | "olivo" | "pipal" | "bambu"; // planta decorativa junto a la frase
+  deco: "hoja" | "olivo" | "pipal" | "bambu" | "taza" | "aire" | "idea" | "gente"; // decoración junto a la frase (planta, taza de café, aire, idea o gente)
   formato: "vertical" | "horizontal";
   imagen?: ImageMetadata;
   alt?: string;
@@ -150,11 +150,13 @@ export const elCurso = {
   momentos: [
     { lineas: ["No hace falta haber leído a ningún autor ni tener formación previa: empezás desde cero."], rotulo: "Sin requisitos", deco: "hoja", boceto: "escritorio", formato: "horizontal",
       imagen: fotoPatio, alt: "Una charla de noche en el patio de Jano: el público sentado bajo las luces escucha al expositor." },
-    { lineas: ["Después del trabajo o de un día pesado, un lugar para bajar el ritmo y reconectar con vos."], rotulo: "Te relajás", deco: "pipal", boceto: "pausa", formato: "vertical" },
-    { lineas: ["Mientras empieza la clase: conversás con quienes están, con un café o algo de la cafetería."], rotulo: "Cuando llegás", deco: "bambu", boceto: "cafe", formato: "horizontal" },
-    { lineas: ["Clases presenciales. Te vas con ideas nuevas y algo concreto que te sirve en tu semana."], rotulo: "Tu clase", deco: "olivo", boceto: "ronda", formato: "vertical",
+    { lineas: ["Después del trabajo o de un día pesado, un lugar para bajar el ritmo y reconectar con vos."], rotulo: "Te relajás", deco: "aire", boceto: "pausa", formato: "vertical",
       imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante su público." },
-    { lineas: ["Acá se piensa en compañía y se forman lazos: conversás, escuchás y te reís en donde siempre tenés lugar."], rotulo: "Gente con quien conectar", deco: "hoja", boceto: "sede", formato: "horizontal",
+    { lineas: ["Mientras empieza la clase: conversás con quienes están, con un café o algo de la cafetería."], rotulo: "Cuando llegás", deco: "taza", boceto: "cafe", formato: "horizontal",
+      imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante su público." },
+    { lineas: ["Clases presenciales. Te vas con ideas nuevas y algo concreto que te sirve en tu semana."], rotulo: "Tu clase", deco: "idea", boceto: "ronda", formato: "vertical",
+      imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante su público." },
+    { lineas: ["Acá se piensa en compañía y se forman lazos", "Conocerás personas afines a temas relacionados con la filosofía, cultura y voluntariado."], rotulo: "Gente con quien conectar", deco: "gente", boceto: "sede", formato: "horizontal",
       imagen: fotoAbrazo, alt: "Dos personas se abrazan sonriendo durante un encuentro en Jano." },
   ] as Momento[],
   cierre: { titulo: "Una vez por semana, en Los Robles.", detalle: "Con material de apoyo en cada módulo." },
@@ -188,10 +190,10 @@ export const ademas = {
 
 // Qué se estudia (PRD F2): temas en lenguaje cotidiano, sin listas de autores.
 export const temas = [
-  { titulo: "Conocerte mejor", texto: "Quién sos, qué querés y cómo tomás decisiones.", motivo: "pipal" },
-  { titulo: "Convivir con otros", texto: "Escuchar, dialogar y atravesar conflictos con más calma.", motivo: "olivo" },
-  { titulo: "Sabiduría de muchas culturas", texto: "Ideas de Grecia, Roma, India, China y Egipto, contadas para hoy.", motivo: "loto" },
-  { titulo: "Vivir con sentido", texto: "Llevar lo aprendido a tu trabajo, tu casa y tu tiempo libre.", motivo: "laurel" },
+  { titulo: "Conocerte mejor", texto: "Aprenderás a entender quién sos, qué querés y sentar las bases de nuevos hábitos para tu día a día.", motivo: "pipal" },
+  { titulo: "Convivir con otros", texto: "Desarrollarás habilidades para escuchar, relacionarte con los demás y atravesar conflictos con más calma.", motivo: "olivo" },
+  { titulo: "Sabiduría de muchas culturas", texto: "Aprovecharás enseñanzas del pensamiento de oriente y occidente aplicadas a problemas reales.", motivo: "loto" },
+  { titulo: "Vivir con sentido", texto: "Llevarás lo aprendido a tu trabajo, tu casa y tu tiempo libre. Es criterio que podés aplicar cuando más lo necesitás.", motivo: "laurel" },
 ] as const;
 
 // Cómo es una clase presencial típica (PRD F1).
@@ -204,7 +206,7 @@ export const dinamica = [
 
 export const proceso = [
   { icono: "calendar", titulo: "Conocé el curso", texto: "Revisás horario, inversión y ubicación, sin compromiso." },
-  { icono: "whatsapp", titulo: "Dejanos tus datos", texto: "Completás un formulario corto o nos escribís por WhatsApp." },
+  { icono: "whatsapp", titulo: "Déjanos tus datos", texto: "Completás un formulario corto o nos escribís por WhatsApp." },
   { icono: "check", titulo: "Confirmamos tu cupo", texto: "El equipo de Jano te contacta para confirmar tu espacio y la matrícula." },
   { icono: "map-pin", titulo: "Tu primera clase", texto: "Llegás a la sede en Los Robles y empezás desde cero." },
 ] as const;
@@ -242,3 +244,13 @@ export const preguntas = [
 export const formulario = {
   endpoint: import.meta.env.PUBLIC_FORM_ENDPOINT ?? "",
 };
+
+// Temario del curso: tres etapas, 17 temas numerados de corrido (según el afiche de la escuela).
+export const temario = [
+  { antes: "Para conocerse", destacado: "a sí mismo", tono: "petroleo", lamina: "lector",
+    temas: ["Filosofía natural", "El hombre y el cosmos", "La sabiduría de la India", "El Tíbet y la vida interior", "Filosofía budista", "Confucio"] },
+  { antes: "Para iniciar", destacado: "el cambio", tono: "terracota", lamina: "columna",
+    temas: ["El reto de vivir en sociedad", "Platón y el mito de la caverna", "Aristóteles y la felicidad", "Los estoicos y la fortaleza interior", "Plotino y el trabajo interior", "Egipto y lo sagrado"] },
+  { antes: "Para construir", destacado: "el futuro", tono: "ambar", lamina: "pergamino",
+    temas: ["Filosofía de la historia", "La importancia de la transmisión", "Historia y mitología", "Ciclos y ritmos naturales", "Libertad y destino"] },
+] as const;

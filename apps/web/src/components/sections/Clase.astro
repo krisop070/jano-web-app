@@ -1,21 +1,21 @@
 ---
-// Qué se estudia y cómo es una clase (#clase) — sitemap: "/curso-filosofia › Qué se estudia y dinámica de clase".
-// Izquierda: temas en lenguaje cotidiano. Derecha: "ventana" ilustrada con los 4 momentos de una clase.
+// Qué se estudia (#clase) — sitemap: "/curso-filosofia › Qué se estudia y dinámica de clase".
+// Temas en lenguaje cotidiano.
 import Suite from "../ui/Suite.astro";
+import Temario from "./Temario.astro";
 import type { Pieza } from "../../lib/suite";
 
 // Lámina de cada tema (suite botánica).
 const lamina: Pieza[] = ["pipal", "olivo", "loto", "hoja"];
-import Paisaje from "../ui/Paisaje.astro";
-import { temas, dinamica } from "../../content/curso";
+import { temas } from "../../content/curso";
 
 ---
 <section id="clase" class="seccion" aria-labelledby="clase-titulo">
   <div class="container">
-    <header class="encabezado" data-revelar>
+    <header class="encabezado encabezado-centro" data-revelar>
       <p class="eyebrow">Qué se estudia</p>
-      <h2 id="clase-titulo">Temas de la vida diaria, conversados en ronda</h2>
-      <p>Cada encuentro parte de algo que te pasa a vos: decisiones, vínculos, el trabajo, el tiempo. La filosofía es la herramienta, no el examen.</p>
+      <h2 id="clase-titulo">Sabiduría clásica para el mundo de hoy</h2>
+      <p>La filosofía es la herramienta, no el examen.</p>
     </header>
 
     <div class="grilla">
@@ -30,28 +30,9 @@ import { temas, dinamica } from "../../content/curso";
           </li>
         ))}
       </ul>
-
-      <article class="tarjeta ventana" data-revelar style="--i: 2" aria-labelledby="dinamica-titulo">
-        <div class="panel ventana-arte" aria-hidden="true">
-          <div class="panel-arte"><Paisaje escena="montanas" formato="horizontal" semilla={11} /></div>
-        </div>
-        <div class="ventana-cuerpo">
-          <h3 id="dinamica-titulo" class="ventana-titulo">Cómo es una clase</h3>
-          <p class="lectura">Dos horas de clase presencial. Nadie te va a examinar.</p>
-          <ol class="momentos">
-            {dinamica.map((m, i) => (
-              <li>
-                <span class="numero" aria-hidden="true">{i + 1}</span>
-                <div>
-                  <h4>{m.titulo}</h4>
-                  <p class="lectura">{m.texto}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </article>
     </div>
+
+    <Temario />
   </div>
 </section>
 
@@ -67,23 +48,8 @@ import { temas, dinamica } from "../../content/curso";
   .sello :global(.suite) { inline-size: 100%; block-size: 100%; object-fit: cover; }
   .tema h3 { font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); font-weight: var(--font-weight-regular); margin-block: var(--space-4); }
 
-  .ventana { overflow: hidden; }
-  .ventana-arte { height: 180px; border-radius: 0; }
-  .ventana-cuerpo { display: grid; gap: var(--space-12); padding: var(--space-24); }
-  .ventana-titulo { font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); }
-  .momentos { display: grid; gap: var(--space-16); list-style: none; margin: var(--space-8) 0 0; padding: 0; }
-  .momentos li { display: grid; grid-template-columns: auto 1fr; gap: var(--space-16); align-items: start; }
-  .numero {
-    display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-full);
-    background: linear-gradient(135deg, var(--color-terracota-100), var(--color-green-100));
-    font-family: var(--font-family-heading); color: var(--color-text-primary);
-  }
-  h4 { font-family: var(--font-family-body); font-size: var(--font-size-label-large); line-height: var(--line-height-label-large); font-weight: var(--font-weight-medium); }
-
-  @media (min-width: 768px) { .ventana-cuerpo { padding: var(--space-32) var(--card-padding) var(--card-padding); } .ventana-arte { height: 220px; } }
+  /* Sin la tarjeta de la clase, los temas usan todo el ancho: dos columnas en pantallas grandes. */
   @media (min-width: 1024px) {
-    .grilla { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gutter); }
-    .temas { grid-column: 1 / span 5; padding-block-start: var(--space-16); gap: var(--space-32); }
-    .ventana { grid-column: 7 / span 6; }
+    .temas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-32) var(--grid-gutter); padding-block-start: var(--space-16); }
   }
 </style>

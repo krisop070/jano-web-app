@@ -1,0 +1,11 @@
+---
+// "Gente con quien conectar": dos globos de conversación entre dos ramas que se cruzan, en aguada y lápiz
+// (webp transparente), con el mismo acabado que las demás láminas. Decorativa.
+import { Image } from "astro:assets";
+import gente from "../../assets/fondos/gente.webp";
+---
+<Image class="gente-lamina" src={gente} alt="" widths={[240, 480, 720]} sizes="(min-width: 768px) 11rem, 7rem" loading="lazy" decoding="async" />
+
+<style>
+  .gente-lamina { display: block; inline-size: 100%; block-size: auto; opacity: .9; }
+</style>
