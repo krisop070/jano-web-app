@@ -3,14 +3,24 @@
 // Cada etapa tiene su color (petróleo, terracota, ámbar) y una lámina de la suite.
 import Suite from "../ui/Suite.astro";
 import Icon from "../ui/Icon.astro";
+import { meandro } from "../../lib/meandro";
 import { temario } from "../../content/curso";
 
+// El meandro del medallón del hero, aquí como aro del sello.
+const anillo = meandro(34, 236, 204);
 // Numeración corrida entre etapas.
 let n = 0;
 const etapas = temario.map((e) => ({ ...e, inicio: n + 1, temas: e.temas.map((titulo) => ({ titulo, numero: ++n })) }));
 ---
 <div class="temario" data-temario>
-  <h3 class="temario-titulo" data-revelar>Temario del curso</h3>
+  <header class="temario-cab" data-revelar>
+    <span class="sello-temario" aria-hidden="true">
+      <svg class="aro" viewBox="0 0 500 500" focusable="false"><path d={anillo} /></svg>
+      <span class="libro"><Icon nombre="book-open" tamano="lg" /></span>
+    </span>
+    <h3 class="temario-titulo">Temario del curso</h3>
+    <p class="temario-dato">{n} temas · 3 etapas</p>
+  </header>
 
   <div class="pista" tabindex="0" role="group" aria-label="Temario del curso: deslizá hacia los lados" data-pista>
     {etapas.map((etapa) => (
@@ -35,7 +45,7 @@ const etapas = temario.map((e) => ({ ...e, inicio: n + 1, temas: e.temas.map((ti
 
   <div class="controles">
     <button type="button" class="control" data-dir="-1" aria-label="Temas anteriores"><Icon nombre="chevron-down" tamano="md" class="izq" /></button>
-    <span class="ayuda">Deslizá para ver los 17 temas</span>
+    <span class="ayuda">Deslizá para ver los {n} temas</span>
     <button type="button" class="control" data-dir="1" aria-label="Temas siguientes"><Icon nombre="chevron-down" tamano="md" class="der" /></button>
   </div>
 </div>
@@ -56,6 +66,33 @@ const etapas = temario.map((e) => ({ ...e, inicio: n + 1, temas: e.temas.map((ti
         pista.scrollBy({ left: Number(b.dataset.dir) * pista.clientWidth * 0.75, behavior: suave ? "smooth" : "auto" })));
       pista.addEventListener("scroll", estado, { passive: true });
       new ResizeObserver(estado).observe(pista);
+
+      // Cada vez que se llega al temario, "jala" una vez hacia el lado y vuelve: muestra que se puede deslizar.
+      // Como máximo en 5 visitas. Se detiene apenas la persona toca el recorrido.
+      if (!suave || !("IntersectionObserver" in window)) return;
+      const VISITAS = 5, DURA = 1600;
+      let veces = 0;
+      let animacion = 0, espera = 0, dentro = false;
+      const detener = () => { clearTimeout(espera); cancelAnimationFrame(animacion); };
+      ["pointerdown", "wheel", "touchstart", "keydown"].forEach((ev) => bloque.addEventListener(ev, detener, { passive: true }));
+      const jalar = () => {
+        const base = pista.scrollLeft, resto = pista.scrollWidth - pista.clientWidth - base;
+        const tramo = resto >= 120 ? 120 : -Math.min(120, base); // al final del recorrido, jala hacia atrás
+        const inicio = performance.now();
+        const cuadro = (ahora: number) => {
+          const t = Math.min(1, (ahora - inicio) / DURA);
+          pista.scrollLeft = base + tramo * Math.sin(Math.PI * t) ** 2; // sale suave y regresa suave
+          if (t < 1) animacion = requestAnimationFrame(cuadro);
+        };
+        animacion = requestAnimationFrame(cuadro);
+      };
+      new IntersectionObserver(([e]) => {
+        if (e.intersectionRatio >= 0.7 && !dentro) {
+          dentro = true;
+          if (veces < VISITAS) espera = window.setTimeout(() => { veces++; jalar(); }, 500);
+        }
+        else if (!e.isIntersecting && dentro) { dentro = false; detener(); }
+      }, { threshold: [0, 0.7] }).observe(pista);
     });
   }
   document.addEventListener("astro:page-load", prepararTemario);
@@ -64,7 +101,16 @@ const etapas = temario.map((e) => ({ ...e, inicio: n + 1, temas: e.temas.map((ti
 <style>
   /* A todo el ancho de la pantalla, para que el recorrido se pueda deslizar de borde a borde. */
   .temario { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); margin-block-start: var(--layout-block-gap); margin-inline: calc(50% - 50vw); }
-  .temario-titulo { margin: 0; text-align: center; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); font-weight: var(--font-weight-regular); }
+  .temario-titulo { margin: 0; color: var(--color-text-brand); text-align: center; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); font-weight: var(--font-weight-regular); }
+  /* Sello del temario: libro en un medallón petróleo, rodeado por el meandro de Jano en arena, muy tenue y girando despacio. */
+  .temario-cab { display: grid; justify-items: center; gap: var(--space-8); text-align: center; }
+  .sello-temario { position: relative; display: grid; place-items: center; inline-size: 6.5rem; aspect-ratio: 1; margin-block-end: var(--space-8); }
+  .aro { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; opacity: .55; }
+  .aro path { fill: none; stroke: var(--color-sand-400); stroke-width: 4; stroke-linejoin: miter; stroke-linecap: square; }
+  .libro { position: relative; display: grid; place-items: center; inline-size: var(--space-64); block-size: var(--space-64); border-radius: var(--radius-full); background: var(--gradient-noche); color: var(--color-sand-300); box-shadow: var(--shadow-card); }
+  @media (prefers-reduced-motion: no-preference) { .aro { animation: girar-aro 60s linear infinite; } }
+  @keyframes girar-aro { to { rotate: 1turn; } }
+  .temario-dato { margin: 0; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); letter-spacing: var(--tracking-label-eyebrow); text-transform: uppercase; font-weight: var(--font-weight-medium); color: var(--color-text-accent); }
   .pista {
     display: flex; gap: var(--space-32); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
     padding: var(--space-8) max(var(--grid-margin), calc(50vw - var(--grid-max-width) / 2)) var(--space-16);
