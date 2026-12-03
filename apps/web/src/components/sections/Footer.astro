@@ -87,8 +87,8 @@ const redes = [
         <div class="llegar">
           <span class="llegar-rotulo">Cómo llegar</span>
           <div class="llegar-enlaces">
-            <a class="enlace con-icono" href={escuela.mapa} target="_blank" rel="noopener">Google Maps <Icon nombre="arrow-right" tamano="sm" /><span class="sr-only"> (se abre en otra pestaña)</span></a>
-            <a class="enlace con-icono" href={escuela.waze} target="_blank" rel="noopener">Waze <Icon nombre="arrow-right" tamano="sm" /><span class="sr-only"> (se abre en otra pestaña)</span></a>
+            <a class="chip-mapa con-icono" href={escuela.mapa} target="_blank" rel="noopener">Google Maps <Icon nombre="arrow-right" tamano="sm" /><span class="sr-only"> (se abre en otra pestaña)</span></a>
+            <a class="chip-mapa con-icono" href={escuela.waze} target="_blank" rel="noopener">Waze <Icon nombre="arrow-right" tamano="sm" /><span class="sr-only"> (se abre en otra pestaña)</span></a>
           </div>
         </div>
         <div class="atencion">
@@ -115,7 +115,7 @@ const redes = [
     </div>
 
     <div class="cierre">
-      <p>© {anio} {escuela.nombre}. Hecho con calma en Managua.</p>
+      <p>© {anio} {escuela.nombre}. Hecho con el alma en Managua.</p>
       <a class="enlace con-icono" href="#hero"><Icon nombre="arrow-up" tamano="sm" /> Volver arriba</a>
     </div>
   </div>
@@ -165,7 +165,7 @@ const redes = [
   .arco-ext { stroke-width: 1.5; opacity: .5; }
   .arco-int { stroke-width: 1; opacity: .24; }
   .sol {
-    position: absolute; inset-inline-start: 56%; inset-block-start: 47%; inline-size: 60%; aspect-ratio: 1; translate: -50% -50%;
+    position: absolute; inset-inline-start: 50%; inset-block-start: 43.75%; inline-size: 60%; /* centrado con el medallón */ aspect-ratio: 1; translate: -50% -50%;
     border-radius: 50%; background: color-mix(in srgb, var(--color-terracota-600) 92%, var(--color-terracota-400));
     box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--color-terracota-800) 70%, transparent);
   }
@@ -237,18 +237,51 @@ const redes = [
   .red { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%; color: var(--color-text-inverse); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text-inverse) 30%, transparent); transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard); }
   @media (hover: hover) and (pointer: fine) { .red:hover { background: var(--color-sand-300); color: var(--color-neutral-900); box-shadow: none; } }
 
+  /* ── Jerarquía del directorio ──
+     1) rótulos pequeños en arena que ordenan · 2) el contenido (enlaces, sede, teléfono) · 3) los detalles, atenuados. */
+  .columna h3, .llegar-rotulo, .atencion-rotulo {
+    margin: 0 0 var(--space-4); font-family: var(--font-family-body); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small);
+    font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-label-eyebrow); text-transform: uppercase; color: var(--color-sand-300);
+  }
+  .llegar-rotulo, .atencion-rotulo { font-weight: var(--font-weight-medium); color: color-mix(in srgb, var(--color-text-inverse) 55%, transparent); }
+  .columna { gap: var(--space-8); }
+  .columna + .columna { padding-block-start: var(--space-32); border-block-start: var(--border-width-default) solid color-mix(in srgb, var(--color-text-inverse) 12%, transparent); }
+  .marca p { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: color-mix(in srgb, var(--color-text-inverse) 64%, transparent); }
+  nav .enlace { font-size: var(--font-size-body-default); line-height: var(--line-height-label-default); color: var(--color-text-inverse); }
+  .sede { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
+  .sede strong { font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); }
+  .sede span { max-inline-size: 34ch; color: color-mix(in srgb, var(--color-text-inverse) 64%, transparent); }
+  .llegar { gap: var(--space-8); margin-block-start: var(--space-8); }
+  .llegar-enlaces { gap: var(--space-8); }
+  .chip-mapa {
+    display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); padding-inline: var(--space-16); border-radius: var(--radius-full);
+    font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-inverse); text-decoration: none;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-sand-300) 40%, transparent); transition: background-color var(--duration-fast) var(--easing-standard);
+  }
+  .atencion { margin-block-start: var(--space-16); gap: var(--space-8); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
+  .atencion dl { gap: var(--space-4); }
+  .atencion dt { font-weight: var(--font-weight-regular); color: color-mix(in srgb, var(--color-text-inverse) 64%, transparent); }
+  .atencion dd { color: var(--color-text-inverse); }
+  /* WhatsApp: el contacto principal, destacado. */
+  .whatsapp { inline-size: 100%; max-inline-size: 22rem; padding: var(--space-12); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--color-sand-300) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-sand-300) 35%, transparent); }
+  .whatsapp-texto { font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); }
+  .whatsapp-texto { white-space: nowrap; }
+  @media (min-width: 1024px) { .whatsapp { gap: var(--space-8); } .whatsapp-texto { font-size: var(--font-size-label-large); line-height: var(--line-height-label-large); } }
+  @media (hover: hover) and (pointer: fine) { .chip-mapa:hover { background: color-mix(in srgb, var(--color-sand-300) 18%, transparent); } }
+
   /* ── Cierre ── */
   .cierre {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8) var(--space-24);
     padding-block-start: var(--space-16);
     border-block-start: 1px solid color-mix(in srgb, var(--color-text-inverse) 14%, transparent);
-    font-size: var(--font-size-body-small); line-height: var(--line-height-body-small);
-    color: color-mix(in srgb, var(--color-text-inverse) 72%, transparent);
+    font-size: var(--font-size-label-small); line-height: var(--line-height-label-small);
+    color: color-mix(in srgb, var(--color-text-inverse) 55%, transparent);
   }
   .cierre p { margin: 0; }
 
   /* ── Pantallas más grandes ── */
   @media (min-width: 640px) {
+    .columna + .columna { padding-block-start: 0; border-block-start: 0; }
     .directorio { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-32); }
     .marca { grid-column: 1 / -1; }
   }
@@ -260,6 +293,10 @@ const redes = [
     .umbral { inline-size: clamp(20rem, 30vw, 26rem); justify-self: end; margin-inline-end: var(--space-24); }
     .directorio { grid-template-columns: 1.4fr 1fr 1.25fr 1.1fr; column-gap: var(--grid-gutter); }
     .marca { grid-column: auto; }
+  }
+  /* Teléfono: medallón del mismo tamaño que el del hero (es el 74% del ancho del arco). */
+  @media (max-width: 639px) {
+    .umbral { inline-size: calc(clamp(6.5rem, 28vw, 7.5rem) / 0.74); }
   }
   @media (max-width: 639px) {
     .acciones :global(.boton) { inline-size: 100%; justify-content: center; }

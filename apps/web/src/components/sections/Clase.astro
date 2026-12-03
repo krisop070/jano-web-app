@@ -1,12 +1,20 @@
 ---
 // Qué se estudia (#clase) — sitemap: "/curso-filosofia › Qué se estudia y dinámica de clase".
 // Temas en lenguaje cotidiano.
-import Suite from "../ui/Suite.astro";
 import Temario from "./Temario.astro";
-import type { Pieza } from "../../lib/suite";
+import { Image } from "astro:assets";
+import espejo from "../../assets/fondos/espejo.webp";
+import tazas from "../../assets/fondos/tazas.webp";
+import lampara from "../../assets/fondos/lampara.webp";
+import brujula from "../../assets/fondos/brujula.webp";
 
-// Lámina de cada tema (suite botánica).
-const lamina: Pieza[] = ["pipal", "olivo", "loto", "hoja"];
+// Una lámina en aguada y un color de acento por tema, en el mismo orden que `temas`.
+const laminas = [
+  { imagen: espejo, tono: "petroleo" },
+  { imagen: tazas, tono: "terracota" },
+  { imagen: lampara, tono: "ambar" },
+  { imagen: brujula, tono: "verde" },
+];
 import { temas } from "../../content/curso";
 
 ---
@@ -19,10 +27,10 @@ import { temas } from "../../content/curso";
     </header>
 
     <div class="grilla">
-      <ul class="temas">
+      <ul class="temas" role="list">
         {temas.map((t, i) => (
-          <li class="tema" data-revelar style={`--i: ${i}`}>
-            <span class="sello"><Suite pieza={lamina[i]} ancho={160} /></span>
+          <li class:list={["tema", laminas[i].tono]} data-revelar style={`--i: ${i}`}>
+            <span class="sello"><Image class="lamina" src={laminas[i].imagen} alt="" widths={[120, 240, 360]} sizes="6rem" loading="lazy" decoding="async" /></span>
             <div>
               <h3>{t.titulo}</h3>
               <p class="lectura">{t.texto}</p>
@@ -37,19 +45,24 @@ import { temas } from "../../content/curso";
 </section>
 
 <style>
-  .grilla { display: grid; gap: var(--layout-block-gap); align-items: start; }
-  .temas { display: grid; gap: var(--space-24); list-style: none; margin: 0; padding: 0; }
-  .tema { display: flex; gap: var(--space-16); align-items: flex-start; }
-  /* Sello: una pequeña lámina de la suite botánica con el motivo del tema. */
-  .sello {
-    flex: none; display: grid; place-items: center; inline-size: 80px; block-size: 80px; padding: 0; overflow: hidden;
-    border-radius: var(--radius-md); background: var(--color-sand-50); box-shadow: inset 0 0 0 1px var(--color-sand-200);
+  /* Lista de temas: lámina pequeña a la izquierda y el texto al lado; dos columnas en pantallas grandes. */
+  .temas { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+  /* Cada tema en una tarjeta compacta y suave, del color de su acento. */
+  .tema {
+    display: flex; gap: var(--space-16); align-items: flex-start; padding: var(--space-16); border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--suave) 60%, var(--color-surface-card)); box-shadow: inset 0 0 0 1px var(--color-surface-card), 0 0 16px var(--color-petrol-100); /* borde claro con halo, como los sellos del sitio */
   }
-  .sello :global(.suite) { inline-size: 100%; block-size: 100%; object-fit: cover; }
-  .tema h3 { font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); font-weight: var(--font-weight-regular); margin-block: var(--space-4); }
-
-  /* Sin la tarjeta de la clase, los temas usan todo el ancho: dos columnas en pantallas grandes. */
+  .sello {
+    flex: none; display: block; inline-size: 5rem; block-size: 5rem; overflow: hidden; border-radius: var(--radius-md); padding: 0; background: none; box-shadow: none; /* sin borde ni fondo (anula el .sello global) */
+  }
+  /* La lámina trae aire alrededor: se acerca un poco para que el motivo se lea en pequeño. */
+  .sello :global(.lamina) { display: block; inline-size: 100%; block-size: 100%; scale: 1.2; translate: 0 -4%; }
+  .petroleo { --suave: var(--color-petrol-50); --borde: var(--color-petrol-200); }
+  .terracota { --suave: var(--color-terracota-50); --borde: var(--color-terracota-200); }
+  .ambar { --suave: var(--color-amber-50); --borde: var(--color-amber-200); }
+  .verde { --suave: var(--color-green-50); --borde: var(--color-green-100); }
+  .tema h3 { margin-block: var(--space-4); font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); font-weight: var(--font-weight-regular); }
   @media (min-width: 1024px) {
-    .temas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-32) var(--grid-gutter); padding-block-start: var(--space-16); }
+    .temas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--grid-gutter); padding-block-start: var(--space-16); }
   }
 </style>

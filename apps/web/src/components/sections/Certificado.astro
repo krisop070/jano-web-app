@@ -1,68 +1,113 @@
 ---
 // Certificado de participación (#certificado): muestra ilustrativa dibujada en SVG.
 // Papel con grano, greca del logo en el borde, sello de loto y firma. Colores y fuentes del sistema.
-import Icon from "../ui/Icon.astro";
-import PlantaViva from "../ui/PlantaViva.astro";
 import HojasCayendo from "../ui/HojasCayendo.astro";
 import CertificadoSvg from "../ui/CertificadoSvg.astro";
 import { curso } from "../../content/curso";
 
 ---
 <section id="certificado" class="seccion" aria-labelledby="certificado-titulo">
-  <HojasCayendo />
-  <span class="adorno izq" aria-hidden="true"><PlantaViva pieza="hoja" ancho={420} giro={5} prof={1} dur={10} retraso={2} sizes="12rem" /></span>
-  <div class="container grilla">
-    <div class="texto">
-      <header class="encabezado" data-revelar>
+  <div class="container">
+    <div class="noche">
+      <HojasCayendo />
+      <header class="encabezado encabezado-centro" data-revelar>
         <p class="eyebrow">Certificación</p>
         <h2 id="certificado-titulo">Al terminar, te llevás tu certificado</h2>
-        <p class="bajada-cert">Al completar el curso recibís un certificado de participación de Jano.</p>
       </header>
-      <ul class="puntos" data-revelar style="--i: 1">
-        <li><Icon nombre="check" tamano="md" /> Con tu nombre y el del curso</li>
-        <li><Icon nombre="check" tamano="md" /> Firmado por la dirección de Jano</li>
-        <li><Icon nombre="check" tamano="md" /> Incluido en cualquier horario</li>
-      </ul>
-      <p class="nota">Diseño ilustrativo.</p>
-    </div>
 
-    <figure class="escena" data-revelar style="--i: 2">
-      <div class="hoja-detras" aria-hidden="true"></div>
-      <CertificadoSvg />
-    </figure>
+      <figure class="escena" data-revelar style="--i: 1">
+        <div class="hoja-detras" aria-hidden="true"></div>
+        <CertificadoSvg />
+      </figure>
+
+      <div class="personalizar" data-revelar style="--i: 2">
+        <label for="cert-nombre">Probá con tu nombre</label>
+        <input id="cert-nombre" type="text" autocomplete="name" maxlength="40" placeholder="Escribí tu nombre" data-cert-entrada />
+      </div>
+
+    </div>
   </div>
 </section>
 
+<script>
+  // El nombre del certificado de muestra: el que la persona escribe aquí o, si ya se inscribió, el del formulario.
+  // Solo se usa en pantalla (queda guardado en su navegador); no se envía a ninguna parte.
+  const GENERICO = "Tu nombre aquí";
+  function pintarNombre(nombre: string) {
+    const texto = document.querySelector<SVGTextElement>("#certificado [data-cert-nombre]");
+    if (!texto) return;
+    texto.textContent = nombre.trim() || GENERICO;
+    // Nombres largos: se achica la letra para que no se salga de la línea.
+    texto.setAttribute("font-size", "56");
+    const ancho = texto.getComputedTextLength();
+    if (ancho > 520) texto.setAttribute("font-size", String(Math.floor((56 * 520) / ancho)));
+  }
+  function prepararCertificado() {
+    const entrada = document.querySelector<HTMLInputElement>("[data-cert-entrada]");
+    if (!entrada) return;
+    let guardado = "";
+    try { guardado = localStorage.getItem("jano:nombre") ?? ""; } catch { /* sin almacenamiento */ }
+    entrada.value = guardado;
+    pintarNombre(guardado);
+    document.fonts?.ready.then(() => pintarNombre(entrada.value));
+    entrada.addEventListener("input", () => {
+      pintarNombre(entrada.value);
+      try { localStorage.setItem("jano:nombre", entrada.value.trim()); } catch { /* sin almacenamiento */ }
+    });
+  }
+  document.addEventListener("astro:page-load", prepararCertificado);
+  document.addEventListener("jano:nombre", (e) => {
+    const nombre = (e as CustomEvent<string>).detail;
+    const entrada = document.querySelector<HTMLInputElement>("[data-cert-entrada]");
+    if (entrada) entrada.value = nombre;
+    pintarNombre(nombre);
+  });
+</script>
+
 <style>
   #certificado { position: relative; }
-  /* Líneas parejas; mismo tamaño que las demás bajadas de sección. */
-  .encabezado .bajada-cert { text-wrap: balance; }
-  .grilla { display: grid; gap: var(--layout-block-gap); align-items: center; }
-  .puntos { display: grid; gap: var(--space-12); list-style: none; margin: 0; padding: 0; }
-  .puntos li { display: flex; align-items: center; gap: var(--space-12); }
-  .puntos :global(.icono) { color: var(--color-text-success); }
-  .nota { margin-block-start: var(--space-16); color: var(--color-text-secondary); font-size: var(--font-size-caption); line-height: var(--line-height-caption); }
+  /* Bloque petróleo: sobrio, para que el certificado claro resalte y se sienta un documento serio. */
+  .noche {
+    position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-32);
+    padding: var(--space-48) var(--space-16) var(--space-32); border-radius: var(--radius-card); background: var(--gradient-noche); color: var(--color-text-inverse); box-shadow: var(--shadow-card);
+  }
+  .noche .encabezado { margin: 0; }
+  .noche h2 { color: var(--color-text-inverse); }
+  /* Escritorio: el título entra en una sola línea. */
+  @media (min-width: 1024px) { .noche .encabezado { max-inline-size: none; } .noche h2 { max-inline-size: none; white-space: nowrap; } }
+  .noche .eyebrow { color: var(--color-sand-300); }
 
-  .escena { position: relative; margin: 0; padding: var(--space-16); }
+  .escena { position: relative; margin: 0; inline-size: min(100%, 44rem); }
+  .escena::before { content: ""; position: absolute; inset: -12% -6%; z-index: -1; background: radial-gradient(closest-side, color-mix(in srgb, var(--color-sand-300) 28%, transparent), transparent); }
   .escena :global(.certificado) {
-    position: relative; display: block; width: 100%; height: auto;
-    border-radius: var(--radius-xs);
-    box-shadow: var(--shadow-raised);
-    transform: rotate(-1.5deg);
-    transition: transform var(--duration-slower) var(--easing-gentle);
+    position: relative; display: block; width: 100%; height: auto; border-radius: var(--radius-xs); box-shadow: var(--shadow-overlay);
   }
   .hoja-detras {
-    position: absolute; inset: var(--space-24) var(--space-8) var(--space-8) var(--space-24);
-    border-radius: var(--radius-xs);
-    background: var(--color-sand-100); box-shadow: var(--shadow-card);
-    transform: rotate(3deg);
+    position: absolute; inset: var(--space-8) var(--space-4) calc(var(--space-8) * -1) var(--space-12); border-radius: var(--radius-xs);
+    background: var(--color-sand-200); transform: rotate(2deg); opacity: .85;
   }
-  .escena:hover :global(.certificado) { transform: rotate(0deg) scale(1.01); }
+  /* Entrega: el certificado sube ladeado y se endereza. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js-revelar) .escena[data-revelar] { opacity: 0; transform: translateY(var(--space-64)) rotate(-4deg); transition: transform calc(var(--duration-slower) * 2.5) var(--easing-enter), opacity calc(var(--duration-slower) * 2.5) ease-in; }
+    :global(.js-revelar) .escena[data-revelar]:global(.visible) { opacity: 1; transform: none; }
+  }
 
-  @media (prefers-reduced-motion: reduce) { .escena:hover :global(.certificado) { transform: rotate(-1.5deg); } }
-  @media (min-width: 1024px) {
-    .grilla { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gutter); }
-    .texto { grid-column: 1 / span 5; }
-    .escena { grid-column: 7 / span 6; }
+  .personalizar { display: grid; gap: var(--space-8); inline-size: min(100%, 22rem); text-align: center; }
+  .personalizar label { font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); letter-spacing: var(--tracking-label-eyebrow); text-transform: uppercase; color: var(--color-sand-300); }
+  .personalizar input {
+    inline-size: 100%; min-block-size: var(--touch-min); padding: var(--space-8) var(--space-16); text-align: center; font: inherit; font-size: var(--font-size-body-default);
+    color: var(--color-text-inverse); background: color-mix(in srgb, var(--color-text-inverse) 8%, transparent);
+    border: var(--border-width-default) solid color-mix(in srgb, var(--color-sand-300) 45%, transparent); border-radius: var(--radius-input);
+  }
+  .personalizar input::placeholder { color: color-mix(in srgb, var(--color-text-inverse) 55%, transparent); }
+  .personalizar input:focus-visible { outline: none; border-color: var(--color-sand-300); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sand-300) 25%, transparent); }
+
+
+  /* Las hojas que caen, en arena clara para que se vean sobre el petróleo. */
+  .noche :global(.hojas-cayendo) { mix-blend-mode: normal; z-index: -1; }
+  .noche :global(.cae) { fill: var(--color-sand-300); opacity: .16; }
+
+  @media (min-width: 768px) {
+    .noche { padding: var(--space-64) var(--space-48) var(--space-48); }
   }
 </style>

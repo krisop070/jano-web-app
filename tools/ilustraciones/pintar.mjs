@@ -12,7 +12,10 @@ const args = process.argv.slice(2);
 const i = args.indexOf("--salida");
 const salida = i >= 0 ? resolve(args.splice(i, 2)[1]) : resolve(aqui, "../../apps/web/src/assets/fondos");
 const nombres = args.length ? args : readdirSync(join(aqui, "laminas")).filter((f) => f.endsWith(".js")).map((f) => f.slice(0, -3));
-const pinceles = readFileSync(join(aqui, "pinceles.js"), "utf8");
+// Colores del sistema de diseño disponibles en las láminas como T["petrol-700"] ("r,g,b").
+const tokens = Object.fromEntries([...readFileSync(resolve(aqui, "../../packages/design-tokens/tokens.css"), "utf8").matchAll(/--color-([a-z]+-\d+):\s*#([0-9a-fA-F]{6})\b/g)]
+  .map(([, nombre, hex]) => [nombre, [0, 2, 4].map((k) => parseInt(hex.slice(k, k + 2), 16)).join(",")]));
+const pinceles = `const T = ${JSON.stringify(tokens)};\n` + readFileSync(join(aqui, "pinceles.js"), "utf8");
 
 const perfil = mkdtempSync(join(tmpdir(), "jano-laminas-"));
 const chrome = spawn(process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",

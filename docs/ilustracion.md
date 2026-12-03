@@ -13,6 +13,12 @@ En Figma: UI kit › Styles & Foundations › **Ilustración aguada** (nodo `132
 | `aire` | Bajar el ritmo | Polaroid "Te relajás" (flota apenas) | `ui/Aire.astro` |
 | `idea` | Una idea que crece (bombilla con brote) | Polaroid "Tu clase" | `ui/Idea.astro` |
 | `gente` | Conversación y lazos | Polaroid "Gente con quien conectar" | `ui/Gente.astro` |
+| `espejo` | Conocerse (petróleo) | Qué se estudia (sello de 5rem), tema 1 | `sections/Clase.astro` |
+| `tazas` | Convivir (terracota) | Qué se estudia (sello de 5rem), tema 2 | `sections/Clase.astro` |
+| `lampara` | Sabiduría de muchas culturas (ámbar) | Qué se estudia (sello de 5rem), tema 3 | `sections/Clase.astro` |
+| `brujula` | Vivir con sentido (verde) | Qué se estudia (sello de 5rem), tema 4 | `sections/Clase.astro` |
+| `mesa` | Mesa de estudio (estilo suite) | Sin usar | — |
+| `puerta` | Puerta entreabierta (estilo suite) | Sin usar | — |
 
 Archivos: `apps/web/src/assets/fondos/<nombre>.webp` (900×900, fondo transparente).
 
@@ -38,6 +44,19 @@ Son de la ilustración, no de la interfaz: no son tokens.
 | `LUZ` | 176 188 178 | Luces y superficies |
 | `ARENA` | 208 190 168 | Acento cálido |
 | `GRIS` | 170 170 164 | Arcos del fondo |
+
+## Variante con acento
+
+Cuando una serie necesita distinguir temas (como "Qué se estudia"), cada lámina usa un color de acento
+(petróleo `62 118 134`, terracota `184 112 90`, ámbar `198 152 78`, verde `92 140 108`) en el sujeto, junto a arena y salvia.
+Los **arcos del fondo** van en un tinte muy claro del acento (casi gris, alfa 0,06): con el color saturado se ven pesados.
+
+## Variante "suite clásico-botánica"
+
+Como las láminas de `assets/suite` (p. ej. `columna`): filete dorado en arco, panel claro detrás, disco terracota
+descentrado, objeto con volumen (piedra, madera) y ramas de hoja petróleo con nervio claro. Colores plenos y grano fino.
+Los colores salen **siempre de los tokens**: en las láminas están en `T["familia-tono"]` (p. ej. `T["petrol-700"]`),
+que `pintar.mjs` lee de `tokens.css`. Ejemplo: `tools/ilustraciones/laminas/mesa.js`.
 
 ## Cómo se pinta
 

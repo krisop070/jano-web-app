@@ -159,7 +159,7 @@ export const elCurso = {
     { lineas: ["Acá se piensa en compañía y se forman lazos", "Conocerás personas afines a temas relacionados con la filosofía, cultura y voluntariado."], rotulo: "Gente con quien conectar", deco: "gente", boceto: "sede", formato: "horizontal",
       imagen: fotoAbrazo, alt: "Dos personas se abrazan sonriendo durante un encuentro en Jano." },
   ] as Momento[],
-  cierre: { titulo: "Una vez por semana, en Los Robles.", detalle: "Con material de apoyo en cada módulo." },
+  cierre: { titulo: "Una vez por semana, en Los Robles, Managua.", detalle: "Con material de apoyo en cada módulo." },
 };
 
 export const ademas = {
@@ -209,12 +209,6 @@ export const proceso = [
   { icono: "whatsapp", titulo: "Déjanos tus datos", texto: "Completás un formulario corto o nos escribís por WhatsApp." },
   { icono: "check", titulo: "Confirmamos tu cupo", texto: "El equipo de Jano te contacta para confirmar tu espacio y la matrícula." },
   { icono: "map-pin", titulo: "Tu primera clase", texto: "Llegás a la sede en Los Robles y empezás desde cero." },
-] as const;
-
-export const tranquilidad = [
-  { icono: "check", titulo: "Sin conocimientos previos", texto: "No necesitás haber leído ni estudiado filosofía." },
-  { icono: "users", titulo: "Participación libre", texto: "Clubes y charlas son opcionales, nunca un requisito." },
-  { icono: "map-pin", titulo: "Sede accesible", texto: "Presencial en el sector Los Robles, Managua." },
 ] as const;
 
 export const preguntas = [

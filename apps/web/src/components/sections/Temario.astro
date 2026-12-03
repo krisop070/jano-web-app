@@ -8,9 +8,58 @@ import { temario } from "../../content/curso";
 
 // El meandro del medallón del hero, aquí como aro del sello.
 const anillo = meandro(34, 236, 204);
+// Elementos que se desprenden del sendero: hojas, viento y pequeños símbolos de los temas de cada etapa.
+// Trazos en un lienzo de 16×16; `lleno` se rellena, el resto va en línea fina.
+const hojita = { d: "M8 14 C13 11 12 5 8 2 C4 5 3 11 8 14 Z", lleno: true };
+const viento = { d: "M1 10 C5 6 9 13 12 8 C14 5 12 3 11 5", lleno: false };
+const motivos: Record<string, { d: string; lleno: boolean }[]> = {
+  // conocerse: cosmos, loto, montaña del Tíbet, lámpara de la India, rueda budista
+  petroleo: [
+    { d: "M8 2 L9.4 6.6 L14 8 L9.4 9.4 L8 14 L6.6 9.4 L2 8 L6.6 6.6 Z", lleno: true },
+    { d: "M8 12 C5 10 5 6 8 3 C11 6 11 10 8 12 M8 12 C4 13 2 10 2 7 C5 7 7 9 8 12 M8 12 C12 13 14 10 14 7 C11 7 9 9 8 12", lleno: false },
+    { d: "M1 13 L6 4 L9 9 L11 6 L15 13 Z", lleno: false },
+    { d: "M3 10 C5 14 11 14 13 10 Z M8 8 C6 6 8 4 8 2 C10 4 10 6 8 8", lleno: false },
+    { d: "M8 2 A6 6 0 1 0 8.01 2 M8 2 V14 M2 8 H14", lleno: false },
+  ],
+  // el cambio: columna, pirámide, sol, laurel, caverna
+  terracota: [
+    { d: "M4 3 H12 M5 5 H11 M6 5 V12 M8 5 V12 M10 5 V12 M4 13 H12", lleno: false },
+    { d: "M8 3 L14 13 H2 Z M8 3 L10 13", lleno: false },
+    { d: "M8 5 A3 3 0 1 0 8.01 5 M8 1 V3 M8 13 V15 M1 8 H3 M13 8 H15 M3 3 L4.5 4.5 M11.5 11.5 L13 13 M13 3 L11.5 4.5 M4.5 11.5 L3 13", lleno: false },
+    { d: "M3 14 C7 11 10 7 13 2 M6 11 C4 11 3 9 3 8 C5 8 6 9 6 11 M9 8 C9 6 10 5 12 5 C12 7 11 8 9 8", lleno: false },
+    { d: "M2 13 V9 C2 5 5 3 8 3 C11 3 14 5 14 9 V13", lleno: false },
+  ],
+  // el futuro: reloj de arena, infinito de los ciclos, luna, ave de la libertad, pergamino
+  ambar: [
+    { d: "M4 2 H12 M4 14 H12 M5 2 C5 6 11 10 11 14 M11 2 C11 6 5 10 5 14", lleno: false },
+    { d: "M8 8 C6 4 1 5 2 8 C1 11 6 12 8 8 C10 4 15 5 14 8 C15 11 10 12 8 8", lleno: false },
+    { d: "M10 2 C5 3 3 8 5 11 C7 14 11 14 13 12 C8 12 6 6 10 2 Z", lleno: true },
+    { d: "M1 9 C4 5 7 6 8 9 C9 6 12 5 15 7", lleno: false },
+    { d: "M4 3 H13 V11 C13 14 9 14 9 12 H3 C3 14 6 14 7 13 M4 3 V12 M6 6 H11 M6 9 H11", lleno: false },
+  ],
+};
+// Azar con semilla: variado, pero igual en cada build.
+let semilla = 97;
+const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+const entre = (a: number, b: number) => Math.round(a + azar() * (b - a));
+const recientes: string[] = []; // para que no salgan dos iguales seguidos
+const elegir = (tono: string) => {
+  const opciones = [hojita, hojita, viento, ...motivos[tono]].filter((f) => !recientes.includes(f.d));
+  const forma = opciones[Math.floor(azar() * opciones.length)];
+  recientes.push(forma.d);
+  if (recientes.length > 3) recientes.shift();
+  return forma;
+};
+const soltar = (tono: string) => Array.from({ length: azar() < 0.55 ? 2 : 1 }, (_, k) => {
+  const forma = elegir(tono);
+  return {
+    ...forma,
+    estilo: `inset-inline-start: calc(100% + ${entre(2, 30)}px); inset-block-start: ${k ? entre(54, 70) : entre(24, 44)}%; --talla: ${entre(8, 13)}px; --t: ${entre(8, 14)}s; --d: -${entre(0, 140) / 10}s; --x: ${entre(-10, 18)}px; --y: ${entre(-22, 44)}px; --giro: ${entre(-150, 190)}deg; --op: ${entre(26, 44) / 100}`,
+  };
+});
 // Numeración corrida entre etapas.
 let n = 0;
-const etapas = temario.map((e) => ({ ...e, inicio: n + 1, temas: e.temas.map((titulo) => ({ titulo, numero: ++n })) }));
+const etapas = temario.map((e) => ({ ...e, inicio: n + 1, temas: e.temas.map((titulo) => ({ titulo, numero: ++n, sueltos: soltar(e.tono) })) }));
 ---
 <div class="temario" data-temario>
   <header class="temario-cab" data-revelar>
@@ -36,6 +85,10 @@ const etapas = temario.map((e) => ({ ...e, inicio: n + 1, temas: e.temas.map((ti
               <svg class="tramo" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                 <path d={t.numero % 2 ? "M0 22 C65 22 35 78 100 78" : "M0 78 C65 78 35 22 100 22"} />
               </svg>
+              <!-- Del sendero se desprenden hojitas, viento y símbolos de la etapa (decorativos, muy tenues). -->
+              {t.sueltos.map((el) => (
+                <svg class:list={["suelto", { lleno: el.lleno }]} viewBox="0 0 16 16" aria-hidden="true" focusable="false" style={el.estilo}><path d={el.d} /></svg>
+              ))}
             </li>
           ))}
         </ol>
@@ -68,13 +121,21 @@ const etapas = temario.map((e) => ({ ...e, inicio: n + 1, temas: e.temas.map((ti
       new ResizeObserver(estado).observe(pista);
 
       // Cada vez que se llega al temario, "jala" una vez hacia el lado y vuelve: muestra que se puede deslizar.
-      // Como máximo en 5 visitas. Se detiene apenas la persona toca el recorrido.
+      // Siempre, en cada visita. Solo se detiene si la persona desliza el recorrido hacia los lados o usa las flechas
+      // (bajar por la página con el dedo encima del temario no lo cancela).
       if (!suave || !("IntersectionObserver" in window)) return;
-      const VISITAS = 5, DURA = 1600;
-      let veces = 0;
+      const DURA = 1600;
       let animacion = 0, espera = 0, dentro = false;
       const detener = () => { clearTimeout(espera); cancelAnimationFrame(animacion); };
-      ["pointerdown", "wheel", "touchstart", "keydown"].forEach((ev) => bloque.addEventListener(ev, detener, { passive: true }));
+      let x0 = 0, y0 = 0;
+      pista.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      pista.addEventListener("touchmove", (e) => {
+        const dx = Math.abs(e.touches[0].clientX - x0), dy = Math.abs(e.touches[0].clientY - y0);
+        if (dx > 8 && dx > dy) detener();
+      }, { passive: true });
+      pista.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) detener(); }, { passive: true });
+      pista.addEventListener("keydown", detener);
+      botones.forEach((b) => b.addEventListener("click", detener));
       const jalar = () => {
         const base = pista.scrollLeft, resto = pista.scrollWidth - pista.clientWidth - base;
         const tramo = resto >= 120 ? 120 : -Math.min(120, base); // al final del recorrido, jala hacia atrás
@@ -87,12 +148,13 @@ const etapas = temario.map((e) => ({ ...e, inicio: n + 1, temas: e.temas.map((ti
         animacion = requestAnimationFrame(cuadro);
       };
       new IntersectionObserver(([e]) => {
-        if (e.intersectionRatio >= 0.7 && !dentro) {
+        if (e.intersectionRatio >= 0.5 && !dentro) {
           dentro = true;
-          if (veces < VISITAS) espera = window.setTimeout(() => { veces++; jalar(); }, 500);
+          detener();
+          espera = window.setTimeout(jalar, 500);
         }
         else if (!e.isIntersecting && dentro) { dentro = false; detener(); }
-      }, { threshold: [0, 0.7] }).observe(pista);
+      }, { threshold: [0, 0.5, 0.7] }).observe(pista);
     });
   }
   document.addEventListener("astro:page-load", prepararTemario);
@@ -149,6 +211,19 @@ const etapas = temario.map((e) => ({ ...e, inicio: n + 1, temas: e.temas.map((ti
   .tramo { position: absolute; inset-block: 0; inset-inline-start: 100%; inline-size: var(--space-40); block-size: 100%; overflow: visible; }
   .tramo path { fill: none; stroke: var(--tinta); stroke-width: 1.5; stroke-dasharray: 3 6; stroke-linecap: round; opacity: .55; vector-effect: non-scaling-stroke; }
   /* El sendero no se corta entre etapas: el último tema cruza el margen de su bloque y el espacio hasta el siguiente. */
+  /* Elementos sueltos sobre el camino: cada uno con su tamaño, rumbo y ritmo; nacen, flotan y se desvanecen. */
+  .suelto { position: absolute; inline-size: var(--talla); block-size: var(--talla); fill: none; stroke: var(--tinta); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; pointer-events: none; display: none; }
+  .suelto.lleno { fill: var(--tinta); stroke: none; }
+  .etapa:last-child .paso:last-child .suelto { visibility: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    .suelto { display: block; animation: desprender var(--t) ease-in-out var(--d) infinite; }
+  }
+  @keyframes desprender {
+    0% { opacity: 0; translate: 0 0; rotate: 0deg; scale: .7; }
+    20% { opacity: var(--op); scale: 1; }
+    60% { opacity: var(--op); }
+    85%, 100% { opacity: 0; translate: var(--x) var(--y); rotate: var(--giro); }
+  }
   .paso:last-child .tramo { inline-size: var(--space-80); }
   .etapa:last-child .paso:last-child .tramo { display: none; }
 

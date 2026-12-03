@@ -163,6 +163,7 @@ async function enviarEnLinea(form: HTMLFormElement) {
     cuerpo.hidden = true;
     exito.hidden = false;
     exito.focus();
+    recordarNombre(datos.nombre);
     registrarConversion(datos.horario);
   } catch {
     const aviso = document.createElement("p");
@@ -215,6 +216,7 @@ async function enviar(form: HTMLFormElement) {
     form.dataset.estado = "exito";
     p.exito.hidden = false;
     p.exito.focus();
+    recordarNombre(datos.nombre);
     registrarConversion(horarioEnviado);
   } catch {
     const aviso = document.createElement("p");
@@ -226,6 +228,12 @@ async function enviar(form: HTMLFormElement) {
     form.removeAttribute("aria-busy");
     p.enviar.disabled = false; p.enviar.textContent = textoOriginal;
   }
+}
+
+// El nombre queda en el navegador de la persona para mostrarlo en el certificado de muestra.
+function recordarNombre(nombre: string) {
+  try { localStorage.setItem("jano:nombre", nombre); } catch { /* sin almacenamiento: no pasa nada */ }
+  document.dispatchEvent(new CustomEvent("jano:nombre", { detail: nombre }));
 }
 
 // Conversión (métrica norte del PRD): el éxito ocurre en el modal, sin cambiar de página,

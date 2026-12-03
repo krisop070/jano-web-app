@@ -12,7 +12,7 @@ const c = (t: string) => `var(--color-${t})`;
 const petalos = [-56, -28, 0, 28, 56];
 ---
 <svg class="certificado" viewBox="0 0 1000 707" {...(decorativo ? { "aria-hidden": "true", focusable: "false" } : { role: "img", "aria-labelledby": `${p}-titulo ${p}-desc` })}>
-  {!decorativo && <title id={`${p}-titulo`}>Ejemplo de certificado de participación</title>}
+  {!decorativo && <title id={`${p}-titulo`}>Vista previa del certificado de participación</title>}
   {!decorativo && <desc id={`${p}-desc`}>Certificado de {escuela.nombre} a nombre de “Tu nombre aquí”, por completar el {curso.nombre}, con sello y firma de la dirección.</desc>}
   <defs>
     <radialGradient id={`${p}-papel`} cx="0.5" cy="0.45" r="0.75">
@@ -50,7 +50,7 @@ const petalos = [-56, -28, 0, 28, 56];
   <text x="500" y="268" text-anchor="middle" style={`fill:${c("neutral-600")};font-family:var(--font-family-reading);font-style:italic`} font-size="19">Se otorga a</text>
 
   <!-- Nombre -->
-  <text x="500" y="338" text-anchor="middle" style={`fill:${c("petrol-800")};font-family:var(--font-family-heading);font-style:italic`} font-size="56">Tu nombre aquí</text>
+  <text x="500" y="338" text-anchor="middle" style={`fill:${c("petrol-800")};font-family:var(--font-family-heading);font-style:italic`} font-size="56" data-cert-nombre>Tu nombre aquí</text>
   <line x1="290" y1="362" x2="710" y2="362" style={`stroke:${c("sand-400")}`} stroke-width="1.2" />
 
   <text x="500" y="408" text-anchor="middle" style={`fill:${c("neutral-700")};font-family:var(--font-family-reading)`} font-size="20">por haber completado el {curso.nombre}</text>
@@ -80,4 +80,22 @@ const petalos = [-56, -28, 0, 28, 56];
     fill="none" style={`stroke:${c("petrol-800")}`} stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
   <line x1="630" y1="562" x2="850" y2="562" style={`stroke:${c("neutral-500")}`} stroke-width="1" />
   <text x="740" y="586" text-anchor="middle" style={`fill:${c("neutral-600")};font-family:var(--font-family-body)`} font-size="12" letter-spacing="3">DIRECCIÓN · JANO</text>
+  <!-- Marca de vista previa: cruza todo el certificado (también el nombre), así sale en cualquier captura y no se puede recortar.
+       Dice "vista previa" (habla de esta imagen), no "sin validez": el certificado que se entrega sí vale. -->
+  <!-- Aclaración dentro del papel: viaja con cualquier captura. -->
+  <g text-anchor="middle" style={`fill:${c("terracota-700")};font-family:var(--font-family-reading);font-style:italic`} font-size="17">
+    <text x="500" y="468">Así se verá tu certificado.</text>
+    <text x="500" y="491">El oficial, firmado, lo recibís al completar el curso.</text>
+  </g>
+  <!-- Recortada al papel. -->
+  <svg x="0" y="0" width="1000" height="707" overflow="hidden" style="overflow:hidden">
+  <g style="pointer-events:none;font-family:var(--font-family-body);font-weight:600" text-anchor="middle">
+    <g transform="rotate(-24 500 353)" style={`fill:${c("terracota-600")}`}>
+      <text x="500" y="382" font-size="76" letter-spacing="14" opacity="0.2">VISTA PREVIA</text>
+      {[-215, -120, 140, 235].map((y) => (
+        <text x="500" y={353 + y} font-size="18" letter-spacing="5" opacity="0.2">{"VISTA PREVIA · EJEMPLO · ".repeat(3)}</text>
+      ))}
+    </g>
+  </g>
+  </svg>
 </svg>
