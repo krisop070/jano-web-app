@@ -107,6 +107,8 @@ import { curso } from "../../content/curso";
   .noche :global(.hojas-cayendo) { mix-blend-mode: normal; z-index: -1; }
   .noche :global(.cae) { fill: var(--color-sand-300); opacity: .16; }
 
+  /* Teléfono: de borde a borde, sin márgenes laterales. */
+  @media (max-width: 767px) { .noche { margin-inline: calc(var(--grid-margin) * -1); border-radius: 0; } }
   @media (min-width: 768px) {
     .noche { padding: var(--space-64) var(--space-48) var(--space-48); }
   }
