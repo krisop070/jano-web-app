@@ -77,10 +77,11 @@ const enlaces = [
     const actualizar = () => {
       const y = window.scrollY;
       header.classList.toggle("con-scroll", y > 12);
-      // Bajando (pasado el primer tramo) se esconde; subiendo, reaparece. Nunca con el menú abierto ni con el foco adentro.
+      // Bajando (pasado el primer tramo) se esconde; subiendo, reaparece. Nunca con el menú abierto ni con foco de teclado adentro
+      // (un toque en el interruptor navideño deja el foco en él y no debe impedir que se esconda).
       const delta = y - ultimoY;
       if (Math.abs(delta) > 6) {
-        const esconder = delta > 0 && y > 160 && !header.classList.contains("menu-abierto") && !header.contains(document.activeElement);
+        const esconder = delta > 0 && y > 160 && !header.classList.contains("menu-abierto") && !header.querySelector(":focus-visible");
         header.classList.toggle("oculto", esconder);
         // Las pestañas de sección suben al lugar del header cuando este se esconde.
         document.documentElement.classList.toggle("header-oculto", esconder);
