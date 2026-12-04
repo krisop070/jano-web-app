@@ -3,6 +3,7 @@
 // y ramas de laurel en las esquinas. Todo se mece con una brisa muy suave (respeta prefers-reduced-motion).
 import Button from "../ui/Button.astro";
 import Icon from "../ui/Icon.astro";
+import Adornos from "../ui/AdornosRama.astro";
 import BannerApertura from "../ui/BannerApertura.astro";
 import { enlaceWhatsApp } from "../../lib/whatsapp";
 import bifronte from "../../assets/jano-bifronte.png";
@@ -106,6 +107,9 @@ const cayendo = Array.from({ length: 9 }, (_, k) => {
     <div class="medallon">
       <svg class="anillo" viewBox="0 0 500 500"><path d={anillo} /></svg>
       <span class="cabeza" style={`--mascara: url(${bifronte.src})`}></span>
+      <!-- Modo navideño: una estrella corona el medallón. -->
+      <svg class="solo-navidad estrella-navidad" viewBox="0 0 16 16" focusable="false"><path d="M8 0 C8.8 5 11 7.2 16 8 C11 8.8 8.8 11 8 16 C7.2 11 5 8.8 0 8 C5 7.2 7.2 5 8 0 Z" /></svg>
+      <p class="solo-navidad saludo-medallon">✦ Felices fiestas. Jano mira lo que termina y lo que empieza.</p>
     </div>
 
     <!-- Laurel en las esquinas -->
@@ -133,6 +137,7 @@ const cayendo = Array.from({ length: 9 }, (_, k) => {
                 </g>
               </g>
             ))}
+            <Adornos hojas={r.hojas} />
           </g>
         ))}
       </g>
@@ -151,6 +156,7 @@ const cayendo = Array.from({ length: 9 }, (_, k) => {
                 </g>
               </g>
             ))}
+            <Adornos hojas={r.hojas} />
           </g>
         ))}
       </g>
@@ -158,6 +164,7 @@ const cayendo = Array.from({ length: 9 }, (_, k) => {
   </div>
 
   <div class="container texto">
+    <p class="solo-navidad saludo-navidad">✦ Felices fiestas. Jano mira lo que termina y lo que empieza.</p>
     <BannerApertura class="en-hero" style="--i: 0" />
     <h1 id="hero-titulo" style="--i: 1"><span class="linea">Filosofía para entender</span> <em class="linea">lo que vivís cada día</em></h1>
     <p class="lead" style="--i: 2">Clases presenciales para reflexionar sobre tus experiencias, mirar tus ideas desde otros ángulos y tomar mejores decisiones.</p>
@@ -268,6 +275,15 @@ const cayendo = Array.from({ length: 9 }, (_, k) => {
   }
   @keyframes aleteo { from { rotate: -3deg; } to { rotate: 3.5deg; } }
   @keyframes girar { to { rotate: 1turn; } }
+
+  /* ── Modo navideño ── */
+  .estrella-navidad { position: absolute; inset-inline-start: 50%; inset-block-start: -9%; inline-size: 18%; block-size: 18%; translate: -50% 0; fill: var(--color-amber-400); filter: drop-shadow(0 0 var(--space-8) var(--color-amber-300)); }
+  .saludo-navidad { margin: 0 0 var(--space-12); max-inline-size: 30ch; text-wrap: balance; font-family: var(--font-family-heading); font-style: italic; font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); color: var(--color-green-700); }
+
+  /* Escritorio: el saludo va debajo del medallón; en pantallas chicas, sobre el texto (ya queda bajo el medallón). */
+  .saludo-medallon { position: absolute; inset-block-start: calc(100% + var(--space-20)); inset-inline: calc(var(--space-32) * -1) var(--space-32); margin: 0; text-align: center; text-wrap: balance; font-family: var(--font-family-heading); font-style: italic; font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); color: var(--color-green-700); }
+  @media (max-width: 1199px) { :global(html[data-navidad]) .medallon .saludo-medallon { display: none; } }
+  @media (min-width: 1200px) { :global(html[data-navidad]) .texto .saludo-navidad { display: none; } }
 
   /* ── Texto ── */
   /* Ritmo vertical (8pt): cada separación la pone su elemento, no un gap uniforme. */

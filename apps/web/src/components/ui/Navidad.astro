@@ -1,0 +1,63 @@
+---
+// Modo navideño de Jano (se activa con el interruptor del header; apagado por defecto).
+// Fiel a la marca: guirnalda de olivo con luces cálidas y destellos dorados, solo con colores del sistema.
+// La guirnalda va en el borde superior del header; los destellos caen detrás de los clics. Todo es decorativo.
+const hoja = "M0 0 C4 -3 4 -9 0 -13 C-4 -9 -4 -3 0 0 Z";
+// Punto y ángulo sobre la curva del tramo (de 0,3 a 200,3 pasando por abajo).
+const punto = (t: number) => ({ x: 200 * t, y: 3 + 4 * 17 * t * (1 - t), a: (Math.atan2(4 * 17 * (1 - 2 * t), 200) * 180) / Math.PI });
+const hojas = Array.from({ length: 15 }, (_, k) => ({ ...punto((k + 0.5) / 15), lado: k % 2 ? 1 : -1 }));
+const luces = [0.2, 0.5, 0.8].map((t, k) => ({ ...punto(t), k }));
+let s = 53;
+const azar = () => (s = (s * 16807) % 2147483647) / 2147483647;
+const destellos = Array.from({ length: 22 }, () => ({
+  x: Math.round(azar() * 98), talla: Math.round(6 + azar() * 8), t: +(14 + azar() * 12).toFixed(1), d: +(-azar() * 26).toFixed(1), deriva: Math.round((azar() - 0.5) * 80),
+}));
+---
+<div class="navidad-guirnalda" aria-hidden="true">
+  {Array.from({ length: 26 }, (_, i) => (
+    <svg viewBox="0 0 200 36" focusable="false">
+      <path class="rama" d="M0 3 Q100 37 200 3" />
+      {hojas.map((h) => <path class="hoja" d={hoja} transform={`translate(${h.x} ${h.y}) rotate(${h.a + 90 + h.lado * 55})`} />)}
+      {luces.map((l) => (
+        <g transform={`translate(${l.x} ${l.y + 6})`}>
+          <circle class="halo" r="7" style={`--d: ${-((i * 3 + l.k) % 7) * 0.5}s`} />
+          <circle class:list={["luz", { baya: l.k === 1 }]} r="3" />
+        </g>
+      ))}
+    </svg>
+  ))}
+</div>
+<div class="navidad-destellos" aria-hidden="true">
+  {destellos.map((d) => (
+    <svg viewBox="0 0 16 16" focusable="false" style={`inset-inline-start:${d.x}%; --talla:${d.talla}px; --t:${d.t}s; --d:${d.d}s; --deriva:${d.deriva}px`}>
+      <path d="M8 0 C8.8 5 11 7.2 16 8 C11 8.8 8.8 11 8 16 C7.2 11 5 8.8 0 8 C5 7.2 7.2 5 8 0 Z" />
+    </svg>
+  ))}
+</div>
+
+<style is:global>
+  .navidad-guirnalda, .navidad-destellos, .solo-navidad { display: none; }
+  html[data-navidad] .navidad-guirnalda { display: flex; }
+  .navidad-guirnalda { position: absolute; inset-inline: 0; inset-block-start: 0; block-size: var(--space-20); /* en el borde superior, encima de todo */ overflow: hidden; pointer-events: none; justify-content: center; }
+  .header.oculto .navidad-guirnalda { opacity: 0; }
+  .navidad-guirnalda svg { flex: none; inline-size: 7rem; block-size: 100%; }
+  .navidad-guirnalda .rama { fill: none; stroke: var(--color-green-800); stroke-width: 1.5; }
+  .navidad-guirnalda .hoja { fill: var(--color-green-700); }
+  .navidad-guirnalda .luz { fill: var(--color-amber-300); }
+  .navidad-guirnalda .luz.baya { fill: var(--color-terracota-500); }
+  .navidad-guirnalda .halo { fill: var(--color-amber-300); opacity: .28; }
+
+
+  .navidad-destellos { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+  .navidad-destellos svg { position: absolute; inset-block-start: calc(var(--space-24) * -1); inline-size: var(--talla); block-size: var(--talla); fill: var(--color-amber-400); opacity: .5; }
+
+  html[data-navidad] .solo-navidad { display: block; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-navidad] .navidad-destellos { display: block; }
+    .navidad-destellos svg { animation: caer-destello var(--t) linear var(--d) infinite; }
+    .navidad-guirnalda .halo { animation: titilar 3.5s ease-in-out var(--d) infinite; }
+  }
+  @keyframes caer-destello { from { translate: 0 0; rotate: 0deg; } to { translate: var(--deriva) calc(100vh + var(--space-48)); rotate: 180deg; } }
+  @keyframes titilar { 50% { opacity: .08; } }
+</style>

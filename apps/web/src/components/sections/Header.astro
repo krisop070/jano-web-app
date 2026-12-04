@@ -6,6 +6,7 @@ import { Image } from "astro:assets";
 import logo from "../../assets/logo-jano.png";
 import Button from "../ui/Button.astro";
 import Icon from "../ui/Icon.astro";
+import Navidad from "../ui/Navidad.astro";
 
 // Con despliegue en subruta (GitHub Pages) los enlaces absolutos deben llevar el prefijo base.
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
@@ -31,6 +32,16 @@ const enlaces = [
       </nav>
     )}
     <div class="acciones">
+      <button class="interruptor-navidad" type="button" role="switch" aria-checked="false" data-navidad-switch>
+        <span class="sr-only">Modo navideño</span>
+        <span class="pista" aria-hidden="true">
+          <span class="perilla"><svg class="gorro" viewBox="0 0 16 16" focusable="false">
+            <path class="tela" d="M2.5 11.5 C3.5 6 7 2.5 10 3 C12.5 3.4 13.5 5.5 13.8 8 L11.6 7.4 C11.9 8.9 12.2 10.2 12.5 11.5 Z" />
+            <rect class="borde" x="1.5" y="10.8" width="12" height="3" rx="1.5" />
+            <circle class="pompon" cx="13.6" cy="8.6" r="1.9" />
+          </svg></span>
+        </span>
+      </button>
       <Button href={`${base}#horarios`} data-inscribir="General" class="cta">Quiero inscribirme</Button>
       {conNavegacion && (
         <button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal" data-menu-boton>
@@ -41,9 +52,24 @@ const enlaces = [
       )}
     </div>
   </div>
+  <Navidad />
 </header>
 
 <script>
+  // Interruptor del modo navideño: se recuerda en este navegador.
+  function iniciarNavidad() {
+    const boton = document.querySelector<HTMLButtonElement>("[data-navidad-switch]");
+    if (!boton) return;
+    const raiz = document.documentElement;
+    boton.setAttribute("aria-checked", String(raiz.hasAttribute("data-navidad")));
+    boton.addEventListener("click", () => {
+      const activo = raiz.toggleAttribute("data-navidad");
+      boton.setAttribute("aria-checked", String(activo));
+      try { localStorage.setItem("jano:navidad", activo ? "1" : "0"); } catch { /* sin almacenamiento */ }
+    });
+  }
+  document.addEventListener("astro:page-load", iniciarNavidad);
+
   function iniciarHeader() {
     const header = document.querySelector<HTMLElement>("[data-header]");
     if (!header) return;
@@ -120,6 +146,17 @@ const enlaces = [
 
   .acciones { display: flex; align-items: center; gap: var(--space-4); }
   .acciones :global(.cta) { min-height: 40px; padding: var(--space-8) var(--space-16); font-size: var(--font-size-label-default); }
+  .interruptor-navidad { display: grid; place-items: center; min-width: var(--touch-min); height: var(--touch-min); padding: 0; border: 0; background: none; cursor: pointer; }
+  .pista { display: block; inline-size: var(--space-40); block-size: var(--space-24); padding: var(--space-2); border-radius: var(--radius-full); background: var(--color-neutral-200); transition: background-color var(--duration-base) var(--easing-standard); }
+  .perilla { display: grid; place-items: center; inline-size: var(--space-20); block-size: var(--space-20); border-radius: var(--radius-full); background: var(--color-surface-card); box-shadow: var(--shadow-subtle); transition: translate var(--duration-base) var(--easing-gentle); }
+  .perilla .gorro { inline-size: var(--space-16); block-size: var(--space-16); }
+  /* Apagado: gorro gris; encendido: terracota con borde crema. */
+  .gorro .tela { fill: var(--color-neutral-400); }
+  .gorro .borde, .gorro .pompon { fill: var(--color-neutral-200); stroke: var(--color-neutral-400); stroke-width: .6; }
+  .interruptor-navidad[aria-checked="true"] .pista { background: var(--color-green-700); }
+  .interruptor-navidad[aria-checked="true"] .perilla { translate: var(--space-16) 0; }
+  .interruptor-navidad[aria-checked="true"] .gorro .tela { fill: var(--color-terracota-500); }
+  .interruptor-navidad[aria-checked="true"] .gorro .borde, .interruptor-navidad[aria-checked="true"] .gorro .pompon { fill: var(--color-neutral-0); stroke: var(--color-sand-300); }
   .menu-boton {
     display: grid; place-items: center; width: var(--touch-min); height: var(--touch-min);
     border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-text-primary); cursor: pointer;

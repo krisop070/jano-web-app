@@ -1,0 +1,42 @@
+---
+// Adornos navideños para las ramas del hero (solo con el modo navideño): luces encendidas con halo,
+// alternadas con esferas terracota y petróleo. Van dentro de cada rama, así se mecen con ella.
+interface Props { hojas: { x: number; y: number; t: number; d: number }[] }
+const { hojas } = Astro.props;
+const puntos = hojas.filter((_, k) => k % 2 === 1).map((h, k) => ({ ...h, tipo: ["luz", "terracota", "luz", "petroleo"][k % 4] }));
+---
+<g class="solo-navidad adornos">
+  {puntos.map((p) => (
+    <g transform={`translate(${p.x} ${p.y + 10})`}>
+      {p.tipo === "luz" ? (
+        <>
+          <circle class="halo" r="24" style={`--d:${p.d}s`} />
+          <circle class="bombilla" r="8" />
+        </>
+      ) : (
+        <>
+          <circle class="halo suave" r="20" style={`--d:${p.d}s`} />
+          <path class="hilo" d="M0 -14 V-9" />
+          <circle class:list={["esfera", p.tipo]} r="11" />
+          <circle class="brillo" cx="-3.5" cy="-4" r="3" />
+        </>
+      )}
+    </g>
+  ))}
+</g>
+
+<style is:global>
+  .adornos .halo { fill: var(--color-amber-300); opacity: .38; }
+  .adornos .halo.suave { opacity: .18; }
+  .adornos .bombilla { fill: var(--color-amber-200); stroke: var(--color-amber-400); stroke-width: 2; }
+  .adornos .esfera.terracota { fill: var(--color-terracota-500); }
+  .adornos .esfera.petroleo { fill: var(--color-petrol-600); }
+  .adornos .hilo { stroke: var(--color-amber-600); stroke-width: 2; }
+  .adornos .brillo { fill: var(--color-neutral-0); opacity: .65; }
+  @media (prefers-reduced-motion: no-preference) {
+    .adornos .halo { animation: encender 3.2s ease-in-out var(--d) infinite; }
+  }
+  @keyframes encender { 50% { opacity: .1; } }
+  /* Las ramas se ven un poco más presentes para lucir los adornos. */
+  html[data-navidad] .hero .ramas { opacity: .88; }
+</style>
