@@ -49,8 +49,8 @@ const redes = [
           : "Déjanos tu número y te avisamos apenas abra el próximo grupo."}
       </p>
       <div class="acciones">
-        <Button variante="whatsapp" tamano="grande" href={enlaceWhatsApp()} externo class="cta-wa">Escribir por WhatsApp</Button>
         <Button href={`${base}#horarios`} data-inscribir="General" tamano="grande" class="cta">{abre ? "Quiero inscribirme" : "Quiero que me avisen"}</Button>
+        <Button variante="whatsapp" tamano="grande" href={enlaceWhatsApp()} externo class="cta-wa">Escribir por WhatsApp</Button>
       </div>
     </div>
 
@@ -153,7 +153,7 @@ const redes = [
   .saludo-navidad { margin: 0; font-family: var(--font-family-heading); font-style: italic; color: var(--color-amber-300); }
   .invitacion em { font-style: italic; color: var(--color-sand-300); }
   .bajada { margin: 0; max-inline-size: 34rem; font-family: var(--font-family-reading); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); }
-  .acciones { display: flex; flex-wrap: wrap; gap: var(--space-12); }
+  .acciones { display: flex; flex-wrap: wrap; gap: var(--space-16); }
 
   /* Botones sobre fondo oscuro: el principal en arena, el secundario en contorno crema. */
   .acciones :global(.cta) { background: var(--color-sand-300); color: var(--color-neutral-900); box-shadow: 0 12px 24px color-mix(in srgb, var(--color-sand-300) 25%, transparent); }

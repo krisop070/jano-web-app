@@ -124,7 +124,7 @@ html { scroll-padding-top: calc(var(--alto-header) + var(--alto-tabs, 0px) + var
   main .accion-inscripcion .enlace { min-block-size: 3rem; }
   main .cierre-acciones { inline-size: 100%; }
   /* Más aire entre los botones y lo que tienen encima. */
-  main .accion-inscripcion, main .cierre-acciones, footer .cta:not(dialog *) { margin-block-start: var(--space-24) !important; }
+  main .accion-inscripcion, main .cierre-acciones { margin-block-start: var(--space-24) !important; }
   #hero .datos { margin-block-end: var(--space-48); }
 }
 

@@ -18,10 +18,10 @@ export const escuela = {
   direccionCorta: "Los Robles, Managua · Del MIFIC 1c al sur, costado derecho. Contiguo a la clínica Vida Saludable, Casa 25.",
   // La sede, separada en título y señas para que se lea de un vistazo (ficha del curso).
   sede: { titulo: "Sede Managua - Los Robles", senas: "Del MIFIC 1c al sur, costado derecho. Contiguo a la clínica Vida Saludable, Casa 25." },
-  atencion: "Lunes a viernes · 2:00 – 7:00 p. m. · Sábados · 8:00 a. m. – 12:00 m.",
+  atencion: "Lunes a viernes · 2:00 p. m. – 7:00 p. m. · Sábados · 8:00 a. m. – 12:00 m.",
   // El mismo horario de atención, separado por franja (pie de página).
   atencionDetalle: [
-    { dias: "Lunes a viernes", horas: "2:00 – 7:00 p. m." },
+    { dias: "Lunes a viernes", horas: "2:00 p. m. – 7:00 p. m." },
     { dias: "Sábados", horas: "8:00 a. m. – 12:00 m." },
   ],
   // "Cómo llegar": enlace del pin de la sede en Google Maps.
@@ -240,10 +240,6 @@ export const preguntas: { pregunta: string; respuesta: string; mapas?: boolean }
     pregunta: "¿Cómo llego a la sede?",
     respuesta: "¡Te esperamos! Estamos en Los Robles, Managua: del MIFIC 1 cuadra al sur, costado derecho, contiguo a la clínica Vida Saludable, casa 25.",
     mapas: true,
-  },
-  {
-    pregunta: "¿Cómo es una clase?",
-    respuesta: "Es presencial y una pausa en tu semana. Mientras empieza, podés conversar con quienes están, con un café o algo de la cafetería. Te vas con ideas nuevas y algo concreto que te sirve. No necesitás formación previa: empezás desde cero.",
   },
   {
     pregunta: "¿Qué pasa si falto a una clase?",

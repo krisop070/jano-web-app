@@ -62,3 +62,11 @@ Radio `--radius-superficie` (16 px). Clubes y charlas: foto a sangre arriba, sin
 
 ## Campos
 Etiqueta visible fuera de la caja, ayuda debajo, error en texto debajo del campo. WhatsApp con prefijo fijo `+505`.
+
+## Preguntas frecuentes (una sola fuente)
+
+La sección "Preguntas frecuentes" (`Confianza.astro`) y el panel del botón flotante (`PanelDudas.astro`) leen la misma lista: `preguntas` en `apps/web/src/content/curso.ts`.
+
+- Para agregar, quitar o cambiar una pregunta, editá solo esa lista. Se refleja en los dos lugares.
+- No escribas preguntas ni respuestas directamente en los componentes.
+- Con `mapas: true`, la respuesta suma los enlaces a Google Maps y Waze (`EnlacesMapas.astro`).
