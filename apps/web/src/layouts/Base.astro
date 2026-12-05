@@ -10,7 +10,6 @@ import "@fontsource-variable/dm-sans";
 import "@jano/design-tokens/tokens.css";
 import "@jano/design-tokens/base.css";
 import "../styles/jano.css";
-import "../styles/prueba-tipografia.css"; // prueba-tipografia
 import "../styles/estilo-referencia.css";
 
 interface Props {
@@ -28,10 +27,6 @@ const { title, description = "Escuela de Filosofía Jano Espacio Cultural", noin
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <title>{title}</title>
-    <!-- prueba-tipografia: Fraunces + Inter desde Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&display=swap" />
     <!-- Transiciones suaves entre páginas (fundido). Astro respeta prefers-reduced-motion. -->
     <ClientRouter fallback="none" />
     <!-- Activa el revelado al hacer scroll solo si hay JavaScript, antes de pintar: sin parpadeo. -->
