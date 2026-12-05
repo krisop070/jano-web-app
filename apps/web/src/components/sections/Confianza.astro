@@ -1,6 +1,7 @@
 ---
 // Preguntas frecuentes (#confianza / #preguntas), en una tarjeta.
 import Icon from "../ui/Icon.astro";
+import EnlacesMapas from "../ui/EnlacesMapas.astro";
 import PlantaViva from "../ui/PlantaViva.astro";
 import { preguntas } from "../../content/curso";
 ---
@@ -16,7 +17,7 @@ import { preguntas } from "../../content/curso";
             <span>{p.pregunta}</span>
             <Icon nombre="plus" tamano="md" class="signo" />
           </summary>
-          <p class="lectura">{p.respuesta}</p>
+          <p class="lectura">{p.respuesta}{p.mapas && <> <EnlacesMapas /></>}</p>
         </details>
       ))}
     </div>

@@ -226,10 +226,11 @@ export const proceso = [
   { icono: "map-pin", titulo: "Tu primera clase", texto: "Llegás a la sede en Los Robles y empezás desde cero." },
 ] as const;
 
-export const preguntas = [
+// `mapas`: agrega después de la respuesta los enlaces a Google Maps y Waze.
+export const preguntas: { pregunta: string; respuesta: string; mapas?: boolean }[] = [
   {
     pregunta: "¿Cómo se paga?",
-    respuesta: "Pagás la matrícula al confirmar tu cupo y luego una mensualidad. Te contamos las formas de pago cuando te escribamos.",
+    respuesta: "Podés pagar en efectivo, por transferencia o con tarjeta de crédito. Tu inscripción queda confirmada cuando pagás la matrícula y el primer mes.",
   },
   {
     pregunta: "¿Puedo pagar en dólares?",
@@ -237,15 +238,20 @@ export const preguntas = [
   },
   {
     pregunta: "¿Cómo llego a la sede?",
-    respuesta: "Estamos en el sector Los Robles, cerca de rutas de transporte. Al confirmar tu cupo te enviamos la ubicación exacta por WhatsApp.",
+    respuesta: "¡Te esperamos! Estamos en Los Robles, Managua: del MIFIC 1 cuadra al sur, costado derecho, contiguo a la clínica Vida Saludable, casa 25.",
+    mapas: true,
   },
   {
     pregunta: "¿Cómo es una clase?",
-    respuesta: "Un tema de la vida cotidiana, una idea para pensarlo y una conversación en ronda. Participás si querés: no hay exámenes.",
+    respuesta: "Es presencial y una pausa en tu semana. Mientras empieza, podés conversar con quienes están, con un café o algo de la cafetería. Te vas con ideas nuevas y algo concreto que te sirve. No necesitás formación previa: empezás desde cero.",
   },
   {
-    pregunta: "¿Qué pasa si falto?",
-    respuesta: "Podés ponerte al día con el grupo. Avisanos por WhatsApp y te contamos qué se vio.",
+    pregunta: "¿Qué pasa si falto a una clase?",
+    respuesta: "¡No te preocupés! Tu instructor con gusto te ayuda a ponerte al día: pueden coordinar una reposición o te comparte un resumen de lo que se vio.",
+  },
+  {
+    pregunta: "¿Quiénes son los instructores?",
+    respuesta: "Quienes enseñan en Jano salieron de nuestras propias aulas: estudiaron la filosofía, la vivieron en la comunidad y recibieron formación para enseñarla. Conocen la experiencia desde el lugar donde vos empezás.",
   },
 ];
 

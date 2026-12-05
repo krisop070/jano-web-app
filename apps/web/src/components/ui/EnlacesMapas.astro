@@ -1,0 +1,10 @@
+---
+// "Si te ayuda, podés ver la ubicación en Google Maps o Waze": enlaces de texto dentro de una respuesta.
+import { escuela } from "../../content/curso";
+---
+<span>Si te ayuda, podés ver la ubicación en <a href={escuela.mapa} target="_blank" rel="noopener">Google Maps<span class="sr-only"> (se abre en otra pestaña)</span></a> o <a href={escuela.waze} target="_blank" rel="noopener">Waze<span class="sr-only"> (se abre en otra pestaña)</span></a>.</span>
+
+<style>
+  /* Mismo trato que "Ver ubicación" en la ficha: área táctil amplia sin mover el texto. */
+  a { display: inline-block; padding-block: var(--space-12); margin-block: calc(var(--space-12) * -1); color: var(--color-text-link); font-weight: var(--font-weight-medium); text-underline-offset: 3px; }
+</style>

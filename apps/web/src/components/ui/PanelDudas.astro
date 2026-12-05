@@ -3,6 +3,7 @@
 // Tarjeta flotante con márgenes laterales, justo encima del botón (móvil y escritorio). No bloquea la página (<dialog>.show).
 // Las preguntas salen de la misma fuente que la sección Confianza (`preguntas` en content/curso.ts).
 import Icon from "./Icon.astro";
+import EnlacesMapas from "./EnlacesMapas.astro";
 import { preguntas } from "../../content/curso";
 import { enlaceWhatsApp } from "../../lib/whatsapp";
 ---
@@ -32,7 +33,7 @@ import { enlaceWhatsApp } from "../../lib/whatsapp";
             <span>{p.pregunta}</span>
             <Icon nombre="plus" tamano="md" class="signo" />
           </summary>
-          <p class="lectura">{p.respuesta}</p>
+          <p class="lectura">{p.respuesta}{p.mapas && <> <EnlacesMapas /></>}</p>
         </details>
       ))}
     </div>
