@@ -61,6 +61,9 @@ function ir(form: HTMLFormElement, k: number, enfocar = true) {
   });
   p.segmentos.forEach((s, j) => { s.classList.toggle("actual", j === k); s.classList.toggle("hecho", j < k); });
   p.progresoTexto.textContent = `Paso ${k + 1} de ${TOTAL}`;
+  form.style.setProperty("--avance", String(k / TOTAL));
+  const porcentaje = form.querySelector("[data-porcentaje]");
+  if (porcentaje) porcentaje.textContent = `${Math.round((k / TOTAL) * 100)}%`;
   p.atras.hidden = k === 0;
   p.siguiente.hidden = k === TOTAL - 1;
   p.enviar.hidden = k !== TOTAL - 1;
@@ -253,6 +256,17 @@ function registrarConversion(horario: string) {
   document.dispatchEvent(new CustomEvent("jano:inscripcion", { detail: { horario, ruta } }));
 }
 
+// En escritorio no hay modal: se va a "Horarios e inversión", donde está el formulario junto a la ficha.
+function irAHorarios() {
+  const seccion = document.getElementById("horarios");
+  if (!seccion || !window.matchMedia("(min-width: 1024px)").matches) return false;
+  const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  seccion.scrollIntoView({ behavior: reducir ? "auto" : "smooth", block: "start" });
+  // El foco acompaña al desplazamiento: queda listo para escribir el nombre.
+  seccion.querySelector<HTMLInputElement>('[data-form-inline] input[name="nombre"]')?.focus({ preventScroll: true });
+  return true;
+}
+
 // `paso` = 2 abre directo en "Tus datos" (para quien ya decidió inscribirse desde la ficha de Horarios e inversión).
 function abrirModal(paso = 1) {
   const modal = document.querySelector<HTMLDialogElement>("dialog[data-modal]");
@@ -282,6 +296,7 @@ if (!(window as unknown as { __janoInscripcion?: boolean }).__janoInscripcion) {
     const objetivo = e.target as HTMLElement;
     const disparador = objetivo.closest<HTMLElement>("[data-inscribir]");
     if (disparador && typeof HTMLDialogElement === "function") {
+      if (irAHorarios()) { e.preventDefault(); return; }
       if (abrirModal(Number(disparador.dataset.inscribirPaso) || 1)) e.preventDefault();
       return;
     }

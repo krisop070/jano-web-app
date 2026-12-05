@@ -1,0 +1,77 @@
+/* Formulario de inscripción (modal) copiado de https://tape-manage-51411959.figma.site/.
+   Para quitarlo: borrar este archivo y su import en layouts/Base.astro. Colores con tokens. */
+.modal[data-modal] { --ref-teal: var(--color-petrol-600); }
+
+/* Cabecera: logo · barra fina · porcentaje */
+.modal[data-modal] .cab { padding: var(--space-16) var(--space-12) var(--space-12) var(--space-20); gap: var(--space-12); }
+.modal[data-modal] .cab-logo { inline-size: 4.75rem !important; }
+.modal[data-modal] .barra-avance { block-size: 6px; background: color-mix(in srgb, var(--color-sand-200) 55%, var(--color-neutral-100)); }
+.modal[data-modal] .barra-avance span { background: linear-gradient(90deg, var(--ref-teal), var(--color-sand-300)); }
+.modal[data-modal] .porcentaje { font-size: .875rem; }
+.modal[data-modal] .cerrar { background: transparent; color: var(--color-text-secondary); }
+
+/* Rótulo, título y bajada */
+.modal[data-modal] .cuerpo { padding-inline: var(--space-20); }
+.modal[data-modal] .rotulo-paso { font-size: .75rem; font-weight: 600; letter-spacing: .22em; color: var(--ref-teal); }
+.modal[data-modal] .rotulo-paso span { color: var(--color-neutral-400); }
+.modal[data-modal] .ficha-cabecera h2 { font-family: var(--font-family-heading); font-size: 1.75rem !important; line-height: 1.18 !important; font-weight: 500 !important; color: var(--color-neutral-900); }
+.modal[data-modal] .ficha-cabecera .bajada { font-size: .9375rem !important; color: var(--color-neutral-500); }
+
+/* Cada campo lleva su etiqueta fuera de la caja. */
+.modal[data-modal] .paso[data-paso="1"] { gap: var(--space-20); }
+.modal[data-modal] .paso[data-paso="1"] .ayuda, .modal[data-modal] .paso[data-paso="1"] .error { font-size: .75rem !important; }
+.modal[data-modal] .paso[data-paso="1"] .privacidad { text-align: center; font-size: .75rem !important; color: var(--color-neutral-500); margin-block-start: var(--space-4); }
+
+/* Barra inferior: "Atrás" gris a la izquierda y píldora a la derecha. */
+.modal[data-modal] .pie { flex-wrap: nowrap; padding: var(--space-16) var(--space-20) max(var(--space-24), env(safe-area-inset-bottom)); }
+.modal[data-modal] .asistente:not([data-estado="exito"]) .eco { display: none; }
+.modal[data-modal] .atras { font-size: .9375rem; color: var(--color-neutral-500); }
+.modal[data-modal] .asistente:not([data-estado="exito"]) .pie > .boton { flex: 0 0 auto; margin-inline-start: auto; }
+.modal[data-modal] .asistente[data-estado="exito"] .pie { flex-wrap: wrap; }
+
+/* El sobre va de fondo, muy tenue, como el pergamino del paso 2. */
+.modal[data-modal] .exito-cab { position: relative; isolation: isolate; grid-template-columns: minmax(0, 1fr); }
+.modal[data-modal] .exito .exito-lamina {
+  position: absolute; z-index: -1; inset-inline-end: calc(var(--space-16) * -1); inset-block-start: calc(var(--space-16) * -1); inline-size: 10rem; opacity: .18; animation: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 65%, transparent); mask-image: radial-gradient(closest-side, #000 65%, transparent);
+}
+
+/* Caja del input como las filas de la referencia: borde fino cálido, fondo casi blanco, sin sombra. */
+.modal[data-modal] { --ref-borde: color-mix(in srgb, var(--color-terracota-100) 35%, var(--color-neutral-200)); }
+.modal[data-modal] .paso[data-paso="1"] .campo input[type="text"], .modal[data-modal] .paso[data-paso="1"] .campo .telefono {
+  min-block-size: 3.25rem !important; border: 1px solid var(--ref-borde) !important; border-radius: 1rem !important;
+  background: color-mix(in srgb, var(--color-surface-card) 75%, transparent) !important; box-shadow: none !important; overflow: hidden;
+}
+.modal[data-modal] .paso[data-paso="1"] .campo input[type="text"] { padding-inline: var(--space-16) !important; }
+.modal[data-modal] .paso[data-paso="1"] .campo input[type="tel"] { background: transparent !important; box-shadow: none !important; }
+.modal[data-modal] .paso[data-paso="1"] .prefijo { border-color: var(--ref-borde) !important; background: transparent !important; }
+.modal[data-modal] .paso[data-paso="1"] .campo input[type="text"]:focus, .modal[data-modal] .paso[data-paso="1"] .campo .telefono:focus-within { border-color: var(--ref-teal) !important; background: var(--color-surface-card) !important; }
+.modal[data-modal] .paso[data-paso="1"] .campo input[aria-invalid="true"][type="text"], .modal[data-modal] .paso[data-paso="1"] .campo .telefono:has([aria-invalid="true"]) { border-color: var(--color-border-error) !important; }
+
+/* Mismo fondo que la referencia (gris cálido y dos manchas), con las plantas oficiales encima. */
+.modal[data-modal] { background: color-mix(in srgb, var(--color-neutral-100) 65%, var(--color-surface-card)) !important; }
+.modal[data-modal] .ref-fondo { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.modal[data-modal] .mancha { position: absolute; border-radius: 50%; background: color-mix(in srgb, var(--color-terracota-100) 28%, transparent); }
+.modal[data-modal] .mancha.uno { inline-size: 18rem; block-size: 18rem; inset-inline-start: -7rem; inset-block-start: -2rem; }
+.modal[data-modal] .mancha.dos { inline-size: 24rem; block-size: 24rem; inset-inline-end: -10rem; inset-block-end: -8rem; }
+
+/* Cabecera con un velo blanco leve, como en la referencia. */
+.modal[data-modal] .cab { background: color-mix(in srgb, var(--color-surface-card) 55%, transparent); backdrop-filter: blur(8px); }
+/* "Atrás" se pinta de blanco al pasar el puntero. */
+.modal[data-modal] .atras { padding-inline: var(--space-16); border-radius: var(--radius-boton); transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard); }
+@media (hover: hover) and (pointer: fine) { .modal[data-modal] .atras:hover { background: var(--color-surface-card); color: var(--color-neutral-900); } }
+
+/* Cabecera igual al ejemplo: velo apenas perceptible y barra con degradado y punta redondeada. */
+.modal[data-modal] .cab { background: color-mix(in srgb, var(--color-surface-card) 30%, color-mix(in srgb, var(--color-neutral-100) 60%, transparent)); padding-block: var(--space-16); }
+.modal[data-modal] .barra-avance { block-size: 6px; background: color-mix(in srgb, var(--color-sand-200) 20%, var(--color-neutral-200)); }
+.modal[data-modal] .barra-avance span {
+  inline-size: calc(max(var(--avance, 0), 0.04) * 100%) !important; transform: none !important; border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--color-petrol-600), var(--color-sand-300)) !important;
+  transition: inline-size var(--duration-slow) var(--easing-gentle);
+}
+.modal[data-modal] .porcentaje { letter-spacing: .04em; color: var(--color-neutral-500); }
+@media (prefers-reduced-motion: reduce) { .modal[data-modal] .barra-avance span { transition: none; } }
+
+
+/* Escritorio: modal más ancho. */
+@media (min-width: 768px) { dialog.modal[data-modal][data-modal] { inline-size: min(100% - 2 * var(--space-16), 40rem); } }

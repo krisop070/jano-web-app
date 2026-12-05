@@ -32,3 +32,9 @@
 .modal input::placeholder, #horarios .formulario input::placeholder { color: var(--color-neutral-400); opacity: 1; }
 /* El campo del certificado está sobre fondo oscuro: conserva sus colores, solo toma la forma. */
 #certificado input[type="text"] { background: color-mix(in srgb, var(--color-text-inverse) 8%, transparent) !important; border-color: color-mix(in srgb, var(--color-sand-300) 45%, transparent) !important; }
+
+/* Modal: campos amplios, como las filas de la referencia. */
+.modal .campo input[type="text"], .modal .telefono { min-block-size: 4rem !important; }
+.modal .campo input, .modal .prefijo { font-size: 1.0625rem; }
+.modal .campo input[type="text"] { padding-inline: var(--space-20) !important; }
+.modal .prefijo { padding-inline: var(--space-20) !important; }

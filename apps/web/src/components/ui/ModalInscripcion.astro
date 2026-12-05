@@ -3,15 +3,16 @@
 // Dos pasos: 1 · el curso (la misma ficha de Horarios e inversión) · 2 · tus datos, y una pantalla de éxito.
 // Se abre con cualquier elemento [data-inscribir]. No hay selección de horario: solo se inscribe al grupo convocado.
 // La lógica vive en scripts/inscripcion.ts. Sin JavaScript, los botones llevan a la sección de horarios.
+import { Image } from "astro:assets";
+import logo from "../../assets/logo-jano.png";
 import Button from "./Button.astro";
 import Icon from "./Icon.astro";
 import Suite from "./Suite.astro";
+import FondoBotanico from "./FondoBotanico.astro";
 import ResumenCurso from "./ResumenCurso.astro";
 import FichaCurso from "./FichaCurso.astro";
 import CamposContacto from "./CamposContacto.astro";
 import { enlaceWhatsApp } from "../../lib/whatsapp";
-import BannerApertura from "./BannerApertura.astro";
-import FondoBotanico from "./FondoBotanico.astro";
 import {
   curso, etiquetaHorario, convocatoria,
   horarioConvocatoria, textoConvocatoria, textoInicio, hayUrgencia, textoCupos, escuela, formulario,
@@ -29,6 +30,8 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
 ---
 <dialog class="modal" aria-label="Inscripción al curso" data-modal>
   <!-- Todos los pasos comparten el diseño de la tarjeta del curso: mismo papel y mismas plantas. -->
+  <!-- Manchas de color detrás de las plantas oficiales del sistema. -->
+  <div class="ref-fondo" aria-hidden="true"><span class="mancha uno"></span><span class="mancha dos"></span></div>
   <FondoBotanico />
   <form
     class="asistente"
@@ -42,11 +45,11 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
     data-tipo={tipo}
   >
     <header class="cab" data-cab>
+      <Image src={logo} alt="" width={88} densities={[1, 2, 3]} class="cab-logo" />
       <div class="progreso">
-        <p class="progreso-texto" data-progreso-texto aria-live="polite">Paso 1 de {titulos.length}</p>
-        <ol class="segmentos" aria-hidden="true">
-          {titulos.map((_, i) => <li class:list={["seg", { actual: i === 0 }]} data-seg />)}
-        </ol>
+        <p class="sr-only" data-progreso-texto aria-live="polite">Paso 1 de {titulos.length}</p>
+        <span class="barra-avance" aria-hidden="true"><span></span></span>
+        <span class="porcentaje" data-porcentaje aria-hidden="true">0%</span>
       </div>
       <button class="cerrar" type="button" data-cerrar-modal>
         <span class="sr-only">Cerrar</span>
@@ -64,12 +67,11 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
 
       <!-- Paso 2 · Tus datos -->
       <section class="paso" data-paso="1" aria-labelledby="paso-1-titulo" inert>
-        <!-- La misma píldora de apertura que en el paso 1 -->
-        <BannerApertura class="banner-paso" />
         <div class="ficha-cabecera">
+          <p class="rotulo-paso">Paso 2 <span>· Tus datos</span></p>
           <h2 id="paso-1-titulo" tabindex="-1">Déjanos tus datos</h2>
-          <Suite pieza="pergamino" class="ficha-lamina" ancho={360} sizes="(min-width: 768px) 9rem, 5rem" />
-          <p class="bajada">{abre ? "Te escribimos para confirmar tu lugar." : "Te avisamos apenas abra el próximo grupo."}<br /><strong class="sin-compromiso">{abre ? "No te compromete a pagar." : "No te compromete a nada."}</strong></p>
+          <Suite pieza="pergamino" class="ficha-lamina" ancho={360} sizes="(min-width: 768px) 9rem, 4.5rem" />
+          <p class="bajada">{abre ? "Te escribimos para confirmar tu lugar." : "Te avisamos apenas abra el próximo grupo."}<br />{abre ? "No te compromete a pagar." : "No te compromete a nada."}</p>
         </div>
         <input type="hidden" name="horario" value={horario} />
         <!-- Nota de privacidad y salida a WhatsApp como un par, justo debajo del campo de teléfono, donde aparece la duda -->
@@ -151,18 +153,12 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
 
   /* ── Cabecera: progreso y cierre ── */
   .cab { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); padding: var(--space-16) var(--space-16) var(--space-8) var(--space-24); }
-  .progreso { flex: 1; display: grid; gap: var(--space-8); }
-  .progreso-texto { margin: 0; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-etiqueta); text-transform: uppercase; color: var(--color-text-brand); }
-  /* Recorrido de pasos como el de las polaroids: puntos unidos por un hilo fino de acento que se va dibujando. */
-  .segmentos { position: relative; display: flex; justify-content: space-between; align-items: center; inline-size: 7.5rem; margin: 0; padding: 0; list-style: none; }
-  .segmentos::before, .segmentos::after { content: ""; position: absolute; inset-inline-start: 6px; inset-block-start: 50%; block-size: 1.5px; translate: 0 -50%; border-radius: var(--radius-full); }
-  .segmentos::before { inline-size: calc(100% - 12px); background: var(--color-border-default); }
-  .segmentos::after { inline-size: 0; background: var(--color-text-accent); opacity: .75; transition: inline-size var(--duration-slow) var(--easing-gentle); }
-  .segmentos:has(.seg.hecho)::after { inline-size: calc(100% - 12px); }
-  .seg { position: relative; z-index: 1; inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--color-surface-card); box-shadow: inset 0 0 0 1.5px var(--color-border-strong); transition: background-color var(--duration-base) var(--easing-standard), box-shadow var(--duration-base) var(--easing-standard); }
-  .seg.hecho { background: var(--color-text-accent); box-shadow: none; }
-  .seg.actual { box-shadow: inset 0 0 0 1.5px var(--color-text-accent), 0 0 0 4px color-mix(in srgb, var(--color-text-accent) 18%, transparent); }
-  @media (prefers-reduced-motion: reduce) { .segmentos::after, .seg { transition: none; } }
+  .cab :global(.cab-logo) { flex: none; inline-size: 5.5rem; block-size: auto; }
+  .progreso { flex: 1; display: flex; align-items: center; gap: var(--space-12); min-inline-size: 0; }
+  .barra-avance { flex: 1; block-size: var(--space-8); border-radius: var(--radius-full); background: var(--color-neutral-200); overflow: hidden; }
+  .barra-avance span { display: block; block-size: 100%; background: var(--color-petrol-600); transform-origin: left; transform: scaleX(max(var(--avance, 0), 0.04)); transition: transform var(--duration-slow) var(--easing-gentle); }
+  .porcentaje { min-inline-size: 4ch; text-align: end; font-size: var(--font-size-label-default); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { .barra-avance span { transition: none; } }
   .cerrar {
     display: grid; place-items: center; flex: none; inline-size: var(--touch-min); block-size: var(--touch-min);
     border: 0; border-radius: var(--radius-full); background: var(--color-surface-subtle); color: var(--color-text-primary); cursor: pointer;
@@ -176,9 +172,8 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
   .asistente[data-estado="exito"] .progreso { visibility: hidden; }
   .cuerpo { flex: 1; min-block-size: min(26rem, 60dvh); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-16) var(--space-24) var(--space-24); }
   .paso { display: none; gap: var(--space-20); align-content: start; }
-  /* Paso de datos: en pantallas altas el espacio entre bloques crece con el alto (hasta 32px), para no dejar un hueco al final. */
-  .paso[data-paso="1"] { gap: var(--space-12); }
-  .paso[data-paso="1"] .ficha-cabecera { margin-block-end: var(--space-8); }
+  /* Paso de datos, ordenado: una columna alineada a la izquierda, con aire entre bloques. */
+  .paso[data-paso="1"] { gap: var(--space-20); padding-block-start: var(--space-8); }
   /* La ficha del paso 1 con el mismo aire que la tarjeta de la página (40px arriba y abajo, 32px a los lados), sumado al padding del cuerpo. */
   .paso[data-paso="0"] { padding: var(--space-24) var(--space-8) var(--space-16); }
   .paso[hidden] { display: none !important; }
@@ -192,17 +187,15 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
   .bajada { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); }
 
   /* ── Paso 1: datos esenciales y precio ── */
-  /* Título y texto juntos a la izquierda; la lámina a la derecha, a lo alto de los dos (sin dejar un hueco entre título y texto). */
-  .ficha-cabecera { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-16); row-gap: var(--space-8); align-items: start; }
-  .sin-compromiso { font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
-  /* Jerarquía del paso de datos: título grande, bajada pequeña, campos como protagonistas. */
-  .ficha-cabecera h2 { font-family: var(--font-family-heading); font-size: var(--font-size-heading-h2); line-height: var(--line-height-heading-h2); }
-  .ficha-cabecera .bajada { font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
-  .ficha-cabecera h2 { grid-column: 1; grid-row: 1; }
-  .ficha-cabecera .bajada { grid-column: 1; grid-row: 2; }
-  .ficha-cabecera :global(.ficha-lamina) { grid-column: 2; grid-row: 1 / span 2; inline-size: 4.5rem; block-size: auto; align-self: center; }
-  @media (min-width: 768px) { .ficha-cabecera :global(.ficha-lamina) { inline-size: 9rem; } }
-
+  .ficha-cabecera { display: grid; gap: var(--space-12); margin-block-end: var(--space-8); }
+  .rotulo-paso { margin: 0; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-etiqueta); text-transform: uppercase; color: var(--color-text-brand); }
+  .ficha-cabecera h2 { font-family: var(--font-family-heading); }
+  /* El pergamino va de fondo, muy tenue, como el busto de la ficha del curso: no compite con el texto. */
+  .paso[data-paso="1"] .ficha-cabecera { position: relative; isolation: isolate; }
+  .ficha-cabecera :global(.ficha-lamina) {
+    position: absolute; z-index: -1; inset-inline-end: calc(var(--space-16) * -1); inset-block-start: calc(var(--space-16) * -1); inline-size: 9rem; block-size: auto; opacity: .18;
+    -webkit-mask-image: radial-gradient(closest-side, #000 65%, transparent); mask-image: radial-gradient(closest-side, #000 65%, transparent);
+  }
   /* ── Paso 2: horarios como tarjetas elegibles ── */
 
   /* ── Paso 2: resumen y campos ── */
@@ -227,7 +220,7 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
   .pie-exito { display: none; flex: 1 1 100%; gap: var(--space-4); justify-items: center; }
   .asistente[data-estado="exito"] .pie > :not(.pie-exito) { display: none !important; }
   .asistente[data-estado="exito"] .pie-exito { display: grid; }
-  .pie-exito :global(.exito-wa) { inline-size: 100%; justify-content: center; min-block-size: 56px; }
+  .pie-exito :global(.exito-wa) { inline-size: 100%; justify-content: center; }
   .agendar { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-link); text-decoration: none; }
   .agendar :global(.icono) { color: currentColor; }
   @media (hover: hover) and (pointer: fine) { .agendar:hover { color: var(--color-action-primary-hover); } }
@@ -235,23 +228,26 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
   @keyframes brotar { from { opacity: 0; transform: scale(0.6); } }
 
   /* ── Pie fijo con las acciones ── */
-  .pie { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-12) var(--space-24) var(--space-16); border-block-start: 1px solid var(--color-border-subtle); background: transparent; padding-block-end: max(var(--space-16), env(safe-area-inset-bottom)); }
+  .pie { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-12) var(--space-24) var(--space-16); background: transparent; padding-block-end: max(var(--space-16), env(safe-area-inset-bottom)); }
   .pie[hidden] { display: none; }
   /* Resumen en una sola línea justo encima del botón (solo en el paso de datos). */
   .pie { flex-wrap: wrap; }
-  .eco { flex: 1 1 100%; order: -1; margin: 0; text-align: center; white-space: nowrap; font-size: clamp(0.75rem, 3.4vw, 0.875rem); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
+  .eco { flex: 1 1 100%; order: -1; margin: 0; text-align: center; white-space: nowrap; font-size: clamp(0.75rem, 3.4vw, 0.875rem); line-height: var(--line-height-label-default); color: var(--color-text-secondary); }
   .eco[hidden] { display: none; }
   .pie > :global(.boton) { margin-inline-start: auto; }
   .atras { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); padding-inline: var(--space-8); border: 0; background: none; font: inherit; font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-primary); cursor: pointer; }
   .atras[hidden], .pie > :global(.boton[hidden]) { display: none; }
   .atras :global(.volver) { rotate: 180deg; }
   @media (hover: hover) and (pointer: fine) { .atras:hover { color: var(--color-text-primary); } }
-  /* Móvil: los botones principales ocupan todo el ancho; "Atrás" queda a un lado. */
+  /* Flecha del botón final (por CSS: el script cambia su texto a "Enviando…"). */
+  .pie > :global([data-enviar])::after { content: ""; inline-size: var(--icon-md); block-size: var(--icon-md); background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M14 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M14 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; }
   @media (max-width: 767px) {
     .cuerpo { padding-inline: var(--space-16); }
     .paso[data-paso="0"] { padding-inline: var(--space-16); }
     .cab { padding-inline-start: var(--space-16); }
     .pie { padding-inline: var(--space-16); padding-block-end: max(var(--space-12), env(safe-area-inset-bottom)); }
+    /* Paso 1: botón a todo el ancho. Paso 2: "Atrás" a la izquierda y la píldora a la derecha. */
     .pie > :global(.boton) { flex: 1; justify-content: center; margin-inline-start: 0; }
+    .atras:not([hidden]) ~ :global(.boton) { flex: 0 0 auto; margin-inline-start: auto; }
   }
 </style>

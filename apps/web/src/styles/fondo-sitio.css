@@ -1,0 +1,23 @@
+/* El fondo del formulario, en "En Jano creemos", "Qué se estudia" (sin el temario), "Si sos estudiante" y "Cómo funciona": gris cálido y dos manchas suaves.
+   Para quitarlo: borrar este archivo y su import en layouts/Base.astro. */
+:is(#creemos.manifiesto, #proceso.seccion, #clase .franja-calida, #el-curso .sala) { position: relative; background: color-mix(in srgb, var(--color-neutral-100) 65%, var(--color-surface-card)); isolation: isolate; clip-path: inset(0); }
+:is(#creemos.manifiesto, #proceso.seccion, #clase .franja-calida, #el-curso .sala)::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  --mancha: color-mix(in srgb, var(--color-terracota-100) 28%, transparent);
+  background:
+    radial-gradient(circle 9rem at 2rem 9rem, var(--mancha) 99%, transparent 100%),
+    radial-gradient(circle 12rem at calc(100% - 2rem) calc(100% - 7rem), var(--mancha) 99%, transparent 100%);
+}
+/* Las manchas quedan quietas en la pantalla: cada sección con este fondo las va descubriendo (clip-path). */
+@media (min-width: 1024px) {
+  :is(#creemos.manifiesto, #proceso.seccion, #clase .franja-calida, #el-curso .sala)::before {
+    background:
+      radial-gradient(circle 16rem at 4rem 12rem, var(--mancha) 99%, transparent 100%),
+      radial-gradient(circle 20rem at calc(100% - 4rem) calc(100% - 8rem), var(--mancha) 99%, transparent 100%);
+  }
+}
+/* En "Qué se estudia" la franja ocupa el aire superior de la sección y deja margen antes del temario. */
+#clase.seccion { padding-block-start: 0; }
+#clase .franja-calida { padding-block: var(--space-48); overflow: hidden; }
+@media (min-width: 768px) { #clase .franja-calida { padding-block: var(--space-96) var(--space-48); } }
+#clase .franja-calida > .container { position: relative; }
