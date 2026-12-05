@@ -117,7 +117,7 @@ const enlaces = [
   @media (prefers-reduced-motion: reduce) { .header { transition: none; } }
   .header:global(.con-scroll), .header:global(.menu-abierto) {
     background: var(--color-surface-glass);
-    backdrop-filter: blur(var(--blur-glass)); -webkit-backdrop-filter: blur(var(--blur-glass));
+    -webkit-backdrop-filter: blur(var(--blur-glass)); backdrop-filter: blur(var(--blur-glass));
     box-shadow: 0 1px 0 var(--color-border-subtle), var(--shadow-subtle);
   }
   .fila { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-height: var(--alto-header); }

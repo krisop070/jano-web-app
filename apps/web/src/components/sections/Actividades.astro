@@ -18,7 +18,7 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
     <div class="texto encabezado encabezado-centro">
       <p class="eyebrow">{ademas.antetitulo}</p>
       <h2>{ademas.titulo}</h2>
-      <p>{ademas.nota}</p>
+      <p>{ademas.nota.split(":")[0]}<span class="solo-ancho">:{ademas.nota.split(":")[1].replace(/\.$/, "")}</span>.</p>
     </div>
     <div class="controles">
       <button type="button" class="control" data-dir="-1" aria-label="Anterior"><Icon nombre="chevron-down" tamano="md" class="izq" /></button>

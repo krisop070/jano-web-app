@@ -67,8 +67,8 @@ html { scroll-padding-top: calc(var(--alto-header) + var(--alto-tabs, 0px) + var
 
 .vidrio {
   background: var(--color-surface-glass);
-  backdrop-filter: blur(var(--blur-glass));
   -webkit-backdrop-filter: blur(var(--blur-glass));
+  backdrop-filter: blur(var(--blur-glass));
   box-shadow: inset 0 0 0 1px var(--color-surface-card), var(--shadow-subtle);
 }
 
@@ -139,7 +139,7 @@ html .boton.boton-primario { background: var(--color-petrol-600); box-shadow: 0 
 }
 
 /* WhatsApp semitransparente: se ve el fondo a través del botón. */
-html .boton.boton-whatsapp, html .accion-inscripcion .enlace { background: color-mix(in srgb, var(--color-surface-card) 25%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+html .boton.boton-whatsapp, html .accion-inscripcion .enlace { background: color-mix(in srgb, var(--color-surface-card) 25%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 @media (hover: hover) and (pointer: fine) { html .boton.boton-whatsapp:not(:disabled):hover, html .accion-inscripcion .enlace:hover { background: color-mix(in srgb, var(--color-surface-card) 65%, transparent); } }
 
 /* "Cómo funciona": los botones se reparten como en la portada. */
@@ -194,3 +194,6 @@ html:not([data-navidad]) .navidad-guirnalda, html:not([data-navidad]) .navidad-d
   html .navidad-guirnalda, html .navidad-destellos, html .solo-navidad { transition: opacity var(--duration-base) linear, display var(--duration-base) allow-discrete; }
   @starting-style { html[data-navidad] .navidad-guirnalda { clip-path: none; } html[data-navidad] .solo-navidad { translate: none; } }
 }
+
+/* Bajadas más cortas en móvil: el complemento solo se ve desde tablet. */
+@media (max-width: 767px) { .solo-ancho { display: none; } }
