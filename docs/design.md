@@ -146,3 +146,21 @@ Para cambiar el estándar de todo el sitio basta editar esas variables.
 ## Componentes del MVP (pendientes en Figma)
 Botón primario y secundario, botón de WhatsApp, campo y formulario breve (3 campos), ficha de curso y dato logístico,
 confirmación, preguntas frecuentes, header y footer. Se construyen solo con los fundamentos de arriba.
+
+## Dos estilos, una marca
+
+| | Cálido (actual) | Institucional |
+|---|---|---|
+| Para | Cercanía y calma: inicio, curso, clubes | Confianza y formalidad: Sobre Jano, menú móvil |
+| Color | Arena y papel | Petróleo: fondo petrol-50, hoja blanca, menú petrol-900 |
+| Forma | Secciones, aguadas y plantas | Una sola hoja tipo documento, sin líneas ni separadores |
+| Texto | Poppins en interfaz, DM Sans en lectura | DM Sans en toda la hoja; títulos en Playfair |
+
+Comparten tipografías, botones, logo, textura de pared, espaciados y voz.
+
+### Página institucional (Sobre Jano)
+- **Hoja:** borde y sombra de las polaroids (`--radius-xs`), logo de 96px arriba a la izquierda, todo alineado a la izquierda.
+- **Jerarquía:** título `heading-h3`, subtítulos `heading-h4`, texto `body-default` (16px). Entre bloques, 32px; del subtítulo a su texto, 8px.
+- **Ancho:** 60rem en escritorio; en móvil, 8px de margen.
+- **Cierre:** bloque petrol-50 con "¿Querés empezar?", la fecha del próximo grupo y un solo botón, "Conocer el curso".
+- **Navegación:** sin menú del sitio. "Regresar al inicio" va en barra lateral fija en escritorio y en el encabezado, junto al menú de hamburguesa, en móvil.

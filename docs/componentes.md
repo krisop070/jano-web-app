@@ -70,3 +70,11 @@ La sección "Preguntas frecuentes" (`Confianza.astro`) y el panel del botón flo
 - Para agregar, quitar o cambiar una pregunta, editá solo esa lista. Se refleja en los dos lugares.
 - No escribas preguntas ni respuestas directamente en los componentes.
 - Con `mapas: true`, la respuesta suma los enlaces a Google Maps y Waze (`EnlacesMapas.astro`).
+
+## Menú móvil
+
+Panel petrol-900 a pantalla completa con **Inicio** y **Sobre Jano – Espacio Cultural** (Playfair `heading-h3`); abajo, ubicación, WhatsApp y redes. Bloquea el fondo, se cierra con la X o Esc y oculta las barras flotantes. En escritorio los enlaces van en línea ("El curso", "Horarios y precio", "Cómo funciona", "Sobre Jano").
+
+## Botón "Regresar"
+
+Píldora de 44px con borde petrol-700 al 20 %, fondo blanco translúcido, texto petrol-700 e ícono de flecha. Al pasar el cursor la flecha se corre; al presionar se hunde. Lo usa la página institucional (`Header` con la prop `regresar`).

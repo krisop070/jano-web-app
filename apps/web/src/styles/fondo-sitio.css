@@ -24,8 +24,8 @@
 
 /* Repello fino en todo el sitio (receta y excepciones en docs/design.md, "Acabado de pared"): va por encima de cada sección (sin tapar clics), así fondo, tarjetas, fotos y botones
    comparten el mismo acabado de pared. */
-:is(main > section, footer.footer) { position: relative; isolation: isolate; }
-:is(main > section, footer.footer)::after {
+:is(main > section, main.con-textura, footer.footer) { position: relative; isolation: isolate; }
+:is(main > section, main.con-textura, footer.footer)::after {
   content: ""; position: absolute; z-index: 20; inset: 0; pointer-events: none; /* por encima: tarjetas y fotos toman el mismo acabado */
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' seed='4' stitchTiles='stitch' result='r'/%3E%3CfeDiffuseLighting in='r' surfaceScale='0.9' lighting-color='%23ffffff'%3E%3CfeDistantLight azimuth='235' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E") repeat;
   mix-blend-mode: multiply; opacity: .12;

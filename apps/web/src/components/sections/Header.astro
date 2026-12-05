@@ -7,28 +7,47 @@ import logo from "../../assets/logo-jano.png";
 import Button from "../ui/Button.astro";
 import Icon from "../ui/Icon.astro";
 import Navidad from "../ui/Navidad.astro";
+import { escuela } from "../../content/curso";
+import { enlaceWhatsApp } from "../../lib/whatsapp";
 
 // Con despliegue en subruta (GitHub Pages) los enlaces absolutos deben llevar el prefijo base.
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
 interface Props {
   conNavegacion?: boolean;
+  solido?: boolean; // Fondo claro desde arriba: para páginas que empiezan con una franja oscura.
+  // Versión mínima (Sobre Jano): botón para volver en lugar del logo; el menú solo en móvil.
+  regresar?: { href: string; texto: string };
 }
-const { conNavegacion = true } = Astro.props;
+const { conNavegacion = true, solido = false, regresar } = Astro.props;
+const enSobre = Astro.url.pathname.includes("sobre-jano");
 const enlaces = [
   { href: `${base}#el-curso`, texto: "El curso" },
   { href: `${base}#horarios`, texto: "Horarios y precio" },
   { href: `${base}#proceso`, texto: "Cómo funciona" },
 ];
 ---
-<header class="header" data-header>
+<header class:list={["header", { solido, minimo: regresar }]} data-header>
   <div class="container fila">
-    <a class="marca" href={`${base}#hero`}>
-      <Image src={logo} alt="Jano – Espacio Cultural, inicio" width={132} densities={[1, 2, 3]} quality={95} loading="eager" />
-    </a>
+    {regresar ? (
+      <a class="regresar" href={regresar.href}><Icon nombre="arrow-right" tamano="sm" class="volver" /> {regresar.texto}</a>
+    ) : (
+      <a class="marca" href={`${base}#hero`}>
+        <Image src={logo} alt="Jano – Espacio Cultural, inicio" width={132} densities={[1, 2, 3]} quality={95} loading="eager" />
+      </a>
+    )}
     {conNavegacion && (
       <nav class="nav" id="menu-principal" aria-label="Secciones">
-        <ul>{enlaces.map((e) => <li><a href={e.href} data-cerrar-menu>{e.texto}</a></li>)}</ul>
+        <ul>
+          <li class="solo-menu"><a href={`${base}#hero`} data-cerrar-menu aria-current={enSobre ? undefined : "page"}>Inicio</a></li>
+          {enlaces.map((e) => <li class="solo-linea"><a href={e.href} data-cerrar-menu>{e.texto}</a></li>)}
+          <li><a href={`${base}sobre-jano/`} data-cerrar-menu aria-current={enSobre ? "page" : undefined}>Sobre Jano<span class="solo-panel">&nbsp;– Espacio Cultural</span></a></li>
+        </ul>
+        <div class="menu-pie">
+          <p>Escuela de filosofía en {escuela.zona}, {escuela.ciudad}.</p>
+          <a href={enlaceWhatsApp()} target="_blank" rel="noopener" data-cerrar-menu><Icon nombre="whatsapp" tamano="md" /> Escribir por WhatsApp<span class="sr-only"> (se abre en otra pestaña)</span></a>
+          <ul class="menu-redes">{escuela.redes.map((r) => <li><a href={r.url} target="_blank" rel="noopener">{r.nombre}<span class="sr-only"> (se abre en otra pestaña)</span></a></li>)}</ul>
+        </div>
       </nav>
     )}
     <div class="acciones">
@@ -94,16 +113,20 @@ const enlaces = [
     header.addEventListener("focusin", () => { header.classList.remove("oculto"); document.documentElement.classList.remove("header-oculto"); });
 
     const boton = header.querySelector<HTMLButtonElement>("[data-menu-boton]");
-    const cerrar = () => {
-      header.classList.remove("menu-abierto");
-      boton?.setAttribute("aria-expanded", "false");
+    // Menú a pantalla completa: bloquea el fondo y deja inerte el resto para que el foco no se escape.
+    const poner = (abierto: boolean) => {
+      header.classList.toggle("menu-abierto", abierto);
+      document.documentElement.classList.toggle("menu-abierto", abierto);
+      boton?.setAttribute("aria-expanded", String(abierto));
+      document.querySelectorAll<HTMLElement>("main, footer.footer").forEach((e) => (e.inert = abierto));
     };
-    boton?.addEventListener("click", () => {
-      const abierto = header.classList.toggle("menu-abierto");
-      boton.setAttribute("aria-expanded", String(abierto));
-    });
+    const cerrar = () => poner(false);
+    boton?.addEventListener("click", () => poner(!header.classList.contains("menu-abierto")));
     header.querySelectorAll("[data-cerrar-menu], [data-inscribir]").forEach((a) => a.addEventListener("click", cerrar));
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
+    header.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && header.classList.contains("menu-abierto")) { cerrar(); boton?.focus(); }
+    });
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", cerrar);
   }
   document.addEventListener("astro:page-load", iniciarHeader);
 </script>
@@ -115,11 +138,12 @@ const enlaces = [
   }
   .header:global(.oculto) { translate: 0 -100%; box-shadow: none; }
   @media (prefers-reduced-motion: reduce) { .header { transition: none; } }
-  .header:global(.con-scroll), .header:global(.menu-abierto) {
+  .header:global(.con-scroll), .header:global(.menu-abierto), .header.solido {
     background: var(--color-surface-glass);
     -webkit-backdrop-filter: blur(var(--blur-glass)); backdrop-filter: blur(var(--blur-glass));
     box-shadow: 0 1px 0 var(--color-border-subtle), var(--shadow-subtle);
   }
+  .header.solido:not(:global(.con-scroll)) { background: var(--color-surface-card); }
   .fila { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-height: var(--alto-header); }
   .marca { display: block; line-height: 0; flex: none; }
   .marca :global(img) { width: 112px; height: auto; }
@@ -129,21 +153,44 @@ const enlaces = [
   }
   @keyframes aparecer-logo { from { opacity: 0; scale: .85; } }
 
-  /* Navegación: desplegable en móvil, en línea en escritorio. */
-  .nav {
-    position: absolute; inset-inline: calc(var(--grid-margin) * -1); inset-block-start: 100%;
-    display: none; padding: var(--space-8) var(--grid-margin) var(--space-24);
-    background: var(--color-surface-card);
-    box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--sombra-superficie);
+  /* Navegación: panel petróleo a pantalla completa en móvil, en línea en escritorio. */
+  .nav a { text-decoration: none; }
+  .nav ul { list-style: none; margin: 0; padding: 0; }
+  @media (max-width: 1023px) {
+    .nav {
+      position: absolute; inset-inline: calc(50% - 50vw); inset-block-start: 100%;
+      block-size: calc(100dvh - var(--alto-header)); overflow-y: auto; overscroll-behavior: contain;
+      display: none; flex-direction: column; justify-content: space-between; gap: var(--space-32);
+      padding: var(--space-32) var(--grid-margin) calc(var(--space-32) + env(safe-area-inset-bottom));
+      background: var(--color-petrol-900); color: var(--color-text-inverse);
+    }
+    .header:global(.menu-abierto) .nav { display: flex; }
+    .solo-linea { display: none; }
+    .nav > ul li { border-block-end: var(--border-width-default) solid color-mix(in srgb, var(--color-text-inverse) 14%, transparent); }
+    .nav > ul a {
+      display: flex; align-items: center; min-block-size: 4.5rem; color: var(--color-text-inverse);
+      font-family: var(--font-family-heading); font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3);
+    }
+    .nav > ul a[aria-current="page"] { color: var(--color-petrol-200); font-style: italic; }
+    .menu-pie { display: grid; gap: var(--space-8); }
+    .menu-pie p { margin: 0; color: var(--color-petrol-200); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); }
+    .menu-pie a { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); color: var(--color-text-inverse); }
+    .menu-redes { display: flex; gap: var(--space-24); }
+    .nav :global(a:focus-visible) { outline-color: var(--color-petrol-200); }
   }
-  .header:global(.menu-abierto) .nav { display: block; }
-  .nav ul { display: grid; list-style: none; margin: 0; padding: 0; }
-  .nav a {
-    display: flex; align-items: center; min-height: var(--touch-min);
-    color: var(--color-text-primary); text-decoration: none;
-    font-size: var(--font-size-label-large); line-height: var(--line-height-label-large);
+  @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+    .header:global(.menu-abierto) .nav { animation: abrir-menu var(--duration-base) var(--easing-enter) both; }
+    .header:global(.menu-abierto) .nav > ul li, .header:global(.menu-abierto) .menu-pie { animation: subir-menu var(--duration-slow) var(--easing-enter) 80ms both; }
+    .header:global(.menu-abierto) .nav > ul li:last-child { animation-delay: 140ms; }
+    .header:global(.menu-abierto) .menu-pie { animation-delay: 200ms; }
   }
-  .nav a:hover { color: var(--color-text-link); }
+  @keyframes abrir-menu { from { opacity: 0; } }
+  @keyframes subir-menu { from { opacity: 0; translate: 0 var(--space-12); } }
+  /* Con el menú abierto no se desplaza el fondo ni asoman las barras flotantes. */
+  @media (max-width: 1023px) {
+    :global(html.menu-abierto) { overflow: hidden; }
+    :global(html.menu-abierto [data-barra]), :global(html.menu-abierto [data-tabs]), :global(html.menu-abierto [data-dudas]) { visibility: hidden; }
+  }
 
   .acciones { display: flex; align-items: center; gap: var(--space-4); }
   .acciones :global(.cta) { min-height: 40px; padding: var(--space-8) var(--space-16); font-size: var(--font-size-label-default); }
@@ -174,14 +221,29 @@ const enlaces = [
 
   @media (min-width: 1024px) {
     .marca :global(img) { width: 132px; }
-    .nav { position: static; display: block; padding: 0; background: none; box-shadow: none; margin-inline-start: auto; }
+    .nav { margin-inline-start: auto; }
+    .solo-menu, .solo-panel, .menu-pie { display: none; }
     .nav ul { display: flex; gap: var(--space-32); }
-    .nav a { font-size: var(--font-size-label-default); color: var(--color-text-secondary); }
+    .nav a { display: flex; align-items: center; min-height: var(--touch-min); font-size: var(--font-size-label-default); line-height: var(--line-height-label-large); color: var(--color-text-secondary); }
+    .nav a[aria-current="page"] { color: var(--color-text-link); }
     .nav a:hover { color: var(--color-text-primary); }
     .menu-boton { display: none; }
     .acciones { margin-inline-start: var(--space-32); }
     .nav a, .acciones :global(.cta) { white-space: nowrap; }
     .acciones :global(.cta) { min-height: var(--touch-min); padding: var(--space-12) var(--space-24); font-size: var(--font-size-label-large); }
   }
+
+  /* ── Versión mínima: "Regresar" en píldora; sin interruptor, sin botón de inscripción y sin menú en escritorio. ── */
+  .regresar { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); padding: 0 var(--space-20) 0 var(--space-16); border-radius: var(--radius-full); border: var(--border-width-default) solid color-mix(in srgb, var(--color-petrol-700) 20%, transparent); background: color-mix(in srgb, var(--color-surface-card) 70%, transparent); color: var(--color-petrol-700); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium); text-decoration: none; transition: background-color var(--duration-fast) var(--easing-standard), scale var(--duration-instant) var(--easing-standard); }
+  .regresar:active { scale: .97; }
+  .regresar :global(.volver) { rotate: 180deg; transition: translate var(--duration-base) var(--easing-standard); }
+  @media (hover: hover) and (pointer: fine) {
+    .regresar:hover { background: var(--color-surface-card); color: var(--color-petrol-900); }
+    .regresar:hover :global(.volver) { translate: calc(var(--space-4) * -1) 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .regresar, .regresar :global(.volver) { transition: none; } }
+  .minimo .interruptor-navidad, .minimo .acciones :global(.cta) { display: none; }
+  /* En escritorio la página pone "Regresar" en su barra lateral. */
+  @media (min-width: 1024px) { .header.minimo { display: none; } }
 
 </style>
