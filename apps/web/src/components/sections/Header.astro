@@ -4,6 +4,7 @@
 // En móvil: logo + CTA + botón de menú desplegable.
 import { Image } from "astro:assets";
 import logo from "../../assets/logo-jano.png";
+import bifronte from "../../assets/jano-bifronte.png";
 import Button from "../ui/Button.astro";
 import Icon from "../ui/Icon.astro";
 import Navidad from "../ui/Navidad.astro";
@@ -39,13 +40,18 @@ const enlaces = [
     {conNavegacion && (
       <nav class="nav" id="menu-principal" aria-label="Secciones">
         <ul>
-          <li class="solo-menu"><a href={`${base}#hero`} data-cerrar-menu aria-current={enSobre ? undefined : "page"}>Inicio</a></li>
+          <li class="solo-menu">
+            <a href={`${base}#hero`} data-cerrar-menu aria-current={enSobre ? undefined : "page"}>
+              <span class="titulo">Inicio</span><span class="detalle">El curso, horarios e inscripción</span><Icon nombre="arrow-right" tamano="md" class="ir" />
+            </a>
+          </li>
           {enlaces.map((e) => <li class="solo-linea"><a href={e.href} data-cerrar-menu>{e.texto}</a></li>)}
-          <li><a href={`${base}sobre-jano/`} data-cerrar-menu aria-current={enSobre ? "page" : undefined}>Sobre Jano<span class="solo-panel">&nbsp;– Espacio Cultural</span></a></li>
+          <li><a href={`${base}sobre-jano/`} data-cerrar-menu aria-current={enSobre ? "page" : undefined}><span class="titulo">Sobre Jano<span class="solo-panel">&nbsp;– Espacio Cultural</span></span><span class="detalle solo-panel">Quiénes somos y cómo vemos la filosofía</span><Icon nombre="arrow-right" tamano="md" class="ir solo-panel" /></a></li>
         </ul>
+        <Image class="bifronte" src={bifronte} alt="" aria-hidden="true" width={360} densities={[1, 2]} loading="lazy" />
         <div class="menu-pie">
           <p>Escuela de filosofía en {escuela.zona}, {escuela.ciudad}.</p>
-          <a href={enlaceWhatsApp()} target="_blank" rel="noopener" data-cerrar-menu><Icon nombre="whatsapp" tamano="md" /> Escribir por WhatsApp<span class="sr-only"> (se abre en otra pestaña)</span></a>
+          <a class="menu-wa" href={enlaceWhatsApp()} target="_blank" rel="noopener" data-cerrar-menu><Icon nombre="whatsapp" tamano="md" /> Escribir por WhatsApp<span class="sr-only"> (se abre en otra pestaña)</span></a>
           <ul class="menu-redes">{escuela.redes.map((r) => <li><a href={r.url} target="_blank" rel="noopener">{r.nombre}<span class="sr-only"> (se abre en otra pestaña)</span></a></li>)}</ul>
         </div>
       </nav>
@@ -61,7 +67,7 @@ const enlaces = [
           </svg></span>
         </span>
       </button>
-      <Button href={`${base}#horarios`} data-inscribir="General" class="cta">Quiero inscribirme</Button>
+      <Button data-inscribir="General" class="cta">Quiero inscribirme</Button>
       {conNavegacion && (
         <button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal" data-menu-boton>
           <span class="sr-only">Menú</span>
@@ -75,6 +81,8 @@ const enlaces = [
 </header>
 
 <script>
+  import { navigate } from "astro:transitions/client";
+
   // Interruptor del modo navideño: se recuerda en este navegador.
   function iniciarNavidad() {
     const boton = document.querySelector<HTMLButtonElement>("[data-navidad-switch]");
@@ -122,7 +130,24 @@ const enlaces = [
     };
     const cerrar = () => poner(false);
     boton?.addEventListener("click", () => poner(!header.classList.contains("menu-abierto")));
-    header.querySelectorAll("[data-cerrar-menu], [data-inscribir]").forEach((a) => a.addEventListener("click", cerrar));
+    header.querySelectorAll<HTMLElement>("[data-cerrar-menu], [data-inscribir]").forEach((a) => a.addEventListener("click", (e) => {
+      // En el menú móvil, la opción elegida responde al toque antes de navegar.
+      const opcion = a.closest(".nav > ul a") as HTMLAnchorElement | null;
+      const animar = opcion && header.classList.contains("menu-abierto") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const clic = e as MouseEvent;
+      if (!animar || clic.metaKey || clic.ctrlKey || clic.shiftKey) { cerrar(); return; }
+      e.preventDefault();
+      const menu = opcion.closest(".nav")!;
+      if (menu.classList.contains("eligiendo")) return;
+      menu.classList.add("eligiendo");
+      opcion.classList.add("elegido");
+      window.setTimeout(() => {
+        cerrar();
+        menu.classList.remove("eligiendo");
+        opcion.classList.remove("elegido");
+        navigate(opcion.href);
+      }, 360);
+    }));
     header.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && header.classList.contains("menu-abierto")) { cerrar(); boton?.focus(); }
     });
@@ -166,21 +191,42 @@ const enlaces = [
     }
     .header:global(.menu-abierto) .nav { display: flex; }
     .solo-linea { display: none; }
-    .nav > ul li { border-block-end: var(--border-width-default) solid color-mix(in srgb, var(--color-text-inverse) 14%, transparent); }
-    .nav > ul a {
-      display: flex; align-items: center; min-block-size: 4.5rem; color: var(--color-text-inverse);
-      font-family: var(--font-family-heading); font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3);
-    }
-    .nav > ul a[aria-current="page"] { color: var(--color-petrol-200); font-style: italic; }
-    .menu-pie { display: grid; gap: var(--space-8); }
-    .menu-pie p { margin: 0; color: var(--color-petrol-200); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); }
+    .nav > ul a { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--space-16); row-gap: var(--space-4); padding-block: var(--space-20); color: var(--color-text-inverse); }
+    .nav .titulo { text-wrap: balance; }
+    /* Microinteracción al elegir: la opción se enciende y avanza, la flecha sale y el resto se atenúa. */
+    .nav > ul a { position: relative; isolation: isolate; -webkit-tap-highlight-color: transparent; }
+    .nav > ul a::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(var(--space-12) * -1); border-radius: var(--radius-xl); background: color-mix(in srgb, var(--color-text-inverse) 10%, transparent); opacity: 0; scale: .94 1; transition: opacity var(--duration-fast) var(--easing-standard), scale var(--duration-base) var(--easing-gentle); }
+    .nav > ul a:active::before, .nav > ul a:global(.elegido)::before { opacity: 1; scale: 1; }
+    .nav .titulo, .nav .detalle, .nav :global(.ir) { transition: translate var(--duration-slow) var(--easing-gentle), color var(--duration-fast) var(--easing-standard); }
+    .nav > ul a:global(.elegido) :is(.titulo, .detalle) { translate: var(--space-8) 0; }
+    .nav > ul a:global(.elegido) .titulo { color: var(--color-sand-300); }
+    .nav > ul a:global(.elegido) :global(.ir) { translate: var(--space-8) 0; color: var(--color-sand-300); }
+    .nav > ul li { transition: opacity var(--duration-base) var(--easing-standard); }
+    .nav:global(.eligiendo) > ul li:not(:has(:global(.elegido))) { opacity: .35; }
+    .nav .titulo { font-family: var(--font-family-heading); font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); }
+    .nav .detalle { grid-column: 1; font-family: var(--font-family-reading); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); color: var(--color-petrol-200); }
+    .nav :global(.ir) { grid-column: 2; grid-row: 1 / span 2; color: var(--color-petrol-200); }
+    .nav > ul a[aria-current="page"] .titulo { color: var(--color-sand-300); }
+    /* El Jano bifronte, como marca de agua al pie del panel. */
+    .nav :global(.bifronte) { position: absolute; inset-inline-end: calc(var(--space-64) * -1); inset-block-end: var(--space-96); inline-size: 18rem; block-size: auto; opacity: .08; pointer-events: none; }
+    .nav > ul, .menu-pie { position: relative; z-index: 1; }
+    .menu-pie { display: grid; gap: var(--space-12); }
+    .menu-pie p { margin: 0; color: var(--color-petrol-200); font-family: var(--font-family-reading); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); }
     .menu-pie a { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); color: var(--color-text-inverse); }
-    .menu-redes { display: flex; gap: var(--space-24); }
+    .menu-pie .menu-wa { justify-content: center; border-radius: var(--radius-full); border: var(--border-width-default) solid color-mix(in srgb, var(--color-text-inverse) 40%, transparent); }
+    .menu-redes { display: flex; justify-content: center; gap: var(--space-24); }
+    /* Cabecera y panel forman una sola superficie petróleo, con el logo en blanco. */
+    .header:global(.menu-abierto) { background: var(--color-petrol-900); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .header:global(.menu-abierto) .marca :global(img) { filter: brightness(0) invert(1); animation: none; }
+    .header:global(.menu-abierto) .menu-boton, .header:global(.menu-abierto) .regresar { color: var(--color-text-inverse); }
+    .header:global(.menu-abierto) .regresar { background: transparent; border-color: color-mix(in srgb, var(--color-text-inverse) 40%, transparent); }
+    .header:global(.menu-abierto) .interruptor-navidad { visibility: hidden; }
+    .header:global(.menu-abierto) :is(button, .marca, .regresar):focus-visible { outline-color: var(--color-petrol-200); }
     .nav :global(a:focus-visible) { outline-color: var(--color-petrol-200); }
   }
   @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
     .header:global(.menu-abierto) .nav { animation: abrir-menu var(--duration-base) var(--easing-enter) both; }
-    .header:global(.menu-abierto) .nav > ul li, .header:global(.menu-abierto) .menu-pie { animation: subir-menu var(--duration-slow) var(--easing-enter) 80ms both; }
+    .header:global(.menu-abierto) .nav > ul li, .header:global(.menu-abierto) .menu-pie { animation: subir-menu var(--duration-slow) var(--easing-enter) 80ms backwards; }
     .header:global(.menu-abierto) .nav > ul li:last-child { animation-delay: 140ms; }
     .header:global(.menu-abierto) .menu-pie { animation-delay: 200ms; }
   }
@@ -222,7 +268,7 @@ const enlaces = [
   @media (min-width: 1024px) {
     .marca :global(img) { width: 132px; }
     .nav { margin-inline-start: auto; }
-    .solo-menu, .solo-panel, .menu-pie { display: none; }
+    .solo-menu, .menu-pie, .nav :global(.bifronte), .nav .solo-panel, .nav :global(.ir) { display: none; }
     .nav ul { display: flex; gap: var(--space-32); }
     .nav a { display: flex; align-items: center; min-height: var(--touch-min); font-size: var(--font-size-label-default); line-height: var(--line-height-label-large); color: var(--color-text-secondary); }
     .nav a[aria-current="page"] { color: var(--color-text-link); }

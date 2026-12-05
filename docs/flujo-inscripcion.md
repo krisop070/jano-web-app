@@ -40,6 +40,8 @@ flowchart TD
 | WhatsApp del footer y panel de preguntas | Mensaje general | Sin cambio |
 | Certificado de muestra | Nombre que se escriba | Se rellena con el nombre enviado |
 
+El botón del encabezado abre siempre el modal, sin desplazar la página. En escritorio y sin datos enviados, los demás botones llevan al formulario de "Horarios y precio".
+
 ## Corregir
 - Los campos aparecen rellenos; el botón dice "Guardar cambios" y aparece "Cancelar".
 - "Cancelar" descarta y vuelve al resumen. Guardar sin cambios no reenvía.

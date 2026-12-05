@@ -73,7 +73,7 @@ La sección "Preguntas frecuentes" (`Confianza.astro`) y el panel del botón flo
 
 ## Menú móvil
 
-Panel petrol-900 a pantalla completa con **Inicio** y **Sobre Jano – Espacio Cultural** (Playfair `heading-h3`); abajo, ubicación, WhatsApp y redes. Bloquea el fondo, se cierra con la X o Esc y oculta las barras flotantes. En escritorio los enlaces van en línea ("El curso", "Horarios y precio", "Cómo funciona", "Sobre Jano").
+Panel petrol-900 a pantalla completa que forma una sola superficie con la cabecera (logo en blanco, acabado de pared suave). **Inicio** y **Sobre Jano – Espacio Cultural** en Playfair `heading-h3`, cada uno con una línea de detalle y flecha; la página actual va en sand-300. El Jano bifronte es marca de agua al pie. Abajo, ubicación, WhatsApp en píldora y redes. Bloquea el fondo, se cierra con la X o Esc y oculta las barras flotantes. Al elegir una opción, esta se enciende y avanza, las demás se atenúan y después de 360 ms navega (sin espera con `prefers-reduced-motion`). En escritorio los enlaces van en línea ("El curso", "Horarios y precio", "Cómo funciona", "Sobre Jano").
 
 ## Botón "Regresar"
 

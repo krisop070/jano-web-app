@@ -357,7 +357,8 @@ if (!(window as unknown as { __janoInscripcion?: boolean }).__janoInscripcion) {
     const objetivo = e.target as HTMLElement;
     const disparador = objetivo.closest<HTMLElement>("[data-inscribir]");
     if (disparador && typeof HTMLDialogElement === "function") {
-      if (!leer() && irAHorarios()) { e.preventDefault(); return; }
+      // El botón del encabezado abre siempre el modal, sin mover la página.
+      if (!disparador.closest("[data-header]") && !leer() && irAHorarios()) { e.preventDefault(); return; }
       if (abrirModal()) e.preventDefault();
       return;
     }

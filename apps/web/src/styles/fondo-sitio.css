@@ -43,8 +43,8 @@
 footer.footer::after { mix-blend-mode: soft-light; opacity: .45; }
 /* Panel de preguntas (acceso directo): mismo repello; en la cabecera oscura, con "soft-light". */
 dialog.modal[data-modal]::after, #el-curso .sala::after, #el-curso .sala .cuadro::after, #el-curso .sala .panel::after,
-dialog.panel[data-dudas-panel]::after, dialog.panel[data-dudas-panel] .cab::after { content: ""; position: absolute; z-index: 5; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' seed='4' stitchTiles='stitch' result='r'/%3E%3CfeDiffuseLighting in='r' surfaceScale='0.9' lighting-color='%23ffffff'%3E%3CfeDistantLight azimuth='235' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E") repeat; mix-blend-mode: multiply; opacity: .12; }
-dialog.panel[data-dudas-panel] .cab::after { mix-blend-mode: soft-light; opacity: .45; }
+dialog.panel[data-dudas-panel]::after, dialog.panel[data-dudas-panel] .cab::after, .header.menu-abierto .nav::after { content: ""; position: absolute; z-index: 5; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' seed='4' stitchTiles='stitch' result='r'/%3E%3CfeDiffuseLighting in='r' surfaceScale='0.9' lighting-color='%23ffffff'%3E%3CfeDistantLight azimuth='235' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E") repeat; mix-blend-mode: multiply; opacity: .12; }
+dialog.panel[data-dudas-panel] .cab::after, .header.menu-abierto .nav::after { mix-blend-mode: soft-light; opacity: .45; }
 /* Clubes y charlas: la textura va en la pared y en la tarjeta, pero no en las fotos. */
 #el-curso .sala.sala { position: relative; z-index: 21; }
 #el-curso .sala::after { z-index: -1; }
@@ -53,3 +53,4 @@ dialog.panel[data-dudas-panel] .cab::after { mix-blend-mode: soft-light; opacity
 #el-curso .sala .cuadro-imagen, #el-curso .sala .foto-fondo { z-index: 2; }
 #el-curso .sala .foto-fondo { position: relative; }
 #el-curso .sala .cuadro .pista, #el-curso .sala .cuadro .pronto { z-index: 3; }
+.header.menu-abierto .nav.nav::after { opacity: .16; } /* menú móvil: acabado suave, para que no se corte con la cabecera */
