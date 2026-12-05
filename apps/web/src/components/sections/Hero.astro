@@ -109,7 +109,6 @@ const cayendo = Array.from({ length: 9 }, (_, k) => {
       <span class="cabeza" style={`--mascara: url(${bifronte.src})`}></span>
       <!-- Modo navideño: una estrella corona el medallón. -->
       <svg class="solo-navidad estrella-navidad" viewBox="0 0 16 16" focusable="false"><path d="M8 0 C8.8 5 11 7.2 16 8 C11 8.8 8.8 11 8 16 C7.2 11 5 8.8 0 8 C5 7.2 7.2 5 8 0 Z" /></svg>
-      <p class="solo-navidad saludo-medallon">✦ Felices fiestas. Jano mira lo que termina y lo que empieza.</p>
     </div>
 
     <!-- Laurel en las esquinas -->
@@ -280,11 +279,6 @@ const cayendo = Array.from({ length: 9 }, (_, k) => {
   .estrella-navidad { position: absolute; inset-inline-start: 50%; inset-block-start: -9%; inline-size: 18%; block-size: 18%; translate: -50% 0; fill: var(--color-amber-400); filter: drop-shadow(0 0 var(--space-8) var(--color-amber-300)); }
   .saludo-navidad { margin: 0 0 var(--space-12); max-inline-size: 30ch; text-wrap: balance; font-family: var(--font-family-heading); font-style: italic; font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); color: var(--color-green-700); }
 
-  /* Escritorio: el saludo va debajo del medallón; en pantallas chicas, sobre el texto (ya queda bajo el medallón). */
-  .saludo-medallon { position: absolute; inset-block-start: calc(100% + var(--space-20)); inset-inline: calc(var(--space-32) * -1) var(--space-32); margin: 0; text-align: center; text-wrap: balance; font-family: var(--font-family-heading); font-style: italic; font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); color: var(--color-green-700); }
-  @media (max-width: 1199px) { :global(html[data-navidad]) .medallon .saludo-medallon { display: none; } }
-  @media (min-width: 1200px) { :global(html[data-navidad]) .texto .saludo-navidad { display: none; } }
-
   /* ── Texto ── */
   /* Ritmo vertical (8pt): cada separación la pone su elemento, no un gap uniforme. */
   .texto { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0; text-align: center; }
@@ -333,28 +327,22 @@ const cayendo = Array.from({ length: 9 }, (_, k) => {
   @media (prefers-reduced-motion: reduce) { .texto > *, .medallon, .arco, .ramas { animation: none; } }
 
   /* Móvil: medallón arriba al centro, más chico; laurel discreto en las esquinas. */
-  @media (max-width: 1199px) {
-    /* Header → emblema: 24px (el alto del header ya viene en el padding). */
-    .hero { align-content: start; padding-block-start: calc(var(--alto-header) + var(--alto-tabs, 0px) + var(--space-24)); }
-    /* Debajo del anillo arena que rodea el botón del menú. */
-    .medallon { position: relative; inset: auto; translate: none; inline-size: clamp(7rem, 28vw, 10.5rem); margin: var(--empuje, 0px) auto var(--space-20); }
-    .arte { display: contents; }
-    .arte > :not(.medallon) { z-index: -1; }
-    .ramas.izquierda { display: none; } /* en pantallas chicas taparía el texto */
+  /* Composición centrada en todos los anchos: medallón arriba y el texto debajo. */
+  /* Header → emblema: 24px (el alto del header ya viene en el padding). */
+  .hero { align-content: start; padding-block-start: calc(var(--alto-header) + var(--alto-tabs, 0px) + var(--space-24)); }
+  /* Debajo del anillo arena que rodea el botón del menú. */
+  .medallon { position: relative; inset: auto; translate: none; inline-size: clamp(7rem, 28vw, 10.5rem); margin: var(--empuje, 0px) auto var(--space-20); }
+  .arte { display: contents; }
+  .arte > :not(.medallon) { z-index: -1; }
+  /* Las ramas de las esquinas se quedan en tablet y escritorio; solo en teléfono se quita la izquierda. */
+  .ramas.izquierda { max-inline-size: 22vw; }
+  @media (max-width: 767px) {
+    .ramas.izquierda { display: none; } /* en el teléfono taparía el texto */
     .ramas.derecha { inline-size: 42vw; }
   }
   /* Teléfono: emblema de ~104–120px para que el texto respire sobre la barra fija. */
   @media (max-width: 639px) {
     .medallon { inline-size: clamp(6.5rem, 28vw, 7.5rem); }
-  }
-  /* Escritorio: texto a la izquierda, medallón a la derecha, en dos líneas limpias. */
-  @media (min-width: 1200px) {
-    .texto { justify-items: start; text-align: start; padding-inline-start: clamp(0px, 7vw, 112px); }
-    .lead { max-inline-size: 34rem; }
-    h1 { max-width: none; }
-    h1 .linea { display: block; white-space: nowrap; }
-    .botones { justify-content: flex-start; }
-    .datos { justify-content: flex-start; }
   }
 </style>
 
@@ -364,7 +352,7 @@ const cayendo = Array.from({ length: 9 }, (_, k) => {
   function ubicarArco() {
     const hero = document.getElementById("hero");
     const header = document.querySelector<HTMLElement>("[data-header]");
-    const ancho = innerWidth >= 1200;
+    const ancho = false; // composición centrada: el arco siempre rodea el botón del menú
     // Si el botón del menú se ve (pantallas chicas), el arco rodea solo ese botón, para que suba y no empuje al medallón.
     // Si está oculto (tablet y escritorio), rodea el botón "Quiero inscribirme".
     const menu = header?.querySelector<HTMLElement>("[data-menu-boton]");
