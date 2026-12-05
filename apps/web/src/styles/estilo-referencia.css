@@ -1,7 +1,7 @@
-/* Formulario, campos y botones con el estilo de https://tape-manage-51411959.figma.site/ (no incluye las fuentes). */
+/* Formulario y campos con el estilo de https://tape-manage-51411959.figma.site/ (no incluye las fuentes). */
 
 /* ── Formulario (modal y escritorio) con el aire de la referencia ── */
-/* Título grande en Fraunces y bajada gris holgada. */
+/* Título grande y bajada gris holgada. */
 .modal .ficha-cabecera h2, #horarios .formulario h3 {
   font-family: var(--font-family-heading) !important; font-weight: 500 !important; font-size: 2rem !important; line-height: 1.2 !important; letter-spacing: normal !important;
 }
@@ -18,9 +18,6 @@
   border-color: var(--color-petrol-600) !important; box-shadow: var(--shadow-card) !important;
 }
 .modal .ayuda, .modal .privacidad, #horarios .formulario .ayuda, #horarios .formulario .privacidad { font-size: 0.8125rem !important; line-height: 1.6 !important; }
-/* Botones en píldora; el principal, petróleo medio con sombra suave. */
-.modal .boton, #horarios .formulario .boton { border-radius: var(--radius-full) !important; min-block-size: 3.25rem; }
-.modal .boton-primario, #horarios .formulario .boton-primario { background: var(--color-petrol-600) !important; box-shadow: 0 12px 24px color-mix(in srgb, var(--color-petrol-600) 25%, transparent) !important; }
 
 /* ── Campos como en la referencia: en reposo casi blancos con borde cálido; con foco, blancos con borde petróleo fino y sin halo. ── */
 .modal input[type="text"], .modal .telefono, #horarios .formulario input[type="text"], #horarios .formulario .telefono, #certificado input[type="text"] {
@@ -35,10 +32,3 @@
 .modal input::placeholder, #horarios .formulario input::placeholder { color: var(--color-neutral-400); opacity: 1; }
 /* El campo del certificado está sobre fondo oscuro: conserva sus colores, solo toma la forma. */
 #certificado input[type="text"] { background: color-mix(in srgb, var(--color-text-inverse) 8%, transparent) !important; border-color: color-mix(in srgb, var(--color-sand-300) 45%, transparent) !important; }
-
-/* ── Botones de la referencia en todo el sitio: píldora; el principal en petróleo medio con sombra suave. ── */
-.boton { border-radius: var(--radius-full) !important; }
-.boton-primario { background: var(--color-petrol-600) !important; box-shadow: 0 12px 24px color-mix(in srgb, var(--color-petrol-600) 25%, transparent) !important; }
-@media (hover: hover) and (pointer: fine) { .boton-primario:not(:disabled):hover { background: var(--color-petrol-700) !important; } }
-/* El pie es oscuro: conserva su botón arena, solo con la forma de píldora. */
-.footer .boton-primario { background: var(--color-sand-300) !important; box-shadow: 0 12px 32px color-mix(in srgb, var(--color-neutral-900) 45%, transparent) !important; }
