@@ -1,6 +1,6 @@
 ---
 // Landing one-pager (arquitectura flat): entender → evaluar → decidir.
-// Orden: Hero · Manifiesto · El curso (con "Si sos estudiante") · Horarios e inversión · Qué se estudia · Certificado · Cómo funciona · Confianza · Footer. La inscripción es un modal (ModalInscripcion).
+// Orden: Hero · Manifiesto · El curso (con "Si sos estudiante") · Horarios y precio · Qué se estudia · Certificado · Cómo funciona · Confianza · Footer. La inscripción es un modal (ModalInscripcion).
 import Base from "../layouts/Base.astro";
 import Header from "../components/sections/Header.astro";
 import Hero from "../components/sections/Hero.astro";
@@ -20,7 +20,7 @@ import { escuela } from "../content/curso";
 ---
 <Base
   title={`Filosofía para la vida diaria en ${escuela.zona}, ${escuela.ciudad} · ${escuela.nombre}`}
-  description="Curso presencial de filosofía práctica en Managua. No necesitás conocimientos previos. Horarios, inversión e inscripción en un solo lugar."
+  description="Curso presencial de filosofía práctica en Managua. No necesitás conocimientos previos. Horarios, precio e inscripción en un solo lugar."
 >
   <div class="lienzo">
     <Header />

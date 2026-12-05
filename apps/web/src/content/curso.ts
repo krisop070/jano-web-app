@@ -45,10 +45,10 @@ export const curso = {
   modalidad: "Presencial",
   sede: "Los Robles, Managua",
   proximoInicio: "Lunes 2 de febrero",
-  // Precios en córdobas. `usd` queda vacío hasta confirmar el equivalente en dólares: vacío = no se muestra.
-  matricula: { cs: "C$ 370", usd: "" },
+  // Precios en córdobas y dólares. Con los dos `usd` cargados aparece el selector C$ | USD; vacío = no se muestra.
+  matricula: { cs: "C$ 370", usd: "US$ 10" },
   personas: 2480, // Personas que han pasado por el curso (prueba social).
-  mensualidad: { cs: "C$ 850", usd: "" },
+  mensualidad: { cs: "C$ 850", usd: "US$ 23" },
 };
 
 // Estado de apertura de cada horario: depende de los grupos que se abren en cada ciclo.
@@ -106,6 +106,21 @@ export const textoConvocatoria = () => {
 export const textoPersonas = () => `+${curso.personas.toLocaleString("en-US")} estudiantes lo han tomado`;
 // Fecha de inicio que se muestra en el resumen del modal: "4 de enero de 2027" (sin repetir el día del grupo).
 export const textoInicio = () => (horarioConvocatoria() ? convocatoria.fecha : "A confirmar");
+
+// Enlace que abre Google Calendar con la primera clase ya rellenada (Android y computadoras; Apple usa el .ics).
+export const enlaceGoogleCalendar = () => {
+  const { fecha, desde, hasta } = convocatoria.inicio;
+  const local = (hora: string) => `${fecha.replaceAll("-", "")}T${hora.replace(":", "")}00`;
+  const datos = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `Inicio del ${curso.nombre} · Jano`,
+    dates: `${local(desde)}/${local(hasta)}`,
+    ctz: "America/Managua",
+    location: escuela.direccion,
+    details: "Primera clase del curso. Te escribiremos por WhatsApp para confirmar tu cupo.",
+  });
+  return `https://calendar.google.com/calendar/render?${datos}`;
+};
 
 // Etiqueta legible de un horario, usada en la tarjeta, el modal y el selector.
 export const etiquetaHorario = (h: Horario) => `${h.dia} · ${h.hora}`;
@@ -205,7 +220,7 @@ export const dinamica = [
 ];
 
 export const proceso = [
-  { icono: "calendar", titulo: "Conocé el curso", texto: "Revisás horario, inversión y ubicación, sin compromiso." },
+  { icono: "calendar", titulo: "Conocé el curso", texto: "Revisás horario, precio y ubicación, sin compromiso." },
   { icono: "whatsapp", titulo: "Déjanos tus datos", texto: "Completás un formulario corto o nos escribís por WhatsApp." },
   { icono: "check", titulo: "Confirmamos tu cupo", texto: "El equipo de Jano te contacta para confirmar tu espacio y la matrícula." },
   { icono: "map-pin", titulo: "Tu primera clase", texto: "Llegás a la sede en Los Robles y empezás desde cero." },

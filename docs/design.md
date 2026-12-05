@@ -3,6 +3,8 @@
 Fuente de verdad: archivo de Figma **Jano - UI kit** (v0.1). El código consume los tokens de
 `packages/design-tokens/tokens.css`. Para actualizar tras cambios en Figma, usar `/sync-design`.
 
+Documentos que acompañan: [`componentes.md`](componentes.md) (botones, enlaces, etiquetas, espaciados) y [`flujo-inscripcion.md`](flujo-inscripcion.md) (recorrido y estados).
+
 > Regla de oro: en el código **siempre tokens, nunca valores sueltos** (`var(--color-text-primary)`, no `#1b2b31`).
 
 ## Marca y audiencia
@@ -71,6 +73,26 @@ Degradados (`--gradient-*`, estilos de color en Figma):
 | `--gradient-overlay-foto` | 180°, alpha-ink-0 → alpha-ink-64 | Sobre fotos con texto encima |
 | `--gradient-neblina` | 180°, petrol-100 → neutral-0 | Fondos de ambiente con motivos botánicos |
 
+## Acabado de pared (repello fino)
+Textura de pared muy fina que unifica fondo, tarjetas, fotos y botones. Código: `apps/web/src/styles/fondo-sitio.css`.
+
+**Receta** (SVG en data URI, mosaico de 320×320):
+- `feTurbulence`: `fractalNoise`, `baseFrequency 0.6`, `numOctaves 3`, `seed 4`, `stitchTiles stitch`.
+- `feDiffuseLighting`: `surfaceScale 0.9`, luz blanca; `feDistantLight` azimut 235, elevación 55.
+
+| Superficie | Mezcla | Opacidad |
+|---|---|---|
+| Fondos claros (secciones, panel de preguntas) | `multiply` | .12 |
+| Fondos oscuros (certificado, footer, cabecera del panel) | `soft-light` | .45 |
+
+**Cómo se aplica:** un `::after` por encima de la sección (`pointer-events: none`), para que las tarjetas tomen el mismo acabado. El formulario de inscripción también lo lleva.
+
+**Excepciones:** las polaroids, la hoja del certificado y las fotos de clubes y charlas quedan limpias (en esas tarjetas el acabado va solo en la tarjeta).
+
+**No hacer:** subir la opacidad o agrandar el grano: debe sentirse, no verse.
+
+**Fondo cálido** (acompaña en "En Jano creemos", "Qué se estudia", "Si sos estudiante" y "Cómo funciona"): neutral-100 al 65% sobre blanco y dos círculos suaves de terracota-100 al 28%, que se desplazan con la sección.
+
 ## Iconografía
 Trazo 1.75px, grilla 24px. Tamaños: 16 / 20 / 24 / 32 (`--icon-*`). Color con `--color-icon-*`. El área táctil se amplía con relleno, no con el ícono.
 
@@ -115,7 +137,7 @@ No cambia contenido, tipografía ni colores: solo jerarquía, tamaños y espacia
 
 - **Título de sección:** etiqueta en mayúscula (`.eyebrow`, espaciado `--tracking-etiqueta` = 3× el token) → título serif → **línea dorada corta** (`--regla-color` = sand-400, 48 × 3 px) → bajada en DM Sans. Se obtiene con `.encabezado` (o `.regla` en títulos sueltos).
 - **Superficies** (tarjetas, fichas, paneles, modal, menú móvil): radio `--radius-superficie` (= `--radius-lg`, 16 px), borde fino `--color-border-subtle` y sombra muy suave `--sombra-superficie` (= `--shadow-subtle`). Sombras mayores solo para elementos que flotan (botón primario al pasar el cursor, botón de WhatsApp).
-- **Botones:** rectángulo redondeado `--radius-boton` (= `--radius-md`, 12 px). Etiquetas, píldoras y estados siguen en píldora (`--radius-full`).
+- **Botones:** píldora, `--radius-boton` (= `--radius-full`). Detalle en [`componentes.md`](componentes.md).
 - **Ritmo vertical:** secciones con `padding-block` 48 px en móvil y 96 / 48 px desde 768 px; bloque de encabezado a `--layout-block-gap` (48 px) del contenido.
 - **Excepciones deliberadas:** marcos tipo polaroid y cuadros colgados (radio `--radius-xs`), certificado y hero.
 

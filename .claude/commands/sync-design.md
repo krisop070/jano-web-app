@@ -12,6 +12,7 @@ Pasos:
    (Tipografía 19:2, Color 23:2, Espaciado 29:2, Grilla 29:177, Radios 31:2, Efectos 31:131, Iconografía 32:56, Motion 33:22,
    Accesibilidad 33:174, Lenguaje gráfico 34:25, Logo 36:25, Botánica 76:440). "Doc shell", "Prueba tipográfica" e "Ilustración aguada" (132:697) son de apoyo: no generan tokens.
    La guía de "Ilustración aguada" vive en `docs/ilustracion.md`; al regenerar `docs/design.md`, conservar el enlace a ese archivo.
+   Conservar también los enlaces a `docs/componentes.md` y `docs/flujo-inscripcion.md`, y las secciones "Acabado de pared" y "Estándar visual del sitio".
    **Lee también los estilos**, que `get_variable_defs` no devuelve: con un `use_figma` de solo lectura lista los estilos de color
    (`getLocalPaintStylesAsync`: degradados `Gradient/*` → `--gradient-*`) y de efecto (`getLocalEffectStylesAsync`: `Shadow/*`, `Focus/Ring`, `Blur/Glass`).
    Usa `get_metadata` (o un listado de los hijos de la página) para detectar secciones nuevas. Lee Components (1:3) y su contenido con `get_design_context`.

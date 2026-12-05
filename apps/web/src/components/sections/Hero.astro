@@ -2,6 +2,7 @@
 // Hero (#hero): pared de estuco cálida con sombras de hojas, el medallón de Jano bifronte con su meandro
 // y ramas de laurel en las esquinas. Todo se mece con una brisa muy suave (respeta prefers-reduced-motion).
 import Button from "../ui/Button.astro";
+import BotonWhatsapp from "../ui/BotonWhatsapp.astro";
 import Icon from "../ui/Icon.astro";
 import Adornos from "../ui/AdornosRama.astro";
 import BannerApertura from "../ui/BannerApertura.astro";
@@ -167,15 +168,21 @@ const cayendo = Array.from({ length: 9 }, (_, k) => {
     <BannerApertura class="en-hero" style="--i: 0" />
     <h1 id="hero-titulo" style="--i: 1"><span class="linea">Filosofía para entender</span> <em class="linea">lo que vivís cada día</em></h1>
     <p class="lead" style="--i: 2">Clases presenciales para reflexionar sobre tus experiencias, mirar tus ideas desde otros ángulos y tomar mejores decisiones.</p>
-    <div class="botones" style="--i: 3">
-      <Button tamano="grande" data-inscribir="General">Quiero inscribirme</Button>
-      <Button variante="whatsapp" tamano="grande" href={enlaceWhatsApp()} externo>Escribir por WhatsApp</Button>
-    </div>
-    <ul class="datos" role="list" style="--i: 4">
-      <li><Icon nombre="calendar" tamano="sm" /> Una vez por semana</li>
-      <li><Icon nombre="map-pin" tamano="sm" /> Los Robles, Managua</li>
+    <ul class="datos" role="list" style="--i: 3">
+      <li><span class="punto" aria-hidden="true"></span> Una vez por semana</li>
+      <li><span class="punto" aria-hidden="true"></span> Los Robles, Managua</li>
     </ul>
+    <div class="botones" style="--i: 4">
+      <BotonWhatsapp href={enlaceWhatsApp()}>Escribir por WhatsApp</BotonWhatsapp>
+      <Button tamano="grande" data-inscribir="General">Quiero inscribirme</Button>
+    </div>
   </div>
+  <!-- Invita a seguir bajando. -->
+  <a class="bajar" href="#creemos">
+    <span class="sr-only">Seguir leyendo</span>
+    <Icon nombre="chevron-down" tamano="md" />
+    <Icon nombre="chevron-down" tamano="md" />
+  </a>
 </section>
 
 <style>
@@ -301,16 +308,16 @@ const cayendo = Array.from({ length: 9 }, (_, k) => {
     font-family: var(--font-family-reading); font-size: var(--font-size-body-reading); line-height: var(--line-height-body-reading);
     color: var(--color-text-secondary);
   }
-  .botones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); margin: 0 0 var(--space-24); }
+  .botones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); margin: 0; }
   /* Móvil y tablet: solo "Quiero inscribirme" (el contacto vive en el botón de dudas).
      La barra fija inferior aparece recién cuando este botón sale de pantalla. */
   @media (max-width: 1023px) {
-    .botones :global(.boton-whatsapp) { display: none; }
+    .botones :global(.enlace-wa) { display: none; }
     .botones :global(.boton-primario) { inline-size: 100%; max-inline-size: 20rem; justify-content: center; }
     .botones { inline-size: 100%; }
   }
   /* Datos clave: separados del bloque anterior por el margen del lead o de los botones */
-  .datos { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8) var(--space-12); margin: 0; padding: 0; list-style: none; }
+  .datos { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8) var(--space-12); margin: 0 0 var(--space-40); padding: 0; list-style: none; }
   .datos li { display: flex; align-items: center; gap: var(--space-4); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); letter-spacing: var(--tracking-label-small); color: var(--color-text-secondary); white-space: nowrap; }
   /* Filete fino entre los dos datos, en arena. */
   .datos li + li { padding-inline-start: var(--space-12); border-inline-start: var(--border-width-default) solid color-mix(in srgb, var(--color-sand-500) 50%, transparent); }
@@ -344,6 +351,14 @@ const cayendo = Array.from({ length: 9 }, (_, k) => {
   @media (max-width: 639px) {
     .medallon { inline-size: clamp(6.5rem, 28vw, 7.5rem); }
   }
+  /* Puntos color arena delante de los datos. */
+  .datos .punto { flex: none; display: inline-block; inline-size: var(--space-8); block-size: var(--space-8); border-radius: var(--radius-full); background: var(--color-sand-400); }
+  /* Doble flecha al pie de la portada: baja apenas y vuelve, para sugerir el scroll. */
+  .bajar { position: absolute; z-index: 1; inset-block-end: var(--space-24); inset-inline-start: 50%; translate: -50% 0; display: grid; justify-items: center; align-content: center; min-inline-size: var(--touch-min); min-block-size: var(--touch-min); color: var(--color-text-brand); }
+  .bajar :global(.icono) { color: currentColor; }
+  .bajar :global(.icono + .icono) { margin-block-start: calc(var(--space-12) * -1); opacity: .5; }
+  @media (prefers-reduced-motion: no-preference) { .bajar { animation: bajar 1.8s ease-in-out infinite; } }
+  @keyframes bajar { 50% { transform: translateY(var(--space-8)); } }
 </style>
 
 <script>

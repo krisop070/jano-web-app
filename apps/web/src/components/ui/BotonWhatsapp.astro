@@ -1,0 +1,24 @@
+---
+// Botón de WhatsApp (el de la tarjeta del curso): píldora translúcida con borde fino e icono de 16px.
+// Se usa en AccionInscripcion, el formulario de inscripción y el resumen. Cualquier otro atributo pasa al enlace.
+import Icon from "./Icon.astro";
+
+interface Props { href: string; class?: string; [atributo: string]: unknown }
+const { href, class: clase, ...resto } = Astro.props;
+---
+<a class:list={["enlace", "enlace-wa", clase]} href={href} target="_blank" rel="noopener" {...resto}><Icon nombre="whatsapp" tamano="sm" /> <slot /><span class="sr-only"> (se abre en otra pestaña)</span></a>
+
+<style>
+  .enlace-wa {
+    box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: var(--space-8); min-block-size: 3rem; padding-inline: var(--space-24);
+    border-radius: var(--radius-boton, var(--radius-button));
+    background: color-mix(in srgb, var(--color-surface-card) 25%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: inset 0 0 0 var(--border-width-default) color-mix(in srgb, var(--color-petrol-700) 20%, transparent);
+    font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-link); text-decoration: none;
+    transition: background-color var(--duration-fast) var(--easing-standard), transform var(--duration-fast) var(--easing-gentle);
+  }
+  .enlace-wa :global(.icono) { color: currentColor; }
+  .enlace-wa:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .enlace-wa:hover { color: var(--color-action-primary-hover); background: color-mix(in srgb, var(--color-surface-card) 65%, transparent); } }
+  @media (prefers-reduced-motion: reduce) { .enlace-wa { transition: none; } .enlace-wa:active { transform: none; } }
+</style>

@@ -2,15 +2,18 @@
 // Formulario en línea (solo desktop, a la derecha de la ficha): la persona deja su nombre y WhatsApp sin abrir el modal.
 // Comparte campos (CamposContacto), validación y envío con el modal: la lógica vive en scripts/inscripcion.ts ([data-form-inline]).
 import Button from "./Button.astro";
+import BotonWhatsapp from "./BotonWhatsapp.astro";
 import Suite from "./Suite.astro";
+import Icon from "./Icon.astro";
 import CamposContacto from "./CamposContacto.astro";
-import { curso, escuela, formulario, horarioConvocatoria, etiquetaHorario } from "../../content/curso";
+import { curso, escuela, formulario, horarioConvocatoria, etiquetaHorario, enlaceGoogleCalendar } from "../../content/curso";
 import { enlaceWhatsApp } from "../../lib/whatsapp";
 
 const abre = horarioConvocatoria();
 const horario = abre ? etiquetaHorario(abre) : "Por confirmar";
 const tipo = abre ? "convocatoria" : "aviso";
-const consulta = "Hola, quiero consultar sobre los horarios, la sede y la inversión del curso de filosofía.";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const consulta = "Hola, quiero consultar sobre los horarios, la sede y el precio del curso de filosofía.";
 ---
 <div class="panel" data-revelar style="--i: 1">
   <form class="formulario" novalidate data-form-inline data-endpoint={formulario.endpoint} data-whatsapp={escuela.whatsapp} data-horario={horario} data-tipo={tipo} aria-labelledby="form-titulo">
@@ -27,7 +30,8 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y la invers
       {abre && <p class="eco">{abre.dia} · {abre.hora.replace(" – ", " a ")} · {curso.mensualidad.cs} al mes</p>}
       <div class="acciones">
         <Button type="submit" tamano="grande" data-enviar-inline>{abre ? "Reservar mi lugar" : "Quiero que me avisen"}</Button>
-        <Button variante="whatsapp" href={enlaceWhatsApp(consulta)} externo>Prefiero escribir por WhatsApp</Button>
+        <button type="button" class="accion-texto cancelar" data-cancelar hidden>Cancelar</button>
+        <BotonWhatsapp href={enlaceWhatsApp(consulta)}>Prefiero escribir por WhatsApp</BotonWhatsapp>
       </div>
     </div>
 
@@ -36,7 +40,11 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y la invers
       <Suite pieza="sobre" class="exito-lamina" ancho={420} sizes="10rem" />
       <h3 data-exito-titulo>¡Listo! Recibimos tus datos</h3>
       <p class="bajada" data-exito-texto>Te escribimos por WhatsApp para confirmar tu lugar.</p>
-      <Button variante="whatsapp" href={`https://wa.me/${escuela.whatsapp}`} externo data-exito-whatsapp>Escribir por WhatsApp ahora</Button>
+      {abre && <Button href={`${base}inicio-del-curso.ics`} download="inicio-curso-jano.ics" data-agendar={enlaceGoogleCalendar()} tamano="grande" class="exito-btn">Agendar inicio en mi calendario</Button>}
+      <BotonWhatsapp href={`https://wa.me/${escuela.whatsapp}`} data-exito-whatsapp class="exito-btn">Escribir por WhatsApp</BotonWhatsapp>
+      <p class="resumen-envio" data-exito-resumen></p>
+      <button type="button" class="accion-texto" data-corregir-inline><Icon nombre="pencil" tamano="sm" /> Corregir mis datos</button>
+      <button type="button" class="accion-texto tenue" data-borrar>Borrar e inscribir a otra persona</button>
     </div>
   </form>
 </div>
@@ -64,4 +72,11 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y la invers
   .exito[hidden] { display: none; }
   .exito :global(.exito-lamina) { inline-size: 10rem; block-size: auto; }
   .exito .bajada { max-inline-size: 26rem; }
+  .resumen-envio { margin: 0; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
+  .accion-texto { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); padding: 0; border: 0; background: none; font: inherit; font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-link); text-decoration: none; cursor: pointer; }
+  .accion-texto :global(.icono) { color: currentColor; }
+  @media (hover: hover) and (pointer: fine) { .accion-texto:hover { color: var(--color-action-primary-hover); } }
+  .accion-texto.cancelar { justify-self: center; }
+  .accion-texto[hidden] { display: none; }
+  .accion-texto.tenue { font-size: var(--font-size-label-small); font-weight: var(--font-weight-regular); color: var(--color-text-secondary); text-decoration: underline; text-underline-offset: 4px; }
 </style>

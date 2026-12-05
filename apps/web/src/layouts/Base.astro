@@ -29,6 +29,9 @@ const { title, description = "Escuela de Filosofía Jano Espacio Cultural", noin
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <title>{title}</title>
+    <!-- Isotipo de Jano en la pestaña (y al guardar el sitio en el teléfono). Archivos en public/. -->
+    <link rel="icon" type="image/png" sizes="64x64" href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}favicon.png`} />
+    <link rel="apple-touch-icon" href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}apple-touch-icon.png`} />
     <!-- Transiciones suaves entre páginas (fundido). Astro respeta prefers-reduced-motion. -->
     <ClientRouter fallback="none" />
     <!-- Activa el revelado al hacer scroll solo si hay JavaScript, antes de pintar: sin parpadeo. -->

@@ -1,13 +1,13 @@
 ---
 // Banner "Próxima apertura · 4 de enero de 2027": el mismo en la ficha del curso (ancho completo) y en el hero (ajustado al texto).
-// Texto verde con convocatoria abierta; arena cuando no hay grupo abierto.
+// Variantes: "arena" (por defecto, arena discreta) y "suave" (la anterior: fondo tenue y texto verde).
 import { convocatoria, horarioConvocatoria, textoConvocatoria, hayUrgencia, textoCupos } from "../../content/curso";
 
-interface Props { completo?: boolean; class?: string; [atributo: string]: unknown }
-const { completo = false, class: clase, ...resto } = Astro.props;
+interface Props { variante?: "arena" | "suave"; completo?: boolean; class?: string; [atributo: string]: unknown }
+const { variante = "arena", completo = false, class: clase, ...resto } = Astro.props;
 const abre = horarioConvocatoria();
 ---
-<p class:list={["banner", { cerrada: !abre, completo }, clase]} {...resto}><span>{abre ? <>Próxima apertura · <span class="fecha">{convocatoria.fecha}</span></> : textoConvocatoria()}{hayUrgencia() && <span> · {textoCupos()}</span>}</span></p>
+<p class:list={["banner", variante, { cerrada: !abre, completo }, clase]} {...resto}><span>{abre ? <>Próxima apertura · <span class="fecha">{convocatoria.fecha}</span></> : textoConvocatoria()}{hayUrgencia() && <span> · {textoCupos()}</span>}</span></p>
 
 <style>
   /* Etiqueta editorial (no botón): la misma en el hero, la ficha y el modal. */
@@ -19,6 +19,9 @@ const abre = horarioConvocatoria();
   }
   /* Teléfono: sin espaciado extra para que entre en una sola línea. */
   @media (max-width: 479px) { .banner { font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); letter-spacing: var(--tracking-label-small); } }
+  /* Arena discreta: fondo blanco suave, borde fino arena y texto arena oscuro (con buen contraste). */
+  .banner.arena { background: color-mix(in srgb, var(--color-surface-card) 70%, transparent); border-color: color-mix(in srgb, var(--color-sand-400) 55%, transparent); color: var(--color-texto-deep); }
+  .banner.arena::before { background: var(--color-sand-400); }
   .banner.completo { display: flex; padding-block: var(--space-12); }
   .banner.cerrada { color: var(--color-sand-700); }
   /* Punto vivo en vez de icono de calendario. */
@@ -26,4 +29,7 @@ const abre = horarioConvocatoria();
   .fecha { font-weight: var(--font-weight-semibold); }
   @media (prefers-reduced-motion: no-preference) { .banner::before { animation: pulso 2.8s ease-in-out infinite; } }
   @keyframes pulso { 50% { opacity: .4; } }
+  /* Texto más chico. */
+  .banner.arena { font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); letter-spacing: var(--tracking-label-small); }
+  @media (max-width: 479px) { .banner.arena { font-size: 0.6875rem; line-height: 1rem; } }
 </style>

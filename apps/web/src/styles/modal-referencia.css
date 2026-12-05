@@ -2,12 +2,9 @@
    Para quitarlo: borrar este archivo y su import en layouts/Base.astro. Colores con tokens. */
 .modal[data-modal] { --ref-teal: var(--color-petrol-600); }
 
-/* Cabecera: logo · barra fina · porcentaje */
+/* Cabecera: logo y cierre */
 .modal[data-modal] .cab { padding: var(--space-16) var(--space-12) var(--space-12) var(--space-20); gap: var(--space-12); }
 .modal[data-modal] .cab-logo { inline-size: 4.75rem !important; }
-.modal[data-modal] .barra-avance { block-size: 6px; background: color-mix(in srgb, var(--color-sand-200) 55%, var(--color-neutral-100)); }
-.modal[data-modal] .barra-avance span { background: linear-gradient(90deg, var(--ref-teal), var(--color-sand-300)); }
-.modal[data-modal] .porcentaje { font-size: .875rem; }
 .modal[data-modal] .cerrar { background: transparent; color: var(--color-text-secondary); }
 
 /* Rótulo, título y bajada */
@@ -22,11 +19,9 @@
 .modal[data-modal] .paso[data-paso="1"] .ayuda, .modal[data-modal] .paso[data-paso="1"] .error { font-size: .75rem !important; }
 .modal[data-modal] .paso[data-paso="1"] .privacidad { text-align: center; font-size: .75rem !important; color: var(--color-neutral-500); margin-block-start: var(--space-4); }
 
-/* Barra inferior: "Atrás" gris a la izquierda y píldora a la derecha. */
-.modal[data-modal] .pie { flex-wrap: nowrap; padding: var(--space-16) var(--space-20) max(var(--space-24), env(safe-area-inset-bottom)); }
-.modal[data-modal] .asistente:not([data-estado="exito"]) .eco { display: none; }
-.modal[data-modal] .atras { font-size: .9375rem; color: var(--color-neutral-500); }
-.modal[data-modal] .asistente:not([data-estado="exito"]) .pie > .boton { flex: 0 0 auto; margin-inline-start: auto; }
+/* Barra inferior: precio y botón a todo el ancho. */
+.modal[data-modal] .pie { flex-wrap: wrap; padding: var(--space-16) var(--space-20) max(var(--space-24), env(safe-area-inset-bottom)); }
+.modal[data-modal] .asistente:not([data-estado="exito"]) .pie > .boton { flex: 1 1 100%; justify-content: center; margin-inline: 0; }
 .modal[data-modal] .asistente[data-estado="exito"] .pie { flex-wrap: wrap; }
 
 /* El sobre va de fondo, muy tenue, como el pergamino del paso 2. */
@@ -57,21 +52,23 @@
 
 /* Cabecera con un velo blanco leve, como en la referencia. */
 .modal[data-modal] .cab { background: color-mix(in srgb, var(--color-surface-card) 55%, transparent); backdrop-filter: blur(8px); }
-/* "Atrás" se pinta de blanco al pasar el puntero. */
-.modal[data-modal] .atras { padding-inline: var(--space-16); border-radius: var(--radius-boton); transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard); }
-@media (hover: hover) and (pointer: fine) { .modal[data-modal] .atras:hover { background: var(--color-surface-card); color: var(--color-neutral-900); } }
 
 /* Cabecera igual al ejemplo: velo apenas perceptible y barra con degradado y punta redondeada. */
 .modal[data-modal] .cab { background: color-mix(in srgb, var(--color-surface-card) 30%, color-mix(in srgb, var(--color-neutral-100) 60%, transparent)); padding-block: var(--space-16); }
-.modal[data-modal] .barra-avance { block-size: 6px; background: color-mix(in srgb, var(--color-sand-200) 20%, var(--color-neutral-200)); }
-.modal[data-modal] .barra-avance span {
-  inline-size: calc(max(var(--avance, 0), 0.04) * 100%) !important; transform: none !important; border-radius: var(--radius-full);
-  background: linear-gradient(90deg, var(--color-petrol-600), var(--color-sand-300)) !important;
-  transition: inline-size var(--duration-slow) var(--easing-gentle);
-}
-.modal[data-modal] .porcentaje { letter-spacing: .04em; color: var(--color-neutral-500); }
-@media (prefers-reduced-motion: reduce) { .modal[data-modal] .barra-avance span { transition: none; } }
 
 
 /* Escritorio: modal más ancho. */
 @media (min-width: 768px) { dialog.modal[data-modal][data-modal] { inline-size: min(100% - 2 * var(--space-16), 40rem); } }
+
+/* Corrigiendo: "Guardar cambios" más chico y centrado, con "Cancelar" debajo. */
+.modal[data-modal] .asistente[data-corrigiendo]:not([data-estado="exito"]) .pie > .boton { flex: 0 0 auto; margin-inline: auto; min-block-size: var(--touch-min) !important; padding: var(--space-8) var(--space-24); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); }
+.modal[data-modal] .asistente[data-corrigiendo] .pie { justify-content: center; }
+[data-form-inline][data-corrigiendo] .acciones > .boton[data-enviar-inline] { justify-self: center; inline-size: auto; min-block-size: var(--touch-min) !important; padding: var(--space-8) var(--space-24); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); }
+/* A la par y centrados: "Cancelar" a la izquierda, "Guardar cambios" a la derecha. */
+.modal[data-modal] .asistente[data-corrigiendo] .pie { column-gap: var(--space-8); }
+.modal[data-modal] .asistente[data-corrigiendo] .pie > .cancelar { order: 0; flex: 0 0 auto; padding-inline: var(--space-16); }
+.modal[data-modal] .asistente[data-corrigiendo]:not([data-estado="exito"]) .pie > .boton { order: 1; margin-inline: 0; }
+[data-form-inline][data-corrigiendo] .acciones { grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: var(--space-8); }
+[data-form-inline][data-corrigiendo] .acciones > .accion-texto.cancelar { grid-area: 1 / 1; padding-inline: var(--space-16); }
+[data-form-inline][data-corrigiendo] .acciones > .boton[data-enviar-inline] { grid-area: 1 / 2; }
+[data-form-inline][data-corrigiendo] .acciones > .enlace-wa { grid-column: 1 / -1; }

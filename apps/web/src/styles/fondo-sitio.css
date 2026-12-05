@@ -1,14 +1,14 @@
 /* El fondo del formulario, en "En Jano creemos", "Qué se estudia" (sin el temario), "Si sos estudiante" y "Cómo funciona": gris cálido y dos manchas suaves.
    Para quitarlo: borrar este archivo y su import en layouts/Base.astro. */
-:is(#creemos.manifiesto, #proceso.seccion, #clase .franja-calida, #el-curso .sala) { position: relative; background: color-mix(in srgb, var(--color-neutral-100) 65%, var(--color-surface-card)); isolation: isolate; clip-path: inset(0); }
+:is(#creemos.manifiesto, #proceso.seccion, #clase .franja-calida, #el-curso .sala) { position: relative; background: color-mix(in srgb, var(--color-neutral-100) 65%, var(--color-surface-card)); isolation: isolate; }
 :is(#creemos.manifiesto, #proceso.seccion, #clase .franja-calida, #el-curso .sala)::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   --mancha: color-mix(in srgb, var(--color-terracota-100) 28%, transparent);
   background:
     radial-gradient(circle 9rem at 2rem 9rem, var(--mancha) 99%, transparent 100%),
     radial-gradient(circle 12rem at calc(100% - 2rem) calc(100% - 7rem), var(--mancha) 99%, transparent 100%);
 }
-/* Las manchas quedan quietas en la pantalla: cada sección con este fondo las va descubriendo (clip-path). */
+/* Las manchas se desplazan con su sección, sin efecto de scroll. */
 @media (min-width: 1024px) {
   :is(#creemos.manifiesto, #proceso.seccion, #clase .franja-calida, #el-curso .sala)::before {
     background:
@@ -21,3 +21,35 @@
 #clase .franja-calida { padding-block: var(--space-48); overflow: hidden; }
 @media (min-width: 768px) { #clase .franja-calida { padding-block: var(--space-96) var(--space-48); } }
 #clase .franja-calida > .container { position: relative; }
+
+/* Repello fino en todo el sitio (receta y excepciones en docs/design.md, "Acabado de pared"): va por encima de cada sección (sin tapar clics), así fondo, tarjetas, fotos y botones
+   comparten el mismo acabado de pared. */
+:is(main > section, footer.footer) { position: relative; isolation: isolate; }
+:is(main > section, footer.footer)::after {
+  content: ""; position: absolute; z-index: 20; inset: 0; pointer-events: none; /* por encima: tarjetas y fotos toman el mismo acabado */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' seed='4' stitchTiles='stitch' result='r'/%3E%3CfeDiffuseLighting in='r' surfaceScale='0.9' lighting-color='%23ffffff'%3E%3CfeDistantLight azimuth='235' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E") repeat;
+  mix-blend-mode: multiply; opacity: .12;
+}
+/* Las polaroids quedan fuera del repello: suben por encima de la textura. */
+#el-curso.seccion > .container { z-index: auto; }
+#el-curso .momentos .marco.marco { position: relative; z-index: 21; }
+#el-curso .momentos .marco.marco-2 { z-index: 22; }
+/* Certificado: la textura va en el contenedor oscuro, y la hoja del certificado queda limpia por encima.
+   En el bloque oscuro se usa "soft-light", porque "multiply" no se notaría. */
+#certificado.seccion::after { z-index: -1; }
+#certificado .noche::after { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' seed='4' stitchTiles='stitch' result='r'/%3E%3CfeDiffuseLighting in='r' surfaceScale='0.9' lighting-color='%23ffffff'%3E%3CfeDistantLight azimuth='235' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E") repeat; mix-blend-mode: soft-light; opacity: .45; }
+#certificado .noche .escena { z-index: 2; }
+/* Pie oscuro: mismo repello que el bloque del certificado, para que se note. */
+footer.footer::after { mix-blend-mode: soft-light; opacity: .45; }
+/* Panel de preguntas (acceso directo): mismo repello; en la cabecera oscura, con "soft-light". */
+dialog.modal[data-modal]::after, #el-curso .sala::after, #el-curso .sala .cuadro::after, #el-curso .sala .panel::after,
+dialog.panel[data-dudas-panel]::after, dialog.panel[data-dudas-panel] .cab::after { content: ""; position: absolute; z-index: 5; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' seed='4' stitchTiles='stitch' result='r'/%3E%3CfeDiffuseLighting in='r' surfaceScale='0.9' lighting-color='%23ffffff'%3E%3CfeDistantLight azimuth='235' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E") repeat; mix-blend-mode: multiply; opacity: .12; }
+dialog.panel[data-dudas-panel] .cab::after { mix-blend-mode: soft-light; opacity: .45; }
+/* Clubes y charlas: la textura va en la pared y en la tarjeta, pero no en las fotos. */
+#el-curso .sala.sala { position: relative; z-index: 21; }
+#el-curso .sala::after { z-index: -1; }
+#el-curso .sala .cuadro { isolation: isolate; }
+#el-curso .sala .cuadro::after, #el-curso .sala .panel::after { z-index: 1; }
+#el-curso .sala .cuadro-imagen, #el-curso .sala .foto-fondo { z-index: 2; }
+#el-curso .sala .foto-fondo { position: relative; }
+#el-curso .sala .cuadro .pista, #el-curso .sala .cuadro .pronto { z-index: 3; }

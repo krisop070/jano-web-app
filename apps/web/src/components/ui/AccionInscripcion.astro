@@ -1,30 +1,25 @@
 ---
-// Acción de inscripción reutilizable: botón principal ("Quiero inscribirme") + enlace discreto a WhatsApp con su ícono, justo debajo.
+// Acción de inscripción reutilizable: botón principal ("Quiero inscribirme") + enlace discreto a WhatsApp con su ícono.
 // Se usa al cierre de cada sección. El botón abre el modal de inscripción (cualquier [data-inscribir]).
-// `paso={2}` abre el modal directo en "Tus datos". `aparte` la separa del contenido de arriba (cierre de sección).
+// `aparte` la separa del contenido de arriba (cierre de sección).
 import Button from "./Button.astro";
-import Icon from "./Icon.astro";
+import BotonWhatsapp from "./BotonWhatsapp.astro";
 import { horarioConvocatoria } from "../../content/curso";
 import { enlaceWhatsApp } from "../../lib/whatsapp";
 
-interface Props { paso?: number; aparte?: boolean; mensaje?: string; class?: string }
-const { paso, aparte = false, mensaje, class: clase } = Astro.props;
+interface Props { aparte?: boolean; mensaje?: string; class?: string }
+const { aparte = false, mensaje, class: clase } = Astro.props;
 const abre = horarioConvocatoria();
-const extra = paso ? { "data-inscribir-paso": paso } : {};
 ---
 <div class:list={["accion-inscripcion", { aparte }, clase]}>
-  <Button tamano="grande" data-inscribir="General" {...extra}>{abre ? "Quiero inscribirme" : "Quiero que me avisen"}</Button>
-  <a class="enlace" href={enlaceWhatsApp(mensaje)} target="_blank" rel="noopener"><Icon nombre="whatsapp" tamano="sm" /> Escribir por WhatsApp<span class="sr-only"> (se abre en otra pestaña)</span></a>
+  <BotonWhatsapp href={enlaceWhatsApp(mensaje)}>Escribir por WhatsApp</BotonWhatsapp>
+  <Button tamano="grande" data-inscribir="General">{abre ? "Quiero inscribirme" : "Quiero que me avisen"}</Button>
 </div>
 
 <style>
   .accion-inscripcion { display: grid; gap: var(--space-12); justify-items: stretch; inline-size: 100%; max-inline-size: 30rem; margin-inline: auto; }
   .accion-inscripcion.aparte { margin-block-start: var(--layout-block-gap); }
   .accion-inscripcion :global(.boton-primario) { inline-size: 100%; justify-content: center; }
-  /* Botón secundario: mismo ancho y mismo redondeo que "Quiero inscribirme", fondo verde salvia muy claro y borde fino. */
-  .enlace { display: flex; align-items: center; justify-content: center; gap: var(--space-8); min-block-size: var(--touch-min); padding-inline: var(--space-24); border-radius: var(--radius-boton, var(--radius-button)); background: var(--color-green-50); box-shadow: inset 0 0 0 var(--border-width-default) color-mix(in srgb, var(--color-petrol-700) 20%, transparent); font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-link); text-decoration: none; }
-  .enlace :global(.icono) { color: currentColor; }
-  @media (hover: hover) and (pointer: fine) { .enlace:hover { color: var(--color-action-primary-hover); background: color-mix(in srgb, var(--color-green-50) 70%, var(--color-green-500) 12%); } }
   /* Escritorio: el botón se ajusta a su texto (mínimo 18rem) y el secundario toma exactamente ese mismo ancho. */
   @media (min-width: 768px) { .accion-inscripcion { inline-size: fit-content; min-inline-size: 18rem; } .accion-inscripcion :global(.boton-primario) { inline-size: 100%; } }
 </style>

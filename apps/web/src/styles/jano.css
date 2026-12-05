@@ -9,7 +9,8 @@
   /* ── Estándar visual (referencia "Atenea": jerarquía compacta, tarjetas suaves, línea dorada) ──
      Todo deriva de tokens del UI kit; cambiar aquí cambia todo el sitio. */
   --radius-superficie: var(--radius-lg);        /* tarjetas, fichas, paneles, modal */
-  --radius-boton: var(--radius-md);             /* botones: rectángulo redondeado */
+  --color-texto-deep: var(--color-sand-700);     /* arena "deep": "En Jano creemos" y píldora de apertura */
+  --radius-boton: var(--radius-full);           /* botones: píldora */
   --sombra-superficie: var(--shadow-subtle);    /* tarjetas en reposo: borde fino + sombra muy suave */
   --tracking-etiqueta: calc(var(--tracking-label-eyebrow) * 3); /* etiquetas en mayúscula, bien espaciadas */
 }
@@ -40,7 +41,7 @@ html { scroll-padding-top: calc(var(--alto-header) + var(--alto-tabs, 0px) + var
 @media (min-width: 1024px) { .adorno { opacity: .95; } }
 @media (min-width: 768px) { .seccion { padding-block: var(--space-96) var(--space-48); } }
 
-.encabezado { display: grid; gap: var(--space-16); max-width: 44rem; margin-block-end: var(--layout-block-gap); }
+.encabezado { display: grid; gap: var(--space-8); max-width: 44rem; margin-block-end: var(--layout-block-gap); }
 .encabezado-centro { justify-items: center; text-align: center; margin-inline: auto; }
 .encabezado h2 { font-size: var(--font-size-heading-h1); line-height: var(--line-height-heading-h1); letter-spacing: var(--tracking-heading-h1); text-wrap: balance; }
 
@@ -113,4 +114,83 @@ html { scroll-padding-top: calc(var(--alto-header) + var(--alto-tabs, 0px) + var
 /* Papel de la tarjeta del curso: la ficha (FichaCurso) y el modal de inscripción comparten este mismo fondo. */
 :root {
   --fondo-tarjeta: linear-gradient(165deg, var(--color-surface-card) 45%, color-mix(in srgb, var(--color-sand-100) 75%, var(--color-surface-card)) 100%);
+}
+
+/* ── Móvil: botones más chicos y simétricos (mismo alto, mismo ancho y centrados). ── */
+@media (max-width: 767px) {
+  html .boton.boton-grande, dialog .boton.boton-grande { min-block-size: 3rem !important; padding: var(--space-8) var(--space-20); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); }
+  /* Fuera del modal (que tiene su propia barra de acciones). */
+  main .boton.boton-grande:not(dialog *), footer .boton.boton-grande:not(dialog *), main .accion-inscripcion .enlace { box-sizing: border-box; inline-size: min(100%, 16rem) !important; margin-inline: auto !important; justify-self: center; align-self: center; justify-content: center; }
+  main .accion-inscripcion .enlace { min-block-size: 3rem; }
+  main .cierre-acciones { inline-size: 100%; }
+  /* Más aire entre los botones y lo que tienen encima. */
+  main .accion-inscripcion, main .cierre-acciones, footer .cta:not(dialog *) { margin-block-start: var(--space-24) !important; }
+  #hero .datos { margin-block-end: var(--space-48); }
+}
+
+/* Botón principal como en la referencia: píldora verde azulada con sombra del mismo tono. */
+html .boton.boton-primario { background: var(--color-petrol-600); box-shadow: 0 12px 24px color-mix(in srgb, var(--color-petrol-600) 25%, transparent); }
+@media (hover: hover) and (pointer: fine) { html .boton.boton-primario:not(:disabled):hover { background: var(--color-petrol-700); } }
+
+/* ── Escritorio: botones grandes un poco más chicos. ── */
+@media (min-width: 768px) {
+  html .boton.boton-grande, dialog .boton.boton-grande { min-block-size: 3rem !important; padding: var(--space-8) var(--space-24); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); }
+  html header .boton.cta { min-block-size: 2.75rem !important; padding: var(--space-8) var(--space-20) !important; font-size: var(--font-size-label-default) !important; line-height: var(--line-height-label-default); }
+}
+
+/* WhatsApp semitransparente: se ve el fondo a través del botón. */
+html .boton.boton-whatsapp, html .accion-inscripcion .enlace { background: color-mix(in srgb, var(--color-surface-card) 25%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+@media (hover: hover) and (pointer: fine) { html .boton.boton-whatsapp:not(:disabled):hover, html .accion-inscripcion .enlace:hover { background: color-mix(in srgb, var(--color-surface-card) 65%, transparent); } }
+
+/* "Cómo funciona": los botones se reparten como en la portada. */
+@media (max-width: 767px) { #proceso .accion-inscripcion .enlace { display: none; } }
+@media (min-width: 768px) {
+  #proceso .accion-inscripcion { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-12); inline-size: 100%; max-inline-size: none; }
+  #proceso .accion-inscripcion .boton-primario { inline-size: auto; }
+  #proceso .accion-inscripcion .enlace { min-block-size: 3rem; }
+}
+
+/* Móvil, ficha del curso (en la página): primero el botón principal y más arriba. */
+@media (max-width: 767px) {
+  main .accion-ficha { margin-block-start: calc(var(--space-16) * -1); }
+  main .accion-ficha .accion-inscripcion { margin-block-start: 0 !important; }
+  main .accion-ficha .accion-inscripcion .boton-primario { order: -1; }
+}
+
+/* Ya envió sus datos (clase `inscrito` en <html>, la pone scripts/inscripcion.ts): los dos primeros pasos quedan hechos. */
+html.inscrito #proceso .paso:nth-child(-n + 2) .numero::after { content: " · Hecho ✓"; color: var(--color-green-700); }
+
+/* Resumen de inscripción: el mismo botón grande de la página y del formulario; solo se igualan los anchos. */
+html .boton.boton-grande.exito-btn, html .enlace-wa.exito-btn { box-sizing: border-box; inline-size: min(100%, 18rem) !important; justify-content: center; }
+/* Etiquetas de detalle (horario, dirección, precio…): más aire hasta su dato, en la ficha y en el resumen. */
+html .ficha dl dt, html dl.resumen dt { margin-block-end: var(--space-8); }
+/* "Ver ubicación en Google Maps o Waze": separado de la dirección. */
+html .ficha dl .mapas, html dl.resumen .mapas { display: block; margin-block-start: var(--space-12); }
+
+/* ── Navidad: aparece y se va con suavidad. La guirnalda se "enciende" de izquierda a derecha; los adornos brotan.
+   (Excepción deliberada al tope de 600ms: es un momento especial que la persona activa.) ── */
+html .navidad-guirnalda, html .navidad-destellos, html .solo-navidad {
+  transition:
+    opacity var(--duration-slower) var(--easing-gentle),
+    translate var(--duration-slower) var(--easing-gentle),
+    clip-path calc(var(--duration-slower) * 2) var(--easing-gentle),
+    display calc(var(--duration-slower) * 2) allow-discrete;
+}
+html .navidad-guirnalda { clip-path: inset(0 0 0 0); }
+html:not([data-navidad]) .navidad-guirnalda, html:not([data-navidad]) .navidad-destellos, html:not([data-navidad]) .solo-navidad { opacity: 0; }
+@starting-style {
+  html[data-navidad] .navidad-guirnalda { opacity: 0; clip-path: inset(0 100% 0 0); }
+  html[data-navidad] .navidad-destellos { opacity: 0; }
+  html[data-navidad] .solo-navidad { opacity: 0; translate: 0 var(--space-8); }
+}
+/* Las luces se encienden una tras otra con un destello. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-navidad] .navidad-guirnalda .luz { transform-box: fill-box; transform-origin: center; animation: encender var(--duration-slower) var(--easing-gentle) both; }
+  html[data-navidad] .navidad-guirnalda svg:nth-child(3n+2) .luz { animation-delay: var(--duration-base); }
+  html[data-navidad] .navidad-guirnalda svg:nth-child(3n) .luz { animation-delay: var(--duration-slow); }
+}
+@keyframes encender { from { opacity: 0; scale: .2; } 60% { opacity: 1; scale: 1.6; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  html .navidad-guirnalda, html .navidad-destellos, html .solo-navidad { transition: opacity var(--duration-base) linear, display var(--duration-base) allow-discrete; }
+  @starting-style { html[data-navidad] .navidad-guirnalda { clip-path: none; } html[data-navidad] .solo-navidad { translate: none; } }
 }

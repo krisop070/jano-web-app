@@ -1,0 +1,64 @@
+# Jano · Flujo de inscripción
+
+Código: `apps/web/src/scripts/inscripcion.ts`, `components/ui/ModalInscripcion.astro` y `FormularioContacto.astro`.
+
+> **Importante:** todavía no hay servicio de envío (`PUBLIC_FORM_ENDPOINT` vacío). El sitio funciona en **modo demostración**:
+> muestra "Datos enviados" pero **Jano no recibe nada**. No publicar a personas reales hasta conectarlo.
+
+## Recorrido
+```mermaid
+flowchart TD
+  A[Quiero inscribirme] -->|móvil y tablet| B[Modal: nombre y WhatsApp]
+  A -->|escritorio, 1024 px o más| C[Formulario en Horarios y precio]
+  B --> V{¿Datos válidos?}
+  C --> V
+  V -->|no| E[Error bajo el campo] --> V
+  V -->|sí| S[Enviando…]
+  S -->|falla| F[Aviso de error: reintentar o WhatsApp] --> S
+  S -->|llega| R[Resumen: Datos enviados]
+  R --> K[Agendar inicio]
+  R --> W[Escribir por WhatsApp]
+  R --> G[Corregir]
+  G -->|Cancelar o sin cambios| R
+  G -->|Guardar cambios| S
+  R -->|Borrar e inscribir a otra persona| A
+```
+
+## Pasos
+1. **Formulario (un solo paso):** nombre completo y WhatsApp. Sobre el botón: día, hora y mensualidad (en el modal, también la matrícula). Botón: "Reservar mi lugar".
+2. **Validación:** nombre de 3 letras o más; 8 dígitos de Nicaragua (empiezan en 2, 5, 7 u 8), con o sin +505.
+3. **Resumen:** saludo con el nombre, qué sigue y las acciones.
+
+## Estados del sitio
+| Lugar | Sin enviar | Datos enviados |
+|---|---|---|
+| Botones "Quiero inscribirme" (menú, portada, secciones, footer) | "Quiero inscribirme" | "Ver mi inscripción": abre el resumen (también en escritorio) |
+| Barra inferior (móvil) | Curso y datos · "Quiero inscribirme" | "✓ Datos enviados · Te escribimos por WhatsApp hoy mismo." · "Ver" |
+| Formulario de escritorio | Campos | Resumen en el mismo lugar |
+| "Cómo funciona" | Sin marcas | Pasos 1 y 2 con "Hecho ✓" |
+| WhatsApp de portada, tarjeta, secciones y formulario | Mensaje de consulta | "Hola, soy {nombre}. Acabo de dejar mis datos para el horario: {horario}" |
+| WhatsApp del footer y panel de preguntas | Mensaje general | Sin cambio |
+| Certificado de muestra | Nombre que se escriba | Se rellena con el nombre enviado |
+
+## Corregir
+- Los campos aparecen rellenos; el botón dice "Guardar cambios" y aparece "Cancelar".
+- "Cancelar" descarta y vuelve al resumen. Guardar sin cambios no reenvía.
+- Guardar con cambios **vuelve a enviar**: el servicio futuro debe tratarlo como actualización, no como inscripción nueva.
+
+## Memoria
+- Se guarda en el navegador (`localStorage`, clave `jano:inscripcion`): nombre, WhatsApp, horario, tipo y fecha de inicio. Aparte, `jano:nombre` para el certificado.
+- Vale hasta el final del día en que empieza el curso (hora de Managua) o hasta que cambie la fecha de la convocatoria.
+- Es por dispositivo: en otro teléfono o al borrar datos del navegador, vuelve a "Quiero inscribirme".
+- "Borrar…" limpia solo el navegador; **no avisa a Jano**.
+
+## Sin convocatoria abierta (tipo "aviso")
+Los botones dicen "Quiero que me avisen", no hay botón de calendario y el mensaje promete avisar cuando abra el próximo grupo.
+El estado se conserva hasta que se publique una convocatoria nueva.
+
+## Agendar inicio
+Un solo botón. iPhone y Mac: archivo `.ics` (Calendario de Apple). Android y computadoras: Google Calendar con el evento rellenado.
+Es solo la primera clase, no la serie semanal.
+
+## Para conectar el envío
+`POST` JSON a `PUBLIC_FORM_ENDPOINT`: `{ nombre, whatsapp: "+505########", horario, tipo }`. Cualquier respuesta que no sea correcta muestra el aviso de error.
+La conversión de analítica se registra solo la primera vez.

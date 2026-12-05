@@ -97,7 +97,7 @@ function partir(lineas: string[]) {
         </div>
         <div class="cierre-acciones">
           {abre
-            ? <Button href="#horarios" tamano="grande">Ver horarios e inversión <Icon nombre="arrow-right" tamano="md" /></Button>
+            ? <Button href="#horarios" tamano="grande">Ver horarios y precio <Icon nombre="arrow-right" tamano="md" /></Button>
             : <Button href="#horarios" tamano="grande" data-inscribir="General">Quiero que me avisen</Button>}
         </div>
       </div>
@@ -302,7 +302,7 @@ function partir(lineas: string[]) {
   .mata.esquina { inline-size: 9rem; inset-block-end: calc(var(--space-40) * -1); inset-inline-end: calc(var(--space-24) * -1); rotate: -18deg; }
   .mata.baja { inline-size: 8rem; inset-block-end: calc(var(--space-40) * -1); inset-inline-start: calc(var(--space-24) * -1); rotate: 22deg; }
   /* Lámina del libro (suite) sin su papel: va directo sobre el fondo, sin marco. */
-  .cierre :global(.lamina-cierre) { display: block; inline-size: min(100%, 17rem); block-size: auto; }
+  .cierre :global(.lamina-cierre) { display: block; inline-size: min(100%, 8rem); block-size: auto; }
   .cierre-texto { display: grid; justify-items: center; gap: var(--space-8); }
   .cierre-frase {
     max-inline-size: 22ch; margin: 0; text-wrap: balance; font-family: var(--font-family-heading); color: var(--color-petrol-800);

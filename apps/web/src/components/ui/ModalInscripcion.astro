@@ -1,32 +1,30 @@
 ---
 // Onboarding de inscripción en un modal (<dialog> nativo: foco atrapado, Esc para cerrar, foco devuelto al botón que lo abrió).
-// Dos pasos: 1 · el curso (la misma ficha de Horarios e inversión) · 2 · tus datos, y una pantalla de éxito.
+// Un solo paso (tus datos) y la pantalla de éxito, que es también "Ver mi inscripción".
 // Se abre con cualquier elemento [data-inscribir]. No hay selección de horario: solo se inscribe al grupo convocado.
 // La lógica vive en scripts/inscripcion.ts. Sin JavaScript, los botones llevan a la sección de horarios.
 import { Image } from "astro:assets";
 import logo from "../../assets/logo-jano.png";
 import Button from "./Button.astro";
+import BotonWhatsapp from "./BotonWhatsapp.astro";
 import Icon from "./Icon.astro";
 import Suite from "./Suite.astro";
 import FondoBotanico from "./FondoBotanico.astro";
 import ResumenCurso from "./ResumenCurso.astro";
-import FichaCurso from "./FichaCurso.astro";
 import CamposContacto from "./CamposContacto.astro";
 import { enlaceWhatsApp } from "../../lib/whatsapp";
 import {
   curso, etiquetaHorario, convocatoria,
-  horarioConvocatoria, textoConvocatoria, textoInicio, hayUrgencia, textoCupos, escuela, formulario,
+  horarioConvocatoria, textoConvocatoria, textoInicio, hayUrgencia, textoCupos, escuela, formulario, enlaceGoogleCalendar,
 } from "../../content/curso";
 
 const abre = horarioConvocatoria();
 // Con despliegue en subruta (GitHub Pages) los enlaces absolutos llevan el prefijo base.
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const inicioTexto = abre ? `${abre.dia} ${convocatoria.fecha}` : "";
-const titulos = ["El curso", "Tus datos"];
 // Solo se inscribe al grupo convocado (lunes). Sin convocatoria abierta, la persona deja sus datos para que le avisen.
 const horario = abre ? etiquetaHorario(abre) : "Por confirmar";
 const tipo = abre ? "convocatoria" : "aviso";
-const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
 ---
 <dialog class="modal" aria-label="Inscripción al curso" data-modal>
   <!-- Todos los pasos comparten el diseño de la tarjeta del curso: mismo papel y mismas plantas. -->
@@ -43,14 +41,10 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
     data-inicio={textoInicio()}
     data-horario={horario}
     data-tipo={tipo}
+    data-hasta={abre ? convocatoria.inicio.fecha : ""}
   >
     <header class="cab" data-cab>
       <Image src={logo} alt="" width={88} densities={[1, 2, 3]} class="cab-logo" />
-      <div class="progreso">
-        <p class="sr-only" data-progreso-texto aria-live="polite">Paso 1 de {titulos.length}</p>
-        <span class="barra-avance" aria-hidden="true"><span></span></span>
-        <span class="porcentaje" data-porcentaje aria-hidden="true">0%</span>
-      </div>
       <button class="cerrar" type="button" data-cerrar-modal>
         <span class="sr-only">Cerrar</span>
         <Icon nombre="x" tamano="lg" />
@@ -59,16 +53,9 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
 
     <div class="cuerpo" data-cuerpo>
 
-      <!-- Paso 1 · El curso: la misma ficha de "Horarios e inversión" -->
-      <section class="paso activo" data-paso="0" aria-labelledby="paso-0-titulo">
-        <FichaCurso nivel="h2" idTitulo="paso-0-titulo" plano>
-        </FichaCurso>
-      </section>
-
-      <!-- Paso 2 · Tus datos -->
-      <section class="paso" data-paso="1" aria-labelledby="paso-1-titulo" inert>
+      <!-- Tus datos (un solo paso). -->
+      <section class="paso activo" data-paso="1" aria-labelledby="paso-1-titulo">
         <div class="ficha-cabecera">
-          <p class="rotulo-paso">Paso 2 <span>· Tus datos</span></p>
           <h2 id="paso-1-titulo" tabindex="-1">Déjanos tus datos</h2>
           <Suite pieza="pergamino" class="ficha-lamina" ancho={360} sizes="(min-width: 768px) 9rem, 4.5rem" />
           <p class="bajada">{abre ? "Te escribimos para confirmar tu lugar." : "Te avisamos apenas abra el próximo grupo."}<br />{abre ? "No te compromete a pagar." : "No te compromete a nada."}</p>
@@ -85,25 +72,25 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
         <header class="exito-cab">
           <div class="exito-titulos">
             <h2 data-exito-titulo>¡Listo! Recibimos tus datos</h2>
-            <p class="lectura" data-exito-texto>Te escribiremos por WhatsApp en menos de 24 horas para confirmar tu cupo.</p>
+            <p class="lectura" data-exito-texto>Te escribimos por WhatsApp hoy mismo para confirmar tu cupo.</p>
           </div>
           <Suite pieza="sobre" class="exito-lamina" ancho={420} sizes="(min-width: 768px) 9rem, 4.5rem" />
         </header>
 
         <ResumenCurso telefono etiqueta="Resumen de tu inscripción" />
+        <button type="button" class="borrar" data-borrar>Borrar e inscribir a otra persona</button>
       </div>
     </div>
 
     <footer class="pie" data-pie>
-      {abre && <p class="eco" data-eco hidden>{abre.dia} · {abre.hora.replace(" – ", " a ")} · {curso.mensualidad.cs} al mes</p>}
-      <button type="button" class="atras" data-anterior hidden><Icon nombre="arrow-right" tamano="md" class="volver" /> Atrás</button>
-      <Button type="button" tamano="grande" data-siguiente>{textoAccion} <Icon nombre="arrow-right" tamano="md" /></Button>
+      {abre && <p class="eco">{abre.dia} · {abre.hora.replace(" – ", " a ")}<br />{curso.mensualidad.cs} al mes · matrícula {curso.matricula.cs}</p>}
+      <Button type="submit" tamano="grande" data-enviar>{abre ? "Reservar mi lugar" : "Quiero que me avisen"}</Button>
+      <button type="button" class="cancelar" data-cancelar hidden>Cancelar</button>
       <!-- Acciones de la pantalla de éxito: fijas abajo para que el botón de WhatsApp se vea sin hacer scroll. -->
       <div class="pie-exito">
-        <Button href={`https://wa.me/${escuela.whatsapp}`} externo tamano="grande" data-exito-whatsapp class="exito-wa"><Icon nombre="whatsapp" tamano="md" /> Escribir por WhatsApp ahora</Button>
-        {abre && <a class="agendar" href={`${base}inicio-del-curso.ics`} download="inicio-curso-jano.ics"><Icon nombre="calendar" tamano="sm" /> Agendar inicio en mi calendario</a>}
+        {abre && <Button href={`${base}inicio-del-curso.ics`} download="inicio-curso-jano.ics" data-agendar={enlaceGoogleCalendar()} tamano="grande" class="exito-btn">Agendar inicio en mi calendario</Button>}
+        <BotonWhatsapp href={`https://wa.me/${escuela.whatsapp}`} data-exito-whatsapp class="exito-btn">Escribir por WhatsApp</BotonWhatsapp>
       </div>
-      <Button type="submit" tamano="grande" data-enviar hidden>{abre ? "Reservar mi lugar" : "Quiero que me avisen"}</Button>
     </footer>
   </form>
 </dialog>
@@ -154,11 +141,6 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
   /* ── Cabecera: progreso y cierre ── */
   .cab { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); padding: var(--space-16) var(--space-16) var(--space-8) var(--space-24); }
   .cab :global(.cab-logo) { flex: none; inline-size: 5.5rem; block-size: auto; }
-  .progreso { flex: 1; display: flex; align-items: center; gap: var(--space-12); min-inline-size: 0; }
-  .barra-avance { flex: 1; block-size: var(--space-8); border-radius: var(--radius-full); background: var(--color-neutral-200); overflow: hidden; }
-  .barra-avance span { display: block; block-size: 100%; background: var(--color-petrol-600); transform-origin: left; transform: scaleX(max(var(--avance, 0), 0.04)); transition: transform var(--duration-slow) var(--easing-gentle); }
-  .porcentaje { min-inline-size: 4ch; text-align: end; font-size: var(--font-size-label-default); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
-  @media (prefers-reduced-motion: reduce) { .barra-avance span { transition: none; } }
   .cerrar {
     display: grid; place-items: center; flex: none; inline-size: var(--touch-min); block-size: var(--touch-min);
     border: 0; border-radius: var(--radius-full); background: var(--color-surface-subtle); color: var(--color-text-primary); cursor: pointer;
@@ -168,8 +150,6 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
   @media (hover: hover) and (pointer: fine) { .cerrar:hover { background: var(--color-surface-muted); } }
 
   /* ── Cuerpo con scroll y pie fijo ── */
-  /* En la pantalla de éxito se oculta el progreso (queda solo el botón de cerrar). */
-  .asistente[data-estado="exito"] .progreso { visibility: hidden; }
   .cuerpo { flex: 1; min-block-size: min(26rem, 60dvh); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-16) var(--space-24) var(--space-24); }
   .paso { display: none; gap: var(--space-20); align-content: start; }
   /* Paso de datos, ordenado: una columna alineada a la izquierda, con aire entre bloques. */
@@ -216,15 +196,14 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
   @media (min-width: 768px) { .exito :global(.exito-lamina) { inline-size: 9rem; } .exito .lectura { font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); } }
 
 
-  /* Acciones del éxito, en el pie: botón sólido de ancho completo y un enlace discreto para agendar. */
-  .pie-exito { display: none; flex: 1 1 100%; gap: var(--space-4); justify-items: center; }
+  /* Acciones del éxito, en el pie: agendar (principal) y debajo WhatsApp. */
+  .pie-exito { display: none; flex: 1 1 100%; gap: var(--space-12); justify-items: center; }
   .asistente[data-estado="exito"] .pie > :not(.pie-exito) { display: none !important; }
   .asistente[data-estado="exito"] .pie-exito { display: grid; }
-  .pie-exito :global(.exito-wa) { inline-size: 100%; justify-content: center; }
-  .agendar { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-link); text-decoration: none; }
-  .agendar :global(.icono) { color: currentColor; }
-  @media (hover: hover) and (pointer: fine) { .agendar:hover { color: var(--color-action-primary-hover); } }
-  .texto-boton { display: none; }
+    .texto-boton { display: none; }
+  .cancelar { flex: 1 1 100%; min-block-size: var(--touch-min); border: 0; background: none; font: inherit; font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-link); cursor: pointer; }
+  .cancelar[hidden] { display: none; }
+  .borrar { justify-self: center; min-block-size: var(--touch-min); padding-inline: var(--space-12); border: 0; background: none; font: inherit; font-size: var(--font-size-label-small); color: var(--color-text-secondary); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
   @keyframes brotar { from { opacity: 0; transform: scale(0.6); } }
 
   /* ── Pie fijo con las acciones ── */
@@ -232,22 +211,13 @@ const textoAccion = abre ? "Quiero inscribirme" : "Quiero que me avisen";
   .pie[hidden] { display: none; }
   /* Resumen en una sola línea justo encima del botón (solo en el paso de datos). */
   .pie { flex-wrap: wrap; }
-  .eco { flex: 1 1 100%; order: -1; margin: 0; text-align: center; white-space: nowrap; font-size: clamp(0.75rem, 3.4vw, 0.875rem); line-height: var(--line-height-label-default); color: var(--color-text-secondary); }
-  .eco[hidden] { display: none; }
+  .eco { flex: 1 1 100%; order: -1; margin: 0; text-align: center; font-size: clamp(0.75rem, 3.4vw, 0.875rem); line-height: var(--line-height-label-default); color: var(--color-text-secondary); }
   .pie > :global(.boton) { margin-inline-start: auto; }
-  .atras { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); padding-inline: var(--space-8); border: 0; background: none; font: inherit; font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-primary); cursor: pointer; }
-  .atras[hidden], .pie > :global(.boton[hidden]) { display: none; }
-  .atras :global(.volver) { rotate: 180deg; }
-  @media (hover: hover) and (pointer: fine) { .atras:hover { color: var(--color-text-primary); } }
-  /* Flecha del botón final (por CSS: el script cambia su texto a "Enviando…"). */
-  .pie > :global([data-enviar])::after { content: ""; inline-size: var(--icon-md); block-size: var(--icon-md); background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M14 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M14 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; }
   @media (max-width: 767px) {
     .cuerpo { padding-inline: var(--space-16); }
     .paso[data-paso="0"] { padding-inline: var(--space-16); }
     .cab { padding-inline-start: var(--space-16); }
     .pie { padding-inline: var(--space-16); padding-block-end: max(var(--space-12), env(safe-area-inset-bottom)); }
-    /* Paso 1: botón a todo el ancho. Paso 2: "Atrás" a la izquierda y la píldora a la derecha. */
     .pie > :global(.boton) { flex: 1; justify-content: center; margin-inline-start: 0; }
-    .atras:not([hidden]) ~ :global(.boton) { flex: 0 0 auto; margin-inline-start: auto; }
   }
 </style>

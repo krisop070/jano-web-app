@@ -1,5 +1,5 @@
 ---
-// Ficha del curso: LA tarjeta (fondo botánico, aire, jerarquía). Se usa tal cual en "Horarios e inversión" y en el paso 1 del modal:
+// Ficha del curso: LA tarjeta (fondo botánico, aire, jerarquía). Se usa tal cual en "Horarios y precio" y en el paso 1 del modal:
 // cualquier cambio de diseño se hace aquí y se replica en todos lados. No se rediseña en cada sitio.
 // Apertura (píldora) · título + etiquetas + lámina · detalles (ResumenCurso: inicio, horario, sede, inversión) · qué incluye. Lo que va debajo (botones) entra por el slot.
 import Icon from "./Icon.astro";
@@ -21,6 +21,12 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
 <article class:list={["tarjeta", { plano }]} aria-labelledby={idTitulo} {...resto}>
 {!plano && <FondoBotanico />}
 <div class="ficha">
+  <!-- Orden: cuánto cuesta → cuándo abre → qué es → cuándo y dónde → qué incluye → acción. -->
+  <div class="detalles">
+    <ResumenCurso ficha parte="precios" etiqueta="Precio" />
+  </div>
+
+  <div class="apertura">
   <BannerApertura />
 
   <header class="cabecera">
@@ -31,10 +37,6 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
       </div>
     </div>
   </header>
-
-  <!-- Orden: qué es → cuánto cuesta → cuándo y dónde → qué incluye → acción. -->
-  <div class="detalles">
-    <ResumenCurso ficha parte="precios" etiqueta="Inversión" />
   </div>
 
   <!-- Logística: horario y sede, juntos. -->
@@ -58,7 +60,7 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
     <!-- Certificado: fila con el certificado de la sección Certificación en miniatura. -->
     <div class="cert-fila">
       <span class="cert-mini"><CertificadoSvg prefijo={plano ? "cert-mini-modal" : "cert-mini"} decorativo /></span>
-      <p><strong>Certificado de participación</strong><span>Al terminar el curso recibís tu certificado, firmado por la dirección de Jano.</span></p>
+      <p><strong>Certificado de participación</strong><span>Recibís tu certificado, firmado por Jano.</span></p>
     </div>
   </div>
 
@@ -84,8 +86,9 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
   .ficha { position: relative; z-index: 1; display: grid; gap: var(--space-32); container-type: inline-size; }
   /* Título a la izquierda y la lámina arriba a la derecha, con aire entre los dos para que nunca choquen. */
   .cabecera { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); align-items: start; }
-  /* La píldora queda cerca del título: 8px en vez de los 32px del resto de bloques. */
-  .ficha > :global(.banner) { justify-self: start; margin-block-end: calc(var(--space-24) * -1); }
+  /* Píldora y título agrupados: a 24px del precio y entre sí (4px). La píldora conserva el alto de la del hero. */
+  .apertura { display: grid; gap: var(--space-4); justify-items: start; margin-block-start: calc(var(--space-24) - var(--space-32)); }
+  .apertura > .cabecera { justify-self: stretch; }
   .titulo { display: grid; gap: var(--space-4); justify-items: start; }
   /* Prueba social y etiquetas, juntas debajo del título. */
   .meta { display: grid; gap: var(--space-8); justify-items: start; }
@@ -93,13 +96,13 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
   h2, h3 { margin: 0; font-size: var(--font-size-heading-h2); line-height: var(--line-height-heading-h2); font-weight: var(--font-weight-medium); text-wrap: balance; outline: none; }
   /* 8 meses y Presencial siempre juntos (nowrap); el horario sigue en la misma fila si cabe y, si no, baja. */
   /* Horario, sede y precios: filas de una misma lista, pegadas a las etiquetas (a 16px) sin líneas divisorias. */
-  .detalles { display: grid; gap: var(--space-24); margin-block-start: calc(var(--space-16) * -1); }
+  .detalles { display: grid; gap: var(--space-24); }
   .logistica { display: grid; margin-block-start: calc(var(--space-20) * -1); } /* el horario sube hacia el precio */
   .beneficios { display: grid; gap: var(--space-24); margin-block-start: calc(var(--space-24) * -1); } /* sube un poco hacia la sede */
   .horario { display: grid; gap: var(--space-2); margin: 0; padding-block: var(--space-12); }
-  /* Horario y sede van juntos: casi sin aire entre los dos. */
+  /* Aire entre el horario y "Cómo llegar". */
   .horario { padding-block-end: var(--space-4); }
-  .horario + :global(.resumen > .fila) { padding-block-start: var(--space-4); }
+  .horario + :global(.resumen > .fila) { padding-block-start: var(--space-20); }
   .horario dt { display: flex; align-items: center; gap: var(--space-8); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
   .horario dt :global(.icono) { flex: none; color: var(--color-icon-brand); }
   .horario dd { margin: 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
@@ -124,4 +127,11 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
   .incluye li { display: flex; gap: var(--space-12); align-items: flex-start; font-size: var(--font-size-label-eyebrow); line-height: var(--line-height-label-eyebrow); }
   /* Check ligero, sin círculo, centrado con la primera línea del texto. */
   .incluye li :global(.check) { flex: none; margin-block-start: calc((var(--line-height-label-eyebrow) - 16px) / 2); color: var(--color-green-600); }
+  /* Móvil: texto de la ficha un punto más chico. */
+  @media (max-width: 767px) {
+    .horario dd, .ficha :global(.fila dd), .incluye-titulo, .incluye li, .cert-fila strong, .cert-fila span:not(.cert-mini) { font-size: 0.8125rem; line-height: 1.25rem; }
+    .ficha :global(.fila dd.precio.principal) { font-size: var(--font-size-display-number); line-height: var(--line-height-display-number); }
+    .horario dt, .ficha :global(.fila dt), .ficha :global(.mapas) { font-size: 0.75rem; }
+    .incluye li :global(.check) { margin-block-start: calc((1.25rem - 16px) / 2); }
+  }
 </style>

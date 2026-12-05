@@ -20,6 +20,7 @@ Este proyecto es, en una primera etapa, el **sitio web de la Escuela de Filosof�
 ## Sistema de diseño
 - **Fuente de verdad: Figma** ("Jano - UI kit", fileKey `SCzhnXrkHeMSnKuMUpzvt7`). El código la sigue; no se edita `tokens.css` a mano.
 - Tras cambios en Figma, ejecutar `/sync-design` (ver `.claude/commands/sync-design.md`).
+- Antes de tocar botones, enlaces, etiquetas o espaciados, leer `docs/componentes.md`; para la inscripción y sus estados, `docs/flujo-inscripcion.md`.
 - **Siempre tokens, nunca valores sueltos** (`var(--color-text-primary)`, `var(--space-24)`…). Preferir tokens semánticos sobre primitivos.
 - Antes de escribir textos de la interfaz, leer "Tono y voz" en `docs/design.md` (voseo, frases cortas, botones con verbo).
 - **Ilustraciones nuevas:** seguir `docs/ilustracion.md` (estilo "aguada y lápiz", se pintan con `tools/ilustraciones/`).

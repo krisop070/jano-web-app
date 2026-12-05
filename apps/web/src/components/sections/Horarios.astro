@@ -1,16 +1,16 @@
 ---
-// Horarios e inversión (#horarios): la ficha del curso con su botón. Solo hay un grupo convocado a la vez, así que no hay selección de horario.
+// Horarios y precio (#horarios): la ficha del curso con su botón. Solo hay un grupo convocado a la vez, así que no hay selección de horario.
 // El proceso de inscripción vive en el modal (ModalInscripcion).
 import AccionInscripcion from "../ui/AccionInscripcion.astro";
 import FichaCurso from "../ui/FichaCurso.astro";
 import FormularioContacto from "../ui/FormularioContacto.astro";
 
-const consultaGeneral = "Hola, quiero consultar sobre los horarios, la sede y la inversión del curso de filosofía.";
+const consultaGeneral = "Hola, quiero consultar sobre los horarios, la sede y el precio del curso de filosofía.";
 ---
 <section id="horarios" class="seccion" aria-labelledby="horarios-titulo">
   <div class="container">
     <header class="encabezado encabezado-centro" data-revelar>
-      <p class="eyebrow">Horarios e inversión</p>
+      <p class="eyebrow">Horarios y precio</p>
       <h2 id="horarios-titulo">Cuándo, dónde y cuánto</h2>
       <p>Un solo programa, pensado para empezar desde cero.</p>
     </header>
@@ -19,7 +19,7 @@ const consultaGeneral = "Hola, quiero consultar sobre los horarios, la sede y la
       <FichaCurso idTitulo="inversion-titulo" data-revelar>
         <!-- Solo en pantallas angostas (debajo de los precios): en desktop la persona deja sus datos en el formulario de al lado. -->
         <div class="accion-ficha" slot="accion">
-          <AccionInscripcion paso={2} mensaje={consultaGeneral} />
+          <AccionInscripcion mensaje={consultaGeneral} />
         </div>
       </FichaCurso>
       <FormularioContacto />

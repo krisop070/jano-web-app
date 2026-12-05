@@ -232,6 +232,23 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
     .cuadro:hover { translate: none; }
     .panel, .revelado h4, .revelado p { animation: none; }
   }
+
+  /* La imagen manda: arriba, grande y sin degradado; el título y el texto van debajo. Tarjeta algo más ancha y alta. */
+  .sala { --alto-cuadro: clamp(21rem, 48svh, 26rem); block-size: clamp(50rem, calc(100svh - var(--alto-header) + 9rem), 68rem); }
+  .cuadro { aspect-ratio: 4 / 5; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; align-content: stretch; padding: var(--marco) var(--marco) var(--space-12); }
+  .cuadro-imagen { position: relative; inset: auto; order: -1; align-self: stretch; justify-self: stretch; margin-block-end: var(--space-12); min-block-size: 0; }
+  .cuadro-imagen.con-foto :global(img) { position: absolute; inset: 0; -webkit-mask-image: none; mask-image: none; object-position: 50% 50%; }
+  .cuadro-imagen.con-lamina :global(.suite) { position: absolute; inset: 0; -webkit-mask-image: none; mask-image: none; object-position: 50% 50%; }
+  .cuadro:has(.pronto) .cuadro-titulo { margin-block-start: 0; }
+  .pista { inset-block: var(--space-12) auto; inset-inline-end: var(--space-12); }
+  .pronto { inset-block-start: var(--space-12); inset-inline-start: var(--space-12); }
+  /* Mismo redondeado que todas las tarjetas y la imagen a sangre, sin margen blanco. */
+  .cuadro, .panel { border-radius: var(--radius-superficie); }
+  .cuadro { padding: 0 0 var(--space-12); }
+  .cuadro-imagen, .foto-fondo { border-radius: 0; }
+  .cuadro-titulo, .cuadro-texto { padding-inline: var(--space-12); }
+  .panel { padding: 0; }
+  .revelado { border-radius: 0; }
 </style>
 
 <script>
