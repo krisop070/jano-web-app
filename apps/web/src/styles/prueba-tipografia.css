@@ -1,0 +1,33 @@
+/* PRUEBA de tipografía (Fraunces + Inter, como https://tape-manage-51411959.figma.site/). No toca tokens.css.
+   Va en su propio commit: se deshace con git revert de ese commit. */
+:root {
+  --font-family-heading: "Fraunces", Georgia, serif;
+  --font-family-body: "Inter", system-ui, sans-serif;
+  --font-family-reading: "Inter", system-ui, sans-serif;
+}
+
+/* Cuerpo, listas y párrafos */
+body { font-family: var(--font-family-body); line-height: 1.6; }
+p, li { line-height: 1.6 !important; }
+button, .boton, input, label { font-family: var(--font-family-body); }
+p { font-weight: 400; }
+button, .boton { font-weight: 600 !important; }
+
+/* Títulos principales. El manifiesto queda fuera: su h2 es parte de un párrafo largo. */
+h1, h2:not(.texto > h2) {
+  font-family: var(--font-family-heading) !important;
+  font-weight: 500 !important;
+  line-height: 1.1 !important;
+  letter-spacing: normal !important;
+}
+.manifiesto .texto h2 { font-weight: 400 !important; line-height: inherit !important; }
+
+/* Etiquetas en mayúsculas */
+.eyebrow, .rotulo, .temario-dato, .progreso-texto, .proceso-numero, .cadena .numero,
+.footer .columna h3, .footer .llegar-rotulo, .footer .atencion-rotulo, .personalizar label {
+  font-family: var(--font-family-body) !important;
+  font-weight: 600 !important;
+  font-size: 0.75rem !important;
+  letter-spacing: 0.22em !important;
+  text-transform: uppercase;
+}
