@@ -28,10 +28,10 @@ const consultaGeneral = "Hola, quiero consultar sobre los horarios, la sede y el
 </section>
 
 <style>
-  /* Título y ficha más juntos: sin el margen propio del encabezado (que sumaba 48 + 48 px). */
-  .container { display: grid; gap: var(--space-24); }
+  /* Sin el margen propio del encabezado (sumaba 48 + 48 px): el aire lo da el gap. */
+  .container { display: grid; gap: var(--space-32); }
   .encabezado { margin-block-end: 0; }
-  @media (min-width: 768px) { .container { gap: var(--space-32); } }
+  @media (min-width: 768px) { .container { gap: var(--space-48); } }
   .grilla { display: grid; gap: var(--space-24); inline-size: 100%; max-inline-size: 30rem; margin-inline: auto; } /* mismo ancho que la ficha del modal */
   .accion-ficha { display: grid; justify-items: center; }
   /* Móvil: la ficha con un margen lateral pequeño (8px) en vez del margen completo de la página. */

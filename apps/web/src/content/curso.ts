@@ -185,8 +185,8 @@ export const elCurso = {
 };
 
 export const ademas = {
-  antetitulo: "Si sos estudiante",
-  titulo: "Y querés más, hay clubes y charlas",
+  antetitulo: "Vida en comunidad",
+  titulo: "Súmate a los clubes y charlas",
   texto: "Podés participar cuando quieras en charlas y clubes de lectura, ajedrez, astronomía e historia. Muy pronto, también yoga.",
   // Al pasar el cursor (o tocar) cada cuadro se abre y muestra un texto corto a su lado.
   actividades: [

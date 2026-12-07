@@ -120,6 +120,19 @@ const etapas = temario.map((e) => ({ ...e, inicio: n + 1, temas: e.temas.map((ti
       pista.addEventListener("scroll", estado, { passive: true });
       new ResizeObserver(estado).observe(pista);
 
+      // Flechas ← →: mueven el temario si el foco está dentro o el cursor está encima (sin tener que enfocarlo antes).
+      document.addEventListener("keydown", (e) => {
+        if (!bloque.isConnected || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        const t = e.target as HTMLElement;
+        if (t.closest("input, textarea, select, [contenteditable], dialog[open]")) return;
+        if (!bloque.contains(t) && !bloque.matches(":hover")) return;
+        e.preventDefault();
+        pista.dispatchEvent(new Event("mover")); // frena la animación de invitación, si está en curso
+        const dir = (e.key === "ArrowRight" ? 1 : -1) * (getComputedStyle(pista).direction === "rtl" ? -1 : 1);
+        pista.scrollBy({ left: dir * pista.clientWidth * 0.75, behavior: suave ? "smooth" : "auto" });
+      });
+
       // Cada vez que se llega al temario, "jala" una vez hacia el lado y vuelve: muestra que se puede deslizar.
       // Siempre, en cada visita. Solo se detiene si la persona desliza el recorrido hacia los lados o usa las flechas
       // (bajar por la página con el dedo encima del temario no lo cancela).
@@ -135,6 +148,7 @@ const etapas = temario.map((e) => ({ ...e, inicio: n + 1, temas: e.temas.map((ti
       }, { passive: true });
       pista.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) detener(); }, { passive: true });
       pista.addEventListener("keydown", detener);
+      pista.addEventListener("mover", detener);
       botones.forEach((b) => b.addEventListener("click", detener));
       const jalar = () => {
         const base = pista.scrollLeft, resto = pista.scrollWidth - pista.clientWidth - base;

@@ -22,6 +22,8 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
     </div>
     <div class="controles">
       <button type="button" class="control" data-dir="-1" aria-label="Anterior"><Icon nombre="chevron-down" tamano="md" class="izq" /></button>
+      <!-- Indicador de posición: un punto por actividad; el activo se alarga. Decorativo (las flechas ya dicen dónde estás). -->
+      <span class="puntos" aria-hidden="true">{ademas.actividades.map(() => <span class="punto"></span>)}</span>
       <button type="button" class="control" data-dir="1" aria-label="Siguiente"><Icon nombre="chevron-down" tamano="md" class="der" /></button>
       <button type="button" class="control" data-cerrar hidden aria-label="Cerrar"><Icon nombre="x" tamano="md" /></button>
     </div>
@@ -38,7 +40,7 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
             {a.imagen
               ? <span class="cuadro-imagen con-foto"><Image src={a.imagen} alt={a.alt ?? ""} widths={[320, 480, 640]} sizes="20rem" /></span>
               : <span class="cuadro-imagen con-lamina" aria-hidden="true"><Suite pieza={lamina[a.tipo]} ancho={480} sizes="20rem" /></span>}
-            <span class="pista" aria-hidden="true"><Icon nombre="plus" tamano="sm" /></span>
+            <span class="pista" aria-hidden="true"><Icon nombre="expand" tamano="sm" /></span>
           </button>
         </li>
       ))}
@@ -63,6 +65,7 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
   </div>
 
   <Image src={salaEscritorio} alt="" class="mueble" widths={[768, 1280, 1536]} sizes="(min-width: 768px) 60vw, 100vw" loading="lazy" />
+  <span class="velo" aria-hidden="true"></span>
 </div>
 
 <style>
@@ -81,7 +84,7 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
   /* Encabezado centrado; en escritorio los controles a la derecha, en móvil debajo de los cuadros. */
   .cabecera { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: var(--space-16); padding-inline: var(--borde); }
   /* Mismo encabezado que el resto de las secciones (clases globales .encabezado): eyebrow, título y bajada centrados. */
-  .texto { grid-column: 2; margin-block-end: 0; }
+  .texto { grid-column: 2; margin-block-end: var(--space-24); }
   .texto .eyebrow { margin: 0; }
   .controles { grid-column: 3; justify-self: end; display: flex; gap: var(--space-8); }
   .control {
@@ -136,22 +139,24 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
     inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 42%;
     -webkit-mask-image: linear-gradient(180deg, transparent, black 38%); mask-image: linear-gradient(180deg, transparent, black 38%);
   }
-  /* Pista sutil de que el cuadro se puede abrir. */
+  /* Pista de que el cuadro se abre: un círculo pequeño y discreto con flechas en diagonal (expandir), no un "+" que parezca agregar al carrito. */
   .pista {
     position: absolute; inset-inline-end: calc(var(--marco) + var(--space-8)); inset-block-end: calc(var(--marco) + var(--space-8));
     display: grid; place-items: center; inline-size: var(--space-32); block-size: var(--space-32); border-radius: 50%;
-    background: color-mix(in srgb, var(--color-surface-card) 80%, transparent); color: var(--color-text-accent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text-accent) 35%, transparent);
+    background: color-mix(in srgb, var(--color-surface-card) 72%, transparent); color: var(--color-text-secondary);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   }
+  .pista :global(.icono) { inline-size: 1rem; block-size: 1rem; }
   .tono-charlas { --tono: var(--color-terracota-100); --tinta: var(--color-terracota-600); }
   .tono-yoga { --tono: var(--color-green-100); --tinta: var(--color-green-700); }
-  /* Sello "Próximamente" */
+  /* Insignia "Próximamente": llena, en terracota, para distinguirla de un vistazo; la imagen de esa tarjeta se apaga un poco. */
   .pronto {
     position: absolute; z-index: 2; inset-block-start: var(--space-12); inset-inline-start: var(--space-12);
     padding: var(--space-2) var(--space-12); border-radius: var(--radius-full);
-    background: var(--color-surface-card); color: var(--color-green-700); box-shadow: inset 0 0 0 1px var(--color-green-200);
-    font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium);
+    background: var(--color-terracota-700); color: var(--color-text-inverse);
+    font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-semibold);
   }
+  .cuadro:has(.pronto) .cuadro-imagen { opacity: .8; filter: grayscale(.3); }
   .pronto.en-detalle { position: static; justify-self: center; }
   .cuadro:has(.pronto) .cuadro-titulo { margin-block-start: var(--space-12); }
   .tono-lectura { --tono: var(--color-sand-100); --tinta: var(--color-sand-700); }
@@ -159,8 +164,19 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
   .tono-astronomia { --tono: var(--color-petrol-100); --tinta: var(--color-petrol-700); }
   .tono-historia { --tono: var(--color-sand-200); --tinta: var(--color-sand-800); }
 
+  /* En móvil, con un detalle abierto, la pared y el escritorio se difuminan y oscurecen un poco: la tarjeta abierta pasa al primer plano. */
+  .velo {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
+    background: color-mix(in srgb, var(--color-text-primary) 16%, transparent);
+    -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+    transition: opacity var(--duration-slow) var(--easing-gentle);
+  }
+  .velo { display: none; } /* solo en móvil: en escritorio la pared queda como está */
+  @media (max-width: 767px) { .velo { display: block; } .sala.abierta .velo { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .velo { transition: none; } }
+
   /* ── Detalle: los cuadros se desvanecen y el texto aparece en el centro de la pared ── */
-  .detalle { position: relative; block-size: calc(var(--alto-cuadro) + var(--space-120)); visibility: hidden; pointer-events: none; }
+  .detalle { touch-action: pan-y; position: relative; block-size: calc(var(--alto-cuadro) + var(--space-120)); visibility: hidden; pointer-events: none; }
   .sala.abierta .cuadros { opacity: 0; scale: .96; visibility: hidden; transition-delay: 0s, 0s, var(--duration-base); }
   .sala.abierta .detalle { visibility: visible; pointer-events: auto; }
   /* El detalle es una polaroid grande: foto nítida arriba y el texto debajo, sin velos ni nubes. */
@@ -249,6 +265,26 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
   .cuadro-titulo, .cuadro-texto { padding-inline: var(--space-12); }
   .panel { padding: 0; }
   .revelado { border-radius: 0; }
+
+  /* ── Puntos de posición, entre las flechas ── */
+  .puntos { display: flex; align-items: center; gap: var(--space-4); padding-inline: var(--space-4); }
+  .punto { inline-size: 8px; block-size: 8px; border-radius: var(--radius-full); background: var(--color-border-default); transition: inline-size var(--duration-base) var(--easing-standard), background-color var(--duration-base) var(--easing-standard); }
+  .punto.activo { inline-size: 22px; background: var(--color-surface-brand); }
+  @media (prefers-reduced-motion: reduce) { .punto { transition: none; } }
+
+
+  /* ── Móvil: imagen 4:3, para ver el título y la tarjeta completa sin desplazarse ── */
+  @media (max-width: 767px) {
+    .sala { --alto-cuadro: 20rem; block-size: auto; grid-template-rows: auto auto auto; padding-block-end: var(--space-48); }
+    .cuadro { block-size: auto; aspect-ratio: auto; inline-size: min(82vw, 20rem); grid-template-rows: auto auto auto; }
+    .cuadro-imagen { aspect-ratio: 4 / 3; align-self: start; margin-block-end: var(--space-12); }
+    /* Los controles suben, pegados a los cuadros, para no tapar la silla del escritorio ilustrado. */
+    .sala :global(.mueble) { translate: -50% 16%; } /* el escritorio baja un poco más: deja aire a los controles */
+    .controles { align-items: center; translate: 0 calc((var(--space-64) + var(--space-24)) * -1); transition: translate var(--duration-base) var(--easing-standard); }
+    /* Con el detalle abierto la tarjeta ocupa todo el alto reservado: los controles bajan a su sitio para no tapar el texto. */
+    .sala.abierta .controles { translate: 0 0; }
+    .punto { background: var(--color-neutral-300); }
+  }
 </style>
 
 <script>
@@ -265,12 +301,27 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
       const [anterior, siguiente] = sala.querySelectorAll<HTMLButtonElement>("[data-dir]");
       const cerrar = sala.querySelector<HTMLButtonElement>("[data-cerrar]")!;
       const asomos = [...sala.querySelectorAll<HTMLButtonElement>("[data-asomo]")];
+      const puntos = [...sala.querySelectorAll<HTMLElement>(".punto")];
       const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const conMouse = matchMedia("(hover: hover) and (pointer: fine)");
       let activo = -1;
       let porCursor = false;
 
+      // Qué tarjeta está al inicio de la fila (o la última, si ya se llegó al final).
+      const visible = () => {
+        if (lista.scrollLeft + lista.clientWidth >= lista.scrollWidth - 8) return cuadros.length - 1;
+        const inicio = lista.getBoundingClientRect().left + parseFloat(getComputedStyle(lista).paddingLeft);
+        let mejor = 0, menor = Infinity;
+        cuadros.forEach((c, i) => { const d = Math.abs(c.getBoundingClientRect().left - inicio); if (d < menor) { menor = d; mejor = i; } });
+        return mejor;
+      };
+      // Marca la posición: el punto activo se alarga.
+      const marcar = (i: number) => puntos.forEach((p, j) => p.classList.toggle("activo", j === i));
+      let marcada = -1;
+      const posicion = () => { const i = activo >= 0 ? activo : visible(); if (i !== marcada) { marcada = i; marcar(i); } };
+
       const estado = () => {
+        posicion();
         if (activo >= 0) {
           anterior.disabled = activo === 0;
           siguiente.disabled = activo === cuadros.length - 1;
@@ -335,6 +386,18 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
         const arriba = r.top + parseFloat(cs.paddingTop) - 16, abajo = r.bottom - parseFloat(cs.paddingBottom) + 16;
         if (e.clientY < arriba || e.clientY > abajo) cerrarDetalle(false);
       });
+      // Con el detalle abierto, deslizar a los lados pasa a la actividad anterior o siguiente.
+      let toque: { x: number; y: number } | null = null;
+      escenario.addEventListener("pointerdown", (e) => { toque = e.pointerType === "mouse" || activo < 0 ? null : { x: e.clientX, y: e.clientY }; });
+      escenario.addEventListener("pointerup", (e) => {
+        if (!toque || activo < 0) return;
+        const dx = e.clientX - toque.x, dy = e.clientY - toque.y;
+        toque = null;
+        if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        porCursor = false;
+        abrir(Math.min(cuadros.length - 1, Math.max(0, activo + (dx < 0 ? 1 : -1))), false);
+      });
+      escenario.addEventListener("pointercancel", () => { toque = null; });
       cerrar.addEventListener("click", () => cerrarDetalle(true));
       [anterior, siguiente].forEach((b) => b.addEventListener("click", () => {
         const dir = Number(b.dataset.dir);
@@ -342,7 +405,25 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
         const paso = (cuadros[0]?.offsetWidth ?? 240) + parseFloat(getComputedStyle(lista).columnGap || "24");
         lista.scrollBy({ left: dir * paso, behavior: reducido ? "auto" : "smooth" });
       }));
-      sala.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarDetalle(true); });
+      // En el documento (no solo en la sala): abierto con el mouse, el foco no está dentro y las teclas igual deben responder.
+      document.addEventListener("keydown", (e) => {
+        if (!sala.isConnected || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (activo < 0 && !sala.contains(e.target as Node)) return;
+        if (e.key === "Escape") return cerrarDetalle(true);
+        // Flechas ← →: con el detalle abierto pasan de actividad; cerrado, mueven la fila (en un idioma de derecha a izquierda se invierten).
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        const dir = (e.key === "ArrowRight" ? 1 : -1) * (getComputedStyle(sala).direction === "rtl" ? -1 : 1);
+        if (activo >= 0) {
+          e.preventDefault();
+          porCursor = false;
+          const nuevo = Math.min(cuadros.length - 1, Math.max(0, activo + dir));
+          if (nuevo !== activo) abrir(nuevo, true);
+        } else if ((e.target as HTMLElement).closest(".cuadros")) {
+          e.preventDefault();
+          const paso = (cuadros[0]?.offsetWidth ?? 240) + parseFloat(getComputedStyle(lista).columnGap || "24");
+          lista.scrollBy({ left: dir * paso, behavior: reducido ? "auto" : "smooth" });
+        }
+      });
       lista.addEventListener("scroll", estado, { passive: true });
       new ResizeObserver(estado).observe(lista);
       estado();
