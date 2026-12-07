@@ -46,6 +46,7 @@ type Inscripcion = { nombre: string; whatsapp: string; horario: string; tipo: st
 type Respuesta = { id?: string; codigo?: string; duplicado?: boolean };
 const CLAVE = "jano:inscripcion";
 const TEXTO_VER = "Ver mi inscripción";
+const TIEMPO_MAXIMO = 20_000; // ms de espera al servicio de inscripciones
 
 const formModal = () => document.querySelector<HTMLFormElement>("[data-wizard]");
 
@@ -232,7 +233,8 @@ async function postear(form: HTMLFormElement, datos: { nombre: string; whatsapp:
     ...datos, tipo: tipo || "inscripcion", convocatoria: formModal()?.dataset.hasta ?? "", id: leer()?.id ?? "",
     web: String(new FormData(form).get("web") ?? ""),
   };
-  const respuesta = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo) });
+  // Apps Script a veces tarda mucho o se cuelga: pasados 20 s se corta y se avisa, en vez de dejar "Enviando…" para siempre.
+  const respuesta = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(TIEMPO_MAXIMO) });
   if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
   const r = (await respuesta.json()) as Respuesta & { ok?: boolean; error?: string };
   if (!r.ok) throw new Error(r.error ?? "envio");
