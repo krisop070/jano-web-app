@@ -76,6 +76,13 @@ const tipo = abre ? "convocatoria" : "aviso";
           <div class="exito-titulos">
             <h2 data-exito-titulo>¡Listo! Datos enviados</h2>
             <p class="lectura" data-exito-texto>Te escribimos por WhatsApp para confirmar tu cupo.</p>
+            <div class="codigo-caja" data-exito-codigo-caja hidden>
+              <p class="codigo-inscripcion" data-exito-codigo></p>
+              <span class="info-envoltura">
+                <button type="button" class="info-codigo" data-info-codigo aria-expanded="false" aria-controls="info-codigo-modal" aria-label="Para qué sirve el código"><Icon nombre="info" tamano="sm" /></button>
+                <p role="tooltip" class="info-codigo-texto" id="info-codigo-modal" data-info-texto hidden></p>
+              </span>
+            </div>
           </div>
         </header>
 
@@ -195,6 +202,14 @@ const tipo = abre ? "convocatoria" : "aviso";
   .exito-titulos { display: grid; gap: var(--space-4); justify-items: center; }
   .exito > :global(.pasos) { inline-size: 100%; max-inline-size: 22rem; justify-self: center; }
   .exito h2 { margin: 0; }
+  .codigo-caja { position: relative; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; column-gap: var(--space-4); }
+  .info-codigo { display: inline-grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; margin-block: calc(var(--space-8) * -1); padding: 0; border: 0; background: none; color: var(--color-text-secondary); cursor: pointer; border-radius: var(--radius-sm); }
+  .info-codigo:hover { color: var(--color-text-brand); }
+  .info-codigo:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -4px; }
+  .info-envoltura { display: inline-flex; }
+  .info-codigo-texto { position: absolute; z-index: 5; inset-block-start: calc(100% + var(--space-4)); inset-inline-start: 50%; translate: -50% 0; inline-size: min(17rem, 78vw); margin: 0; padding: var(--space-8) var(--space-12); border-radius: var(--radius-md); background: var(--color-surface-inverse); color: var(--color-text-inverse); box-shadow: var(--shadow-overlay); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); text-align: left; }
+  .info-codigo-texto[hidden] { display: none; }
+  .codigo-inscripcion { margin: 0; padding: var(--space-4) var(--space-12); border-radius: var(--radius-sm); background: var(--color-surface-brand-subtle); color: var(--color-text-primary); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); } .codigo-inscripcion strong { font-weight: var(--font-weight-semibold); letter-spacing: 0.04em; }
   .exito .lectura { margin: 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
   /* Teléfonos: espacios más ajustados para ver el resumen y el botón de WhatsApp con poco scroll. */
   @media (max-width: 479px) { .exito { gap: var(--space-12); } .exito :global(.fila) { padding-block: var(--space-8); } }

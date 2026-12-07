@@ -42,6 +42,13 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y el precio
       <SelloExito sizes="6rem" class="exito-sello" />
       <h3 data-exito-titulo>¡Listo! Datos enviados</h3>
       <p class="bajada" data-exito-texto>Te escribimos por WhatsApp para confirmar tu cupo.</p>
+      <div class="codigo-caja" data-exito-codigo-caja hidden>
+        <p class="codigo-inscripcion" data-exito-codigo></p>
+        <span class="info-envoltura">
+          <button type="button" class="info-codigo" data-info-codigo aria-expanded="false" aria-controls="info-codigo-en-linea" aria-label="Para qué sirve el código"><Icon nombre="info" tamano="sm" /></button>
+          <p role="tooltip" class="info-codigo-texto" id="info-codigo-en-linea" data-info-texto hidden></p>
+        </span>
+      </div>
       <div class="exito-pasos"><PasosInscripcion /></div>
       <Button href={`https://wa.me/${escuela.whatsapp}`} externo data-exito-whatsapp tamano="grande" class="exito-btn"><Icon nombre="whatsapp" tamano="md" /> Escribir por WhatsApp</Button>
       <p class="resumen-envio" data-exito-resumen></p>
@@ -80,6 +87,15 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y el precio
   .exito :global(.exito-btn) { inline-size: 100%; max-inline-size: 22rem; }
   .exito-enlaces { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4) var(--space-24); }
   .exito .bajada { max-inline-size: 26rem; }
+  .codigo-caja { position: relative; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; column-gap: var(--space-4); }
+  .info-codigo { display: inline-grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; margin-block: calc(var(--space-8) * -1); padding: 0; border: 0; background: none; color: var(--color-text-secondary); cursor: pointer; border-radius: var(--radius-sm); }
+  .info-codigo:hover { color: var(--color-text-brand); }
+  .info-codigo:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -4px; }
+  [data-corregir-inline][hidden] { display: none; }
+  .info-envoltura { display: inline-flex; }
+  .info-codigo-texto { position: absolute; z-index: 5; inset-block-start: calc(100% + var(--space-4)); inset-inline-start: 50%; translate: -50% 0; inline-size: min(17rem, 78vw); margin: 0; padding: var(--space-8) var(--space-12); border-radius: var(--radius-md); background: var(--color-surface-inverse); color: var(--color-text-inverse); box-shadow: var(--shadow-overlay); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); text-align: left; }
+  .info-codigo-texto[hidden] { display: none; }
+  .codigo-inscripcion { margin: 0; padding: var(--space-4) var(--space-12); border-radius: var(--radius-sm); background: var(--color-surface-brand-subtle); color: var(--color-text-primary); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); } .codigo-inscripcion strong { font-weight: var(--font-weight-semibold); letter-spacing: 0.04em; }
   .resumen-envio { margin: 0; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
   .accion-texto { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); padding: 0; border: 0; background: none; font: inherit; font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-link); text-decoration: none; cursor: pointer; }
   .accion-texto :global(.icono) { color: currentColor; }

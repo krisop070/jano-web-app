@@ -81,6 +81,7 @@ const tieneUsd = Boolean(curso.matricula.usd && curso.mensualidad.usd);
   dd { margin: 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
   .telefono-fila { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); font-variant-numeric: tabular-nums; }
   .corregir { display: inline-flex; align-items: center; gap: var(--space-4); min-block-size: var(--touch-min); margin-block: calc(var(--space-12) * -1); padding-inline: var(--space-8); border: 0; background: none; font: inherit; font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-link); cursor: pointer; }
+  .corregir[hidden] { display: none; }
   .corregir :global(.icono) { color: currentColor; }
   @media (hover: hover) and (pointer: fine) { .corregir:hover { color: var(--color-action-primary-hover); } }
   .mapas { display: block; margin-block-start: var(--space-4); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-regular, 400); color: var(--color-text-secondary); }

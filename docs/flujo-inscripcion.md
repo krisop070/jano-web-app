@@ -57,8 +57,11 @@ Lámina "sello" (sello de cera verde con check, aguada y lápiz) + "¡Listo, {no
 - Acciones: "Escribir por WhatsApp" es el botón principal; "Agendar inicio" y "Corregir mis datos" van como texto; "Borrar e inscribir a otra persona" queda discreto.
 - No se promete un plazo ("hoy mismo") hasta que Jano confirme los tiempos reales de respuesta.
 
+## Código de inscripción
+La pantalla de éxito muestra "Tu código: J-0001" (chip bajo el texto) y el mensaje de WhatsApp lo incluye ("Mi código es J-0001"). Lo asigna la hoja; si el servicio no lo devuelve (modo demostración, número ya registrado) el chip no aparece. Junto al chip hay un ícono (i) que abre una explicación: con código, "mencionalo cuando nos escribas"; si el número ya estaba registrado no se muestra el código (para que nadie lo vea escribiendo un número ajeno) y el chip dice "te lo damos por WhatsApp". Se guarda junto a la inscripción en el navegador, así "Ver mi inscripción" lo vuelve a mostrar.
+
 ## Número ya registrado
-Un mismo WhatsApp se registra una sola vez por convocatoria. Si ya estaba, la pantalla de éxito dice "¡Hola de nuevo, {nombre}! Ya estás registrado" (sin ID, sin corregir desde ese dispositivo). Si al **corregir** el número nuevo ya es de otra inscripción, aparece un aviso y no se cambia nada.
+Un mismo WhatsApp se registra una sola vez por convocatoria. Si ya estaba, la pantalla de éxito dice "¡Hola de nuevo, {nombre}! Ya estás registrado" (sin ID; "Corregir" se oculta porque sin token la corrección no se aplicaría: se resuelve por WhatsApp). Si al **corregir** el número nuevo ya es de otra inscripción, aparece un aviso y no se cambia nada.
 
 ## Corregir
 - Los campos aparecen rellenos; el botón dice "Guardar cambios" y aparece "Cancelar".

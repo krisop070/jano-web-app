@@ -42,8 +42,8 @@ function partes(form: HTMLFormElement) {
 
 // ── Lo que la persona ya envió (solo en su navegador). ──
 // `id`: lo asigna el servicio al inscribirse; permite corregir la misma inscripción. `duplicado`: ese número ya estaba registrado.
-type Inscripcion = { nombre: string; whatsapp: string; horario: string; tipo: string; hasta: string; id?: string; duplicado?: boolean };
-type Respuesta = { id?: string; duplicado?: boolean };
+type Inscripcion = { nombre: string; whatsapp: string; horario: string; tipo: string; hasta: string; id?: string; codigo?: string; duplicado?: boolean };
+type Respuesta = { id?: string; codigo?: string; duplicado?: boolean };
 const CLAVE = "jano:inscripcion";
 const TEXTO_VER = "Ver mi inscripción";
 
@@ -61,7 +61,7 @@ function leer(): Inscripcion | null {
 
 function guardar(datos: { nombre: string; whatsapp: string; horario: string }, tipo: string, r: Respuesta = {}) {
   const nueva = !leer() && !r.duplicado;
-  try { localStorage.setItem(CLAVE, JSON.stringify({ ...datos, tipo, hasta: formModal()?.dataset.hasta ?? "", ...(r.id ? { id: r.id } : {}), ...(r.duplicado ? { duplicado: true } : {}) })); } catch { /* sin almacenamiento */ }
+  try { localStorage.setItem(CLAVE, JSON.stringify({ ...datos, tipo, hasta: formModal()?.dataset.hasta ?? "", ...(r.id ? { id: r.id } : {}), ...(r.codigo ? { codigo: r.codigo } : {}), ...(r.duplicado ? { duplicado: true } : {}) })); } catch { /* sin almacenamiento */ }
   aplicar();
   return nueva;
 }
@@ -113,6 +113,9 @@ function pintarEnLinea(form: HTMLFormElement, d: Inscripcion | null) {
   exito.querySelector<HTMLElement>("[data-exito-titulo]")!.textContent = t.titulo;
   exito.querySelector<HTMLElement>("[data-exito-texto]")!.textContent = t.texto;
   exito.querySelector<HTMLAnchorElement>("[data-exito-whatsapp]")!.href = t.enlace;
+  pintarCodigo(exito, d);
+  // Sin token (número ya registrado) no se puede corregir: se resolvería por WhatsApp.
+  exito.querySelector<HTMLElement>("[data-corregir-inline]")!.hidden = Boolean(d.duplicado);
   exito.querySelector<HTMLElement>("[data-exito-resumen]")!.textContent = `${d.nombre} · ${verTelefono(d.whatsapp)} · ${d.horario}`;
 }
 
@@ -148,7 +151,25 @@ function sinCambios(datos: { nombre: string; whatsapp: string }) {
 }
 
 // Pantalla de éxito del modal (también es "Ver mi inscripción").
-function mostrarExito(form: HTMLFormElement, d: { nombre: string; whatsapp: string; horario: string }, tipo: string) {
+// El código (J-0001) es el que la persona puede decirnos por WhatsApp. Solo lo devuelve el servicio al inscribirse:
+// si el número ya estaba registrado no se muestra (cualquiera podría escribir un número ajeno) y se explica cómo pedirlo.
+// En modo demostración (sin servicio) no hay código ni explicación.
+function pintarCodigo(contenedor: HTMLElement, d: { codigo?: string; duplicado?: boolean }) {
+  const caja = contenedor.querySelector<HTMLElement>("[data-exito-codigo-caja]");
+  if (!caja) return;
+  caja.hidden = !d.codigo && !d.duplicado;
+  const valor = caja.querySelector<HTMLElement>("[data-exito-codigo]")!;
+  valor.innerHTML = d.codigo ? "Tu código: <strong></strong>" : "Tu código: te lo damos por WhatsApp";
+  if (d.codigo) valor.querySelector("strong")!.textContent = d.codigo;
+  caja.querySelector<HTMLElement>("[data-info-texto]")!.textContent = d.codigo
+    ? "Es tu número de inscripción. Mencionalo cuando nos escribas por WhatsApp y te damos seguimiento más rápido."
+    : "Tu inscripción ya tiene un código. Escribinos por WhatsApp y te lo compartimos para darte seguimiento.";
+  // Cada vez que se pinta, la explicación vuelve a estar cerrada.
+  caja.querySelector<HTMLElement>("[data-info-texto]")!.hidden = true;
+  caja.querySelector("[data-info-codigo]")?.setAttribute("aria-expanded", "false");
+}
+
+function mostrarExito(form: HTMLFormElement, d: { nombre: string; whatsapp: string; horario: string; codigo?: string; duplicado?: boolean }, tipo: string) {
   modoCorregir(form, false);
   const p = partes(form);
   const t = textosExito(form, tipo, d);
@@ -156,6 +177,9 @@ function mostrarExito(form: HTMLFormElement, d: { nombre: string; whatsapp: stri
   p.exito.querySelector<HTMLElement>("[data-exito-texto]")!.textContent = t.texto;
   const enlace = form.querySelector<HTMLAnchorElement>("[data-exito-whatsapp]");
   if (enlace) enlace.href = t.enlace;
+  pintarCodigo(p.exito, d);
+  const corregirModal = p.exito.querySelector<HTMLElement>("[data-corregir]");
+  if (corregirModal) corregirModal.hidden = Boolean(d.duplicado);
   const telefono = p.exito.querySelector<HTMLElement>("[data-exito-telefono]");
   if (telefono) telefono.textContent = verTelefono(d.whatsapp);
   p.paso.hidden = true;
@@ -214,14 +238,14 @@ async function postear(form: HTMLFormElement, datos: { nombre: string; whatsapp:
   if (!r.ok) throw new Error(r.error ?? "envio");
   // Corregir a un número que ya pertenece a otra inscripción: no se cambia nada y se avisa.
   if (r.duplicado && leer()?.id) throw new Error("numero-usado");
-  return { id: r.id || undefined, duplicado: r.duplicado };
+  return { id: r.id || undefined, codigo: r.codigo || undefined, duplicado: r.duplicado };
 }
 
 // Textos de la pantalla de éxito (los usan el modal y el formulario en línea).
 // "+50588888888" -> "+505 8888 8888"
 const verTelefono = (t: string) => `${t.slice(0, 4)} ${t.slice(4, 8)} ${t.slice(8)}`;
 
-function textosExito(form: HTMLFormElement, tipo: string, datos: { nombre: string; whatsapp: string; horario: string; duplicado?: boolean }) {
+function textosExito(form: HTMLFormElement, tipo: string, datos: { nombre: string; whatsapp: string; horario: string; codigo?: string; duplicado?: boolean }) {
   const nombre = datos.nombre.split(/\s+/)[0];
   return {
     titulo: datos.duplicado ? `¡Hola de nuevo, ${nombre}! Ya estás registrado` : `¡Listo, ${nombre}! Datos enviados`,
@@ -230,7 +254,7 @@ function textosExito(form: HTMLFormElement, tipo: string, datos: { nombre: strin
       : "Te escribimos por WhatsApp para confirmar tu cupo.",
     enlace: `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(tipo === "aviso"
       ? `Hola, soy ${datos.nombre}. Quiero que me avisen cuando abra el próximo grupo.`
-      : `Hola, soy ${datos.nombre}. Acabo de dejar mis datos para el horario: ${datos.horario}`)}`,
+      : `Hola, soy ${datos.nombre}. Acabo de dejar mis datos para el horario: ${datos.horario}${datos.codigo ? `. Mi código es ${datos.codigo}` : ""}`)}`,
   };
 }
 
@@ -289,7 +313,7 @@ async function enviar(form: HTMLFormElement) {
     const r = await postear(form, datos, estado.tipo);
 
     const nueva = guardar(datos, estado.tipo, r);
-    mostrarExito(form, { ...datos, ...(r.duplicado ? { duplicado: true } : {}) }, estado.tipo);
+    mostrarExito(form, { ...datos, ...(r.codigo ? { codigo: r.codigo } : {}), ...(r.duplicado ? { duplicado: true } : {}) }, estado.tipo);
     p.exito.focus();
     recordarNombre(datos.nombre);
     if (nueva) registrarConversion(datos.horario);
@@ -366,6 +390,18 @@ if (!(window as unknown as { __janoInscripcion?: boolean }).__janoInscripcion) {
 
   document.addEventListener("click", (e) => {
     const objetivo = e.target as HTMLElement;
+    // El tooltip del código se cierra al tocar fuera de él.
+    document.querySelectorAll<HTMLElement>("[data-info-texto]:not([hidden])").forEach((t) => {
+      const caja = t.closest("[data-exito-codigo-caja]")!;
+      if (!caja.contains(objetivo)) { t.hidden = true; caja.querySelector("[data-info-codigo]")?.setAttribute("aria-expanded", "false"); }
+    });
+    const info = objetivo.closest<HTMLElement>("[data-info-codigo]");
+    if (info) {
+      const texto = info.closest("[data-exito-codigo-caja]")!.querySelector<HTMLElement>("[data-info-texto]")!;
+      texto.hidden = !texto.hidden;
+      info.setAttribute("aria-expanded", String(!texto.hidden));
+      return;
+    }
     const disparador = objetivo.closest<HTMLElement>("[data-inscribir]");
     if (disparador && typeof HTMLDialogElement === "function") {
       // El botón del encabezado abre siempre el modal, sin mover la página.
@@ -415,6 +451,15 @@ if (!(window as unknown as { __janoInscripcion?: boolean }).__janoInscripcion) {
     if ((e.target as HTMLElement).matches?.("dialog[data-modal]")) document.documentElement.classList.remove("modal-abierto");
   }, true);
 
+  // Escape cierra el tooltip del código (y no el modal, mientras haya uno abierto).
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const t = document.querySelector<HTMLElement>("[data-info-texto]:not([hidden])");
+    if (!t) return;
+    t.hidden = true; e.stopPropagation(); e.preventDefault();
+    const b = t.closest("[data-exito-codigo-caja]")!.querySelector<HTMLElement>("[data-info-codigo]");
+    b?.setAttribute("aria-expanded", "false"); b?.focus();
+  }, true);
   document.addEventListener("astro:page-load", aplicar);
   window.addEventListener("storage", aplicar); // otra pestaña
   aplicar();
