@@ -1,0 +1,111 @@
+---
+import Base from "../layouts/Base.astro";
+import Botanica from "../components/ui/Botanica.astro";
+
+const motivos = [
+  { motivo: "olivo", nombre: "Olivo", origen: "Grecia", color: "petrol-700" },
+  { motivo: "laurel", nombre: "Laurel", origen: "Roma", color: "green-700" },
+  { motivo: "bambu", nombre: "Bambú", origen: "China", color: "green-600" },
+  { motivo: "loto", nombre: "Loto", origen: "Egipto · India", color: "terracota-500" },
+  { motivo: "pipal", nombre: "Pipal", origen: "India", color: "sand-700" },
+] as const;
+
+const brand = ["petrol-600", "sand-300", "terracota-500", "neutral-900", "neutral-0"];
+const type = [
+  ["Display / Hero", "var(--font-family-heading)", "var(--font-size-display-hero)", "var(--line-height-display-hero)"],
+  ["Heading / H1", "var(--font-family-heading)", "var(--font-size-heading-h1)", "var(--line-height-heading-h1)"],
+  ["Heading / H3", "var(--font-family-heading)", "var(--font-size-heading-h3)", "var(--line-height-heading-h3)"],
+  ["Body / Default", "var(--font-family-body)", "var(--font-size-body-default)", "var(--line-height-body-default)"],
+];
+---
+<Base title="Base de diseño · Jano" noindex>
+  <main class="container">
+    <p class="eyebrow">Jano · Base de diseño</p>
+    <h1>Filosofía para el día a día</h1>
+    <p class="lead">Página de prueba que muestra los tokens del UI kit. Se reemplaza por el sitio real.</p>
+
+    <section>
+      <h2>Color de marca</h2>
+      <ul class="swatches">
+        {brand.map((c) => (
+          <li><span style={`background: var(--color-${c})`}></span>{c}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Tipografía</h2>
+      {type.map(([name, family, size, lh]) => (
+        <p style={`font-family:${family};font-size:${size};line-height:${lh}`}>{name}</p>
+      ))}
+    </section>
+
+    <section>
+      <h2>Botones</h2>
+      <p class="row">
+        <a class="btn btn-primary" href="#">Quiero inscribirme</a>
+        <a class="btn btn-secondary" href="#">Escribir por WhatsApp</a>
+      </p>
+    </section>
+
+    <section>
+      <h2>Botánica</h2>
+      <p class="lead">Motivos generados en código. Cada civilización se evoca con una planta.</p>
+      <ul class="motivos">
+        {motivos.map((m) => (
+          <li>
+            <div class="lamina" style={`color: var(--color-${m.color})`}>
+              <Botanica motivo={m.motivo} semilla={7} />
+            </div>
+            <strong>{m.nombre}</strong>
+            <span>{m.origen}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="separador"><Botanica motivo="separador" semilla={3} /></div>
+    </section>
+
+    <section>
+      <h2>Uso sutil</h2>
+      <article class="tarjeta">
+        <div class="tarjeta-rama"><Botanica motivo="olivo" semilla={11} /></div>
+        <p class="eyebrow">Curso de filosofía</p>
+        <h3>No hace falta saber filosofía para empezar</h3>
+        <p>La rama queda de fondo, a baja opacidad y fuera del texto. La información se lee primero.</p>
+      </article>
+    </section>
+  </main>
+</Base>
+
+<style>
+  main { padding-block: var(--space-96); display: grid; gap: var(--layout-block-gap); }
+  .lead { color: var(--color-text-secondary); font-size: var(--font-size-body-large); line-height: var(--line-height-body-large); max-width: 60ch; }
+  section { display: grid; gap: var(--layout-stack-gap); }
+  .swatches { display: flex; flex-wrap: wrap; gap: var(--space-16); list-style: none; margin: 0; padding: 0; font-size: var(--font-size-body-small); }
+  .swatches li { display: grid; gap: var(--space-8); }
+  .swatches span { width: 96px; height: 64px; border-radius: var(--radius-md); border: var(--border-width-default) solid var(--color-border-default); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-16); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--touch-min); padding: var(--space-12) var(--space-24);
+    border-radius: var(--radius-button); text-decoration: none;
+    font-weight: var(--font-weight-medium); font-size: var(--font-size-label-large); line-height: var(--line-height-label-large);
+    transition: background-color var(--duration-fast) var(--easing-standard);
+  }
+  .btn-primary { background: var(--color-action-primary); color: var(--color-text-inverse); }
+  .btn-primary:hover { background: var(--color-action-primary-hover); }
+  .btn-primary:active { background: var(--color-action-primary-pressed); }
+  .btn-secondary { background: var(--color-action-secondary); color: var(--color-text-on-secondary); }
+  .btn-secondary:hover { background: var(--color-action-secondary-hover); }
+
+  .motivos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--space-24); list-style: none; margin: 0; padding: 0; }
+  .motivos li { display: grid; gap: var(--space-4); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
+  .motivos span { color: var(--color-text-secondary); }
+  .lamina { aspect-ratio: 3 / 4; display: grid; place-items: center; padding: var(--space-16); background: var(--color-surface-subtle); border-radius: var(--radius-lg); margin-block-end: var(--space-8); }
+  .lamina :global(svg) { max-height: 100%; }
+  .separador { max-width: 480px; color: var(--color-petrol-600); }
+
+  .tarjeta { position: relative; overflow: hidden; max-width: 560px; padding: var(--card-padding); background: var(--color-surface-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); display: grid; gap: var(--space-12); }
+  .tarjeta > :not(.tarjeta-rama) { position: relative; max-width: 34ch; }
+  .tarjeta-rama { position: absolute; inset-block-start: calc(var(--space-48) * -1); inset-inline-end: calc(var(--space-48) * -1); width: 240px; color: var(--color-green-600); opacity: var(--opacity-decorative); }
+</style>
