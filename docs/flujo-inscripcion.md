@@ -57,6 +57,9 @@ Lámina "sello" (sello de cera verde con check, aguada y lápiz) + "¡Listo, {no
 - Acciones: "Escribir por WhatsApp" es el botón principal; "Agendar inicio" y "Corregir mis datos" van como texto; "Borrar e inscribir a otra persona" queda discreto.
 - No se promete un plazo ("hoy mismo") hasta que Jano confirme los tiempos reales de respuesta.
 
+## Número ya registrado
+Un mismo WhatsApp se registra una sola vez por convocatoria. Si ya estaba, la pantalla de éxito dice "¡Hola de nuevo, {nombre}! Ya estás registrado" (sin ID, sin corregir desde ese dispositivo). Si al **corregir** el número nuevo ya es de otra inscripción, aparece un aviso y no se cambia nada.
+
 ## Corregir
 - Los campos aparecen rellenos; el botón dice "Guardar cambios" y aparece "Cancelar".
 - "Cancelar" descarta y vuelve al resumen. Guardar sin cambios no reenvía.

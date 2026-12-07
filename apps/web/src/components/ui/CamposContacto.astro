@@ -19,9 +19,12 @@ const { prefijo } = Astro.props;
   <p class="ayuda" id={`${prefijo}-whatsapp-ayuda`}>8 dígitos. Te escribimos a este número.</p>
   <p class="error" id={`${prefijo}-whatsapp-error`} data-error="whatsapp" aria-live="polite"></p>
 </div>
+<!-- Campo trampa contra robots: las personas no lo ven ni lo llenan. -->
+<div class="trampa" aria-hidden="true"><label>Sitio web<input type="text" name="web" tabindex="-1" autocomplete="off" /></label></div>
 <p class="privacidad">Usamos tus datos solo para contactarte sobre el curso.<slot /></p>
 
 <style>
+  .trampa { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .campo { display: grid; gap: var(--space-4); }
   label[for] { font-weight: var(--font-weight-medium); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
   /* Campos suaves y minimalistas: relleno blanco, borde muy tenue y foco en petróleo apagado. */

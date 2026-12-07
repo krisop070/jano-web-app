@@ -4,3 +4,6 @@ dist
 .env
 .env.*
 .DS_Store
+
+# Script de Google Sheets: vive en Apps Script y en tu equipo, no en el repositorio público
+tools/google-sheets/

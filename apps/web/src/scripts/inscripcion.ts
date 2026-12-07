@@ -11,6 +11,7 @@ const textosError = {
   whatsappVacio: "Escribí tu número de WhatsApp.",
   whatsappInvalido: "Revisá el número: deben ser 8 dígitos, por ejemplo 8888 8888.",
   envio: "No pudimos enviar tus datos. Probá de nuevo o escribinos por WhatsApp.",
+  numeroUsado: "Ese número ya está en otra inscripción. Si es tuyo, escribinos por WhatsApp y lo resolvemos.",
 };
 
 // Acepta 8 dígitos de Nicaragua (empiezan en 2, 5, 7 u 8), con o sin +505, espacios o guiones.
@@ -40,7 +41,9 @@ function partes(form: HTMLFormElement) {
 }
 
 // ── Lo que la persona ya envió (solo en su navegador). ──
-type Inscripcion = { nombre: string; whatsapp: string; horario: string; tipo: string; hasta: string };
+// `id`: lo asigna el servicio al inscribirse; permite corregir la misma inscripción. `duplicado`: ese número ya estaba registrado.
+type Inscripcion = { nombre: string; whatsapp: string; horario: string; tipo: string; hasta: string; id?: string; duplicado?: boolean };
+type Respuesta = { id?: string; duplicado?: boolean };
 const CLAVE = "jano:inscripcion";
 const TEXTO_VER = "Ver mi inscripción";
 
@@ -56,9 +59,9 @@ function leer(): Inscripcion | null {
   } catch { return null; }
 }
 
-function guardar(datos: { nombre: string; whatsapp: string; horario: string }, tipo: string) {
-  const nueva = !leer();
-  try { localStorage.setItem(CLAVE, JSON.stringify({ ...datos, tipo, hasta: formModal()?.dataset.hasta ?? "" })); } catch { /* sin almacenamiento */ }
+function guardar(datos: { nombre: string; whatsapp: string; horario: string }, tipo: string, r: Respuesta = {}) {
+  const nueva = !leer() && !r.duplicado;
+  try { localStorage.setItem(CLAVE, JSON.stringify({ ...datos, tipo, hasta: formModal()?.dataset.hasta ?? "", ...(r.id ? { id: r.id } : {}), ...(r.duplicado ? { duplicado: true } : {}) })); } catch { /* sin almacenamiento */ }
   aplicar();
   return nueva;
 }
@@ -193,29 +196,37 @@ function reiniciar(form: HTMLFormElement) {
 }
 
 // Envía los datos al servicio configurado; sin servicio (data-endpoint vacío) simula el envío (modo demostración).
-async function postear(form: HTMLFormElement, datos: { nombre: string; whatsapp: string; horario: string }, tipo: string) {
+async function postear(form: HTMLFormElement, datos: { nombre: string; whatsapp: string; horario: string }, tipo: string): Promise<Respuesta> {
   const endpoint = form.dataset.endpoint ?? "";
-  if (endpoint) {
-    const respuesta = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ ...datos, tipo: tipo || "inscripcion" }),
-    });
-    if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
-  } else {
+  if (!endpoint) {
     await new Promise((r) => setTimeout(r, 900));
+    return {};
   }
+  // Formato "texto plano": es una petición simple y el navegador no hace consulta previa (Google Apps Script no la admite).
+  // `id`: el de la inscripción anterior de este navegador (para corregirla en lugar de duplicarla). `web`: campo trampa contra robots.
+  const cuerpo = {
+    ...datos, tipo: tipo || "inscripcion", convocatoria: formModal()?.dataset.hasta ?? "", id: leer()?.id ?? "",
+    web: String(new FormData(form).get("web") ?? ""),
+  };
+  const respuesta = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(cuerpo) });
+  if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+  const r = (await respuesta.json()) as Respuesta & { ok?: boolean; error?: string };
+  if (!r.ok) throw new Error(r.error ?? "envio");
+  // Corregir a un número que ya pertenece a otra inscripción: no se cambia nada y se avisa.
+  if (r.duplicado && leer()?.id) throw new Error("numero-usado");
+  return { id: r.id || undefined, duplicado: r.duplicado };
 }
 
 // Textos de la pantalla de éxito (los usan el modal y el formulario en línea).
 // "+50588888888" -> "+505 8888 8888"
 const verTelefono = (t: string) => `${t.slice(0, 4)} ${t.slice(4, 8)} ${t.slice(8)}`;
 
-function textosExito(form: HTMLFormElement, tipo: string, datos: { nombre: string; whatsapp: string; horario: string }) {
+function textosExito(form: HTMLFormElement, tipo: string, datos: { nombre: string; whatsapp: string; horario: string; duplicado?: boolean }) {
   const nombre = datos.nombre.split(/\s+/)[0];
   return {
-    titulo: `¡Listo, ${nombre}! Datos enviados`,
-    texto: tipo === "aviso" ? "Te escribiremos por WhatsApp apenas abra el próximo grupo."
+    titulo: datos.duplicado ? `¡Hola de nuevo, ${nombre}! Ya estás registrado` : `¡Listo, ${nombre}! Datos enviados`,
+    texto: datos.duplicado ? "Ese número ya estaba en nuestra lista. Te escribimos por WhatsApp para confirmar tu cupo."
+      : tipo === "aviso" ? "Te escribiremos por WhatsApp apenas abra el próximo grupo."
       : "Te escribimos por WhatsApp para confirmar tu cupo.",
     enlace: `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(tipo === "aviso"
       ? `Hola, soy ${datos.nombre}. Quiero que me avisen cuando abra el próximo grupo.`
@@ -237,16 +248,16 @@ async function enviarEnLinea(form: HTMLFormElement) {
   form.setAttribute("aria-busy", "true");
   boton.disabled = true; boton.textContent = "Enviando…";
   try {
-    await postear(form, datos, tipo);
-    const nueva = guardar(datos, tipo);
+    const r = await postear(form, datos, tipo);
+    const nueva = guardar(datos, tipo, r);
     exito.focus();
     recordarNombre(datos.nombre);
     if (nueva) registrarConversion(datos.horario);
-  } catch {
+  } catch (e) {
     const aviso = document.createElement("p");
     aviso.className = "error-envio";
     aviso.setAttribute("role", "alert");
-    aviso.textContent = textosError.envio;
+    aviso.textContent = e instanceof Error && e.message === "numero-usado" ? textosError.numeroUsado : textosError.envio;
     cuerpo.append(aviso);
   } finally {
     form.removeAttribute("aria-busy");
@@ -275,18 +286,18 @@ async function enviar(form: HTMLFormElement) {
   p.enviar.disabled = true; p.enviar.textContent = "Enviando…";
 
   try {
-    await postear(form, datos, estado.tipo);
+    const r = await postear(form, datos, estado.tipo);
 
-    const nueva = guardar(datos, estado.tipo);
-    mostrarExito(form, datos, estado.tipo);
+    const nueva = guardar(datos, estado.tipo, r);
+    mostrarExito(form, { ...datos, ...(r.duplicado ? { duplicado: true } : {}) }, estado.tipo);
     p.exito.focus();
     recordarNombre(datos.nombre);
     if (nueva) registrarConversion(datos.horario);
-  } catch {
+  } catch (e) {
     const aviso = document.createElement("p");
     aviso.className = "error-envio";
     aviso.setAttribute("role", "alert");
-    aviso.textContent = textosError.envio;
+    aviso.textContent = e instanceof Error && e.message === "numero-usado" ? textosError.numeroUsado : textosError.envio;
     p.paso.append(aviso);
   } finally {
     form.removeAttribute("aria-busy");
