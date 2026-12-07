@@ -17,6 +17,7 @@ En Figma: UI kit › Styles & Foundations › **Ilustración aguada** (nodo `132
 | `tazas` | Convivir (terracota) | Qué se estudia (sello de 5rem), tema 2 | `sections/Clase.astro` |
 | `lampara` | Sabiduría de muchas culturas (ámbar) | Qué se estudia (sello de 5rem), tema 3 | `sections/Clase.astro` |
 | `brujula` | Vivir con sentido (verde) | Qué se estudia (sello de 5rem), tema 4 | `sections/Clase.astro` |
+| `sello-exito` | Datos enviados (sello de cera verde con un check, sobre una carta) | Pantalla de éxito de la inscripción (modal y formulario) | `ui/SelloExito.astro` |
 | `mesa` | Mesa de estudio (estilo suite) | Sin usar | — |
 | `puerta` | Puerta entreabierta (estilo suite) | Sin usar | — |
 

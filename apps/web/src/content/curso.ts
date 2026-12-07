@@ -24,6 +24,13 @@ export const escuela = {
     { dias: "Lunes a viernes", horas: "2:00 p. m. – 7:00 p. m." },
     { dias: "Sábados", horas: "8:00 a. m. – 12:00 m." },
   ],
+  // El mismo horario de atención para Google (datos estructurados). Mantenerlo igual que `atencionDetalle`.
+  atencionSemanal: [
+    { dias: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], abre: "14:00", cierra: "19:00" },
+    { dias: ["Saturday"], abre: "08:00", cierra: "12:00" },
+  ],
+  // Coordenadas del pin de la sede (las mismas que usa el enlace de Waze).
+  coordenadas: { lat: 12.1251604, lng: -86.2636965 },
   // "Cómo llegar": enlace del pin de la sede en Google Maps.
   mapa: "https://maps.app.goo.gl/hbte7U8QrHG9AF287",
   // Waze no abre desde el enlace de Google: se arma con las coordenadas del mismo pin ("Jano espacio cultural").
@@ -138,7 +145,7 @@ export const creemos = {
   texto: "Vive en las preguntas que te hacés un día cualquiera:",
   preguntas: [
     "qué hacer con tu tiempo,",
-    "cómo afrontar lo difícil,",
+    "cómo superar lo difícil,",
     "cómo cuidar a quienes querés,",
     "qué significa vivir bien.",
   ],
@@ -163,15 +170,15 @@ export const elCurso = {
   // Narrativa (persona Valeria): sin requisitos → una pausa en tu semana → café antes de clase → la clase → personas afines.
   // Sin "imagen", el marco muestra un boceto provisorio.
   momentos: [
-    { lineas: ["No hace falta haber leído a ningún autor ni tener formación previa: empezás desde cero."], rotulo: "Sin requisitos", deco: "hoja", boceto: "escritorio", formato: "horizontal",
+    { lineas: ["No necesitás experiencia ni formación previa: empezás desde cero."], rotulo: "Sin requisitos", deco: "hoja", boceto: "escritorio", formato: "horizontal",
       imagen: fotoPatio, alt: "Una charla de noche en el patio de Jano: el público sentado bajo las luces escucha al expositor." },
-    { lineas: ["Después del trabajo o de un día pesado, un lugar para bajar el ritmo y reconectar con vos."], rotulo: "Te relajás", deco: "aire", boceto: "pausa", formato: "vertical",
+    { lineas: ["Después del trabajo o de un día pesado: un lugar para bajar el ritmo y reconectar con vos."], rotulo: "Te relajás", deco: "aire", boceto: "pausa", formato: "vertical",
       imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante su público." },
     { lineas: ["Mientras empieza la clase: conversás con quienes están, con un café o algo de la cafetería."], rotulo: "Cuando llegás", deco: "taza", boceto: "cafe", formato: "horizontal",
       imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante su público." },
-    { lineas: ["Clases presenciales. Te vas con ideas nuevas y algo concreto que te sirve en tu semana."], rotulo: "Tu clase", deco: "idea", boceto: "ronda", formato: "vertical",
+    { lineas: ["Clases presenciales : Te vas con ideas nuevas y algo concreto que te sirve en tu semana."], rotulo: "Un espacio físico", deco: "idea", boceto: "ronda", formato: "vertical",
       imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante su público." },
-    { lineas: ["Acá se piensa en compañía y se forman lazos", "Conocerás personas afines a temas relacionados con la filosofía, cultura y voluntariado."], rotulo: "Gente con quien conectar", deco: "gente", boceto: "sede", formato: "horizontal",
+    { lineas: ["Compartí ideas, intereses y experiencias", "Conocerás personas afines a temas relacionados con la filosofía, cultura y voluntariado."], rotulo: "Gente con quien conectar", deco: "gente", boceto: "sede", formato: "horizontal",
       imagen: fotoAbrazo, alt: "Dos personas se abrazan sonriendo durante un encuentro en Jano." },
   ] as Momento[],
   cierre: { titulo: "Una vez por semana, en Los Robles, Managua.", detalle: "Con material de apoyo en cada módulo." },
@@ -180,10 +187,10 @@ export const elCurso = {
 export const ademas = {
   antetitulo: "Si sos estudiante",
   titulo: "Y querés más, hay clubes y charlas",
-  texto: "Podés participar cuando quieras en charlas gratuitas y clubes de lectura, ajedrez, astronomía e historia. Muy pronto, también yoga.",
+  texto: "Podés participar cuando quieras en charlas y clubes de lectura, ajedrez, astronomía e historia. Muy pronto, también yoga.",
   // Al pasar el cursor (o tocar) cada cuadro se abre y muestra un texto corto a su lado.
   actividades: [
-    { tipo: "charlas", titulo: "Charlas gratuitas", texto: "Encuentros abiertos para pensar juntos.",
+    { tipo: "charlas", titulo: "Charlas", texto: "Encuentros abiertos para pensar juntos.",
       imagen: fotoCharlas as ImageMetadata, alt: "Charla en Jano: una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante el público.",
       detalle: "Encuentros abiertos y sin costo sobre temas cotidianos, para hacernos preguntas y pensar en voz alta." },
     { tipo: "lectura", titulo: "Club de lectura", texto: "Leemos y conversamos en grupo.",

@@ -18,8 +18,17 @@ interface Props {
   title: string;
   description?: string;
   noindex?: boolean;
+  // Datos estructurados (JSON-LD), solo en las páginas indexables.
+  datos?: (descripcion: string, imagen: string, sitio: string) => object;
+  imagen?: string; // Imagen para compartir (ruta dentro de public/)
 }
-const { title, description = "Escuela de Filosofía Jano Espacio Cultural", noindex = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const { title, description = "Escuela de Filosofía Jano Espacio Cultural", noindex = false, datos, imagen = "og-jano.png" } = Astro.props;
+// Dirección absoluta: sale de `site` y `base` en astro.config.mjs.
+const sitio = new URL(base, Astro.site).href;
+const canonica = new URL(Astro.url.pathname, Astro.site).href;
+const imagenUrl = new URL(`${base}${imagen}`, Astro.site).href;
+const json = datos ? JSON.stringify(datos(description, imagenUrl, sitio)).replace(/</g, "\\u003c") : "";
 ---
 <!doctype html>
 <html lang="es">
@@ -29,6 +38,20 @@ const { title, description = "Escuela de Filosofía Jano Espacio Cultural", noin
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <title>{title}</title>
+    {!noindex && <link rel="canonical" href={canonica} />}
+    <!-- Al compartir el enlace (WhatsApp, Facebook, etc.). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_NI" />
+    <meta property="og:site_name" content="Jano – Espacio Cultural" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={imagenUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Jano – Espacio Cultural: escuela de filosofía en Managua" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {json && <script type="application/ld+json" set:html={json} />}
     <!-- Isotipo de Jano en la pestaña (y al guardar el sitio en el teléfono). Archivos en public/. -->
     <link rel="icon" type="image/png" sizes="64x64" href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}favicon.png`} />
     <link rel="apple-touch-icon" href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}apple-touch-icon.png`} />

@@ -9,6 +9,8 @@ import Button from "./Button.astro";
 import BotonWhatsapp from "./BotonWhatsapp.astro";
 import Icon from "./Icon.astro";
 import Suite from "./Suite.astro";
+import SelloExito from "./SelloExito.astro";
+import PasosInscripcion from "./PasosInscripcion.astro";
 import FondoBotanico from "./FondoBotanico.astro";
 import ResumenCurso from "./ResumenCurso.astro";
 import CamposContacto from "./CamposContacto.astro";
@@ -70,12 +72,14 @@ const tipo = abre ? "convocatoria" : "aviso";
       <!-- Éxito: qué pasó, cuándo te escribimos y un resumen que se lee de un vistazo. El script pone el nombre y el teléfono. -->
       <div class="exito" data-exito hidden tabindex="-1">
         <header class="exito-cab">
+          <SelloExito />
           <div class="exito-titulos">
-            <h2 data-exito-titulo>¡Listo! Recibimos tus datos</h2>
-            <p class="lectura" data-exito-texto>Te escribimos por WhatsApp hoy mismo para confirmar tu cupo.</p>
+            <h2 data-exito-titulo>¡Listo! Datos enviados</h2>
+            <p class="lectura" data-exito-texto>Te escribimos por WhatsApp para confirmar tu cupo.</p>
           </div>
-          <Suite pieza="sobre" class="exito-lamina" ancho={420} sizes="(min-width: 768px) 9rem, 4.5rem" />
         </header>
+
+        <PasosInscripcion />
 
         <ResumenCurso telefono etiqueta="Resumen de tu inscripción" />
         <button type="button" class="borrar" data-borrar>Borrar e inscribir a otra persona</button>
@@ -88,8 +92,8 @@ const tipo = abre ? "convocatoria" : "aviso";
       <button type="button" class="cancelar" data-cancelar hidden>Cancelar</button>
       <!-- Acciones de la pantalla de éxito: fijas abajo para que el botón de WhatsApp se vea sin hacer scroll. -->
       <div class="pie-exito">
-        {abre && <Button href={`${base}inicio-del-curso.ics`} download="inicio-curso-jano.ics" data-agendar={enlaceGoogleCalendar()} tamano="grande" class="exito-btn">Agendar inicio en mi calendario</Button>}
-        <BotonWhatsapp href={`https://wa.me/${escuela.whatsapp}`} data-exito-whatsapp class="exito-btn">Escribir por WhatsApp</BotonWhatsapp>
+        <Button href={`https://wa.me/${escuela.whatsapp}`} externo data-exito-whatsapp tamano="grande" class="exito-btn"><Icon nombre="whatsapp" tamano="md" /> Escribir por WhatsApp</Button>
+        {abre && <a class="agendar" href={`${base}inicio-del-curso.ics`} download="inicio-curso-jano.ics" data-agendar={enlaceGoogleCalendar()}><Icon nombre="calendar" tamano="sm" /> Agendar inicio en mi calendario</a>}
       </div>
     </footer>
   </form>
@@ -186,17 +190,22 @@ const tipo = abre ? "convocatoria" : "aviso";
   .exito { display: grid; gap: var(--space-16); padding-block: var(--space-4) var(--space-8); outline: none; }
   .exito[hidden] { display: none; }
   .exito:focus, .exito:focus-visible { outline: none; box-shadow: none; } /* recibe el foco al enviar, pero no es un control: sin anillo */
-  .exito-cab { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-12) var(--space-16); align-items: center; } /* igual que el encabezado del paso 2: título a la izquierda y lámina a la derecha */
-  .exito :global(.exito-lamina) { inline-size: 4.5rem; block-size: auto; justify-self: end; animation: brotar var(--duration-slower) var(--easing-gentle) both; }
-  .exito-titulos { display: grid; gap: var(--space-4); }
+  .exito-cab { display: grid; justify-items: center; gap: var(--space-8); text-align: center; } /* igual que el encabezado del paso 2: título a la izquierda y lámina a la derecha */
+  .exito :global(.sello-exito) { inline-size: 4rem; }
+  .exito-titulos { display: grid; gap: var(--space-4); justify-items: center; }
+  .exito > :global(.pasos) { inline-size: 100%; max-inline-size: 22rem; justify-self: center; }
   .exito h2 { margin: 0; }
   .exito .lectura { margin: 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
   /* Teléfonos: espacios más ajustados para ver el resumen y el botón de WhatsApp con poco scroll. */
   @media (max-width: 479px) { .exito { gap: var(--space-12); } .exito :global(.fila) { padding-block: var(--space-8); } }
-  @media (min-width: 768px) { .exito :global(.exito-lamina) { inline-size: 9rem; } .exito .lectura { font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); } }
+  @media (min-width: 768px) { .exito :global(.sello-exito) { inline-size: 5.5rem; } .exito .lectura { font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); } }
 
 
   /* Acciones del éxito, en el pie: agendar (principal) y debajo WhatsApp. */
+  .pie-exito :global(.exito-btn) { inline-size: 100%; }
+  .agendar { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); min-block-size: var(--touch-min); font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-link); text-decoration: none; }
+  .agendar :global(.icono) { color: currentColor; }
+  @media (hover: hover) and (pointer: fine) { .agendar:hover { color: var(--color-action-primary-hover); } }
   .pie-exito { display: none; flex: 1 1 100%; gap: var(--space-12); justify-items: center; }
   .asistente[data-estado="exito"] .pie > :not(.pie-exito) { display: none !important; }
   .asistente[data-estado="exito"] .pie-exito { display: grid; }

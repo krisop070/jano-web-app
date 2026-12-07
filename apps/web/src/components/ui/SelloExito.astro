@@ -1,0 +1,16 @@
+---
+// "Datos enviados": sello de cera verde con un check, sobre una carta, en aguada y lápiz (webp transparente).
+// Se pinta con tools/ilustraciones/laminas/sello-exito.js. Decorativa: el texto de al lado dice lo mismo.
+// Aparece con un brote suave (quieto con prefers-reduced-motion).
+import { Image } from "astro:assets";
+import sello from "../../assets/fondos/sello-exito.webp";
+interface Props { class?: string; sizes?: string }
+const { class: clase, sizes = "5rem" } = Astro.props;
+---
+<Image class:list={["sello-exito", clase]} src={sello} alt="" widths={[160, 320, 480]} sizes={sizes} loading="lazy" decoding="async" />
+
+<style>
+  .sello-exito { display: block; inline-size: 4.5rem; block-size: auto; flex: none; opacity: .95; }
+  @media (prefers-reduced-motion: no-preference) { .sello-exito { animation: sello-brota var(--duration-slower) var(--easing-gentle) both; } }
+  @keyframes sello-brota { from { opacity: 0; scale: .7; } }
+</style>

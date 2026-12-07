@@ -4,6 +4,8 @@
 import Button from "./Button.astro";
 import BotonWhatsapp from "./BotonWhatsapp.astro";
 import Suite from "./Suite.astro";
+import SelloExito from "./SelloExito.astro";
+import PasosInscripcion from "./PasosInscripcion.astro";
 import Icon from "./Icon.astro";
 import CamposContacto from "./CamposContacto.astro";
 import { curso, escuela, formulario, horarioConvocatoria, etiquetaHorario, enlaceGoogleCalendar } from "../../content/curso";
@@ -37,13 +39,16 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y el precio
 
     <!-- Éxito: reemplaza al formulario en el mismo lugar. El script lo personaliza con el nombre. -->
     <div class="exito" data-exito-inline hidden tabindex="-1">
-      <Suite pieza="sobre" class="exito-lamina" ancho={420} sizes="10rem" />
-      <h3 data-exito-titulo>¡Listo! Recibimos tus datos</h3>
-      <p class="bajada" data-exito-texto>Te escribimos por WhatsApp para confirmar tu lugar.</p>
-      {abre && <Button href={`${base}inicio-del-curso.ics`} download="inicio-curso-jano.ics" data-agendar={enlaceGoogleCalendar()} tamano="grande" class="exito-btn">Agendar inicio en mi calendario</Button>}
-      <BotonWhatsapp href={`https://wa.me/${escuela.whatsapp}`} data-exito-whatsapp class="exito-btn">Escribir por WhatsApp</BotonWhatsapp>
+      <SelloExito sizes="6rem" class="exito-sello" />
+      <h3 data-exito-titulo>¡Listo! Datos enviados</h3>
+      <p class="bajada" data-exito-texto>Te escribimos por WhatsApp para confirmar tu cupo.</p>
+      <div class="exito-pasos"><PasosInscripcion /></div>
+      <Button href={`https://wa.me/${escuela.whatsapp}`} externo data-exito-whatsapp tamano="grande" class="exito-btn"><Icon nombre="whatsapp" tamano="md" /> Escribir por WhatsApp</Button>
       <p class="resumen-envio" data-exito-resumen></p>
-      <button type="button" class="accion-texto" data-corregir-inline><Icon nombre="pencil" tamano="sm" /> Corregir mis datos</button>
+      <div class="exito-enlaces">
+        {abre && <a class="accion-texto" href={`${base}inicio-del-curso.ics`} download="inicio-curso-jano.ics" data-agendar={enlaceGoogleCalendar()}><Icon nombre="calendar" tamano="sm" /> Agendar inicio en mi calendario</a>}
+        <button type="button" class="accion-texto" data-corregir-inline><Icon nombre="pencil" tamano="sm" /> Corregir mis datos</button>
+      </div>
       <button type="button" class="accion-texto tenue" data-borrar>Borrar e inscribir a otra persona</button>
     </div>
   </form>
@@ -70,7 +75,10 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y el precio
   .formulario :global(.error-envio) { margin: 0; padding: var(--space-12) var(--space-16); border-radius: var(--radius-alert); background: var(--color-surface-accent-subtle); box-shadow: inset 0 0 0 1px var(--color-border-error); color: var(--color-text-error); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
   .exito { display: grid; justify-items: center; gap: var(--space-16); padding-block: var(--space-24); text-align: center; outline: none; }
   .exito[hidden] { display: none; }
-  .exito :global(.exito-lamina) { inline-size: 10rem; block-size: auto; }
+  .exito :global(.exito-sello) { inline-size: 6rem; margin-block: calc(var(--space-8) * -1) calc(var(--space-8) * -1); }
+  .exito-pasos { inline-size: 100%; max-inline-size: 22rem; margin-block: var(--space-8); }
+  .exito :global(.exito-btn) { inline-size: 100%; max-inline-size: 22rem; }
+  .exito-enlaces { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4) var(--space-24); }
   .exito .bajada { max-inline-size: 26rem; }
   .resumen-envio { margin: 0; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
   .accion-texto { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); padding: 0; border: 0; background: none; font: inherit; font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-link); text-decoration: none; cursor: pointer; }

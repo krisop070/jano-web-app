@@ -216,7 +216,7 @@ function textosExito(form: HTMLFormElement, tipo: string, datos: { nombre: strin
   return {
     titulo: `¡Listo, ${nombre}! Datos enviados`,
     texto: tipo === "aviso" ? "Te escribiremos por WhatsApp apenas abra el próximo grupo."
-      : "Te escribimos por WhatsApp hoy mismo para confirmar tu cupo.",
+      : "Te escribimos por WhatsApp para confirmar tu cupo.",
     enlace: `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(tipo === "aviso"
       ? `Hola, soy ${datos.nombre}. Quiero que me avisen cuando abra el próximo grupo.`
       : `Hola, soy ${datos.nombre}. Acabo de dejar mis datos para el horario: ${datos.horario}`)}`,

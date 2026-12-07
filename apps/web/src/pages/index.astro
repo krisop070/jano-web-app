@@ -16,11 +16,12 @@ import BarraSecciones from "../components/ui/BarraSecciones.astro";
 import BarraInscripcion from "../components/ui/BarraInscripcion.astro";
 import PanelDudas from "../components/ui/PanelDudas.astro";
 import ModalInscripcion from "../components/ui/ModalInscripcion.astro";
-import { escuela } from "../content/curso";
+import { datosEstructurados } from "../lib/seo";
 ---
 <Base
-  title={`Filosofía para la vida diaria en ${escuela.zona}, ${escuela.ciudad} · ${escuela.nombre}`}
-  description="Curso presencial de filosofía práctica en Managua. No necesitás conocimientos previos. Horarios, precio e inscripción en un solo lugar."
+  datos={(descripcion, imagen, sitio) => datosEstructurados(sitio, imagen, descripcion)}
+  title="Curso de filosofía en Managua | Jano Espacio Cultural"
+  description="Escuela de filosofía en Los Robles, Managua. Curso presencial de filosofía práctica, de 8 meses y sin conocimientos previos. Conocé horarios y precio."
 >
   <div class="lienzo">
     <Header />

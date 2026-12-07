@@ -1,5 +1,5 @@
 ---
-// Detalles del curso en una tarjeta de filas con ícono: inicio y horario, sede (con Google Maps y Waze) e inversión.
+// Detalles del curso en una tarjeta de filas con ícono: sede (con Google Maps y Waze) e inversión.
 // La usan la ficha del curso (Horarios y precio y paso 1 del modal) y la pantalla de éxito, que además
 // muestra el teléfono registrado con "Corregir" (`telefono`). Un solo diseño para todos lados.
 import Icon from "./Icon.astro";
@@ -7,7 +7,7 @@ import Suite from "./Suite.astro";
 import { curso, escuela, convocatoria, horarioConvocatoria, etiquetaHorario } from "../../content/curso";
 
 interface Props { telefono?: boolean; etiqueta?: string; ficha?: boolean; parte?: "todo" | "precios" | "detalles" }
-// `ficha`: versión de la ficha del curso (sin caja y solo con el horario). Sin ella, la de la pantalla de éxito (en tarjeta, con el inicio).
+// `ficha`: versión de la ficha del curso (sin caja y solo con el horario). Sin ella, la de la pantalla de éxito (en tarjeta).
 // `parte`: la ficha del curso muestra los precios arriba del horario, así que los pide por separado ("precios" y "detalles": sede).
 const { telefono = false, etiqueta = "Detalles del curso", ficha = false, parte = "todo" } = Astro.props;
 const conDetalles = parte !== "precios";
@@ -15,18 +15,10 @@ const conPrecios = parte !== "detalles";
 const abre = horarioConvocatoria();
 // Que "p. m." no se parta entre líneas (ni "m." quede solo): se une con espacios duros.
 const sinCortes = (t: string) => t.replace(/(\d) ([ap])\. m\./g, "$1\u00A0$2.\u00A0m.");
-const inicio = abre ? `${abre.dia} ${convocatoria.fecha}` : "";
 // El interruptor C$ | USD solo aparece si están cargados los dos montos en dólares (curso.ts).
 const tieneUsd = Boolean(curso.matricula.usd && curso.mensualidad.usd);
-const horario = abre ? sinCortes(etiquetaHorario(abre)) : "";
 ---
 <dl class:list={["resumen", { caja: !ficha }]} aria-label={etiqueta}>
-  {conDetalles && abre && !ficha && (
-    <div class="fila dos">
-      <div><dt><Icon nombre="calendar" tamano="sm" /> Inicio del curso</dt><dd>{inicio}</dd></div>
-      <div><dt><Icon nombre="clock" tamano="sm" /> Horario</dt><dd>{horario}</dd></div>
-    </div>
-  )}
   {conDetalles && telefono && (
     <div class="fila">
       <dt><Icon nombre="phone" tamano="sm" /> Teléfono registrado</dt>

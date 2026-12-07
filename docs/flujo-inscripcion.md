@@ -33,7 +33,7 @@ flowchart TD
 | Lugar | Sin enviar | Datos enviados |
 |---|---|---|
 | Botones "Quiero inscribirme" (menú, portada, secciones, footer) | "Quiero inscribirme" | "Ver mi inscripción": abre el resumen (también en escritorio) |
-| Barra inferior (móvil) | Curso y datos · "Quiero inscribirme" | "✓ Datos enviados · Te escribimos por WhatsApp hoy mismo." · "Ver" |
+| Barra inferior (móvil) | Curso y datos · "Quiero inscribirme" | "✓ Datos enviados · Te escribimos por WhatsApp." · "Ver" |
 | Formulario de escritorio | Campos | Resumen en el mismo lugar |
 | "Cómo funciona" | Sin marcas | Pasos 1 y 2 con "Hecho ✓" |
 | WhatsApp de portada, tarjeta, secciones y formulario | Mensaje de consulta | "Hola, soy {nombre}. Acabo de dejar mis datos para el horario: {horario}" |
@@ -41,6 +41,21 @@ flowchart TD
 | Certificado de muestra | Nombre que se escriba | Se rellena con el nombre enviado |
 
 El botón del encabezado abre siempre el modal, sin desplazar la página. En escritorio y sin datos enviados, los demás botones llevan al formulario de "Horarios y precio".
+
+## Pantalla de éxito (modal y formulario de escritorio)
+Lámina "sello" (sello de cera verde con check, aguada y lápiz) + "¡Listo, {nombre}! Datos enviados" + seguimiento de 4 pasos + acciones.
+
+| Paso | Estado | Con convocatoria abierta | Sin convocatoria (aviso) |
+|---|---|---|---|
+| 1 | Hecho | Datos enviados | Datos enviados |
+| 2 | En curso | Confirmamos tu cupo (te escribimos por WhatsApp) | Te avisamos cuando abra el próximo grupo |
+| 3 | Pendiente | Pagás la matrícula y el primer mes | Confirmamos tu cupo |
+| 4 | Pendiente | Tu primera clase (día y fecha de la convocatoria) | Fecha por confirmar |
+
+- **Solo es "Hecho" lo que el sitio sabe** (los datos enviados). Nunca se marca "confirmado" ni "pagado": a Jano todavía no le llega el formulario y el sitio no recibe respuesta de nadie. Si en la fase 2 el sistema administrativo registra confirmación y pagos, el seguimiento se alimenta de ahí.
+- Estado por icono, etiqueta ("Hecho", "En curso") y `aria-current="step"`, no solo por color.
+- Acciones: "Escribir por WhatsApp" es el botón principal; "Agendar inicio" y "Corregir mis datos" van como texto; "Borrar e inscribir a otra persona" queda discreto.
+- No se promete un plazo ("hoy mismo") hasta que Jano confirme los tiempos reales de respuesta.
 
 ## Corregir
 - Los campos aparecen rellenos; el botón dice "Guardar cambios" y aparece "Cancelar".
