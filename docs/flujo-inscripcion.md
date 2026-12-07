@@ -21,7 +21,7 @@ flowchart TD
   R --> G[Corregir]
   G -->|Cancelar o sin cambios| R
   G -->|Guardar cambios| S
-  R -->|Borrar e inscribir a otra persona| A
+  R -->|Inscribir a otra persona| A
 ```
 
 ## Pasos
@@ -54,11 +54,22 @@ Lámina "sello" (sello de cera verde con check, aguada y lápiz) + "¡Listo, {no
 
 - **Solo es "Hecho" lo que el sitio sabe** (los datos enviados). Nunca se marca "confirmado" ni "pagado": a Jano todavía no le llega el formulario y el sitio no recibe respuesta de nadie. Si en la fase 2 el sistema administrativo registra confirmación y pagos, el seguimiento se alimenta de ahí.
 - Estado por icono, etiqueta ("Hecho", "En curso") y `aria-current="step"`, no solo por color.
-- Acciones: "Escribir por WhatsApp" es el botón principal; "Agendar inicio" y "Corregir mis datos" van como texto; "Borrar e inscribir a otra persona" queda discreto.
+- Acciones: "Escribir por WhatsApp" es el botón principal; "Agendar inicio" y "Corregir mis datos" van como texto; "Inscribir a otra persona" queda discreto, precedido de la nota "Tu inscripción sigue guardada. Para otra persona necesitás otro número de WhatsApp." (el botón solo limpia lo que recuerda el navegador; no borra nada de la hoja).
 - No se promete un plazo ("hoy mismo") hasta que Jano confirme los tiempos reales de respuesta.
 
+En móvil (hasta 479 px) la pantalla de éxito del modal sube unos 16 px (el sello trae aire transparente arriba) y los pasos llevan 12 px más de margen arriba y abajo, para que no se peguen al código ni al resumen.
+
 ## Código de inscripción
-La pantalla de éxito muestra "Tu código: J-0001" (chip bajo el texto) y el mensaje de WhatsApp lo incluye ("Mi código es J-0001"). Lo asigna la hoja; si el servicio no lo devuelve (modo demostración, número ya registrado) el chip no aparece. Junto al chip hay un ícono (i) que abre una explicación: con código, "mencionalo cuando nos escribas"; si el número ya estaba registrado no se muestra el código (para que nadie lo vea escribiendo un número ajeno) y el chip dice "te lo damos por WhatsApp". Se guarda junto a la inscripción en el navegador, así "Ver mi inscripción" lo vuelve a mostrar.
+La pantalla de éxito muestra "Tu código: J-0001" (chip bajo el texto) y el mensaje de WhatsApp lo incluye ("Mi código es J-0001"). Lo asigna la hoja. Junto al chip hay un tooltip (i) que explica: "mencionalo cuando nos escribas por WhatsApp". Si el servicio no lo devuelve (modo demostración o número ya registrado) no aparece nada, ni chip ni ícono; en el duplicado no se muestra el código para que nadie lo vea escribiendo un número ajeno. Se guarda junto a la inscripción en el navegador, así "Ver mi inscripción" lo vuelve a mostrar.
+
+## Deshacer "Inscribir a otra persona"
+Al tocar "Inscribir a otra persona" el formulario queda limpio y aparece un **toast** claro (tarjeta blanca): la lámina `deshacer` (aguada y lápiz), "**Formulario limpio**" con la línea "Ya podés inscribir a otra persona." y "Deshacer" como **acción de texto** (color de enlace, sin subrayado ni contorno, como los demás enlaces de acción). Entra con un pequeño ascenso y un **hilo de color de acento** en el borde inferior se va recogiendo durante los 8 s; con `prefers-reduced-motion` solo aparece con un fundido y sin hilo. Deshacer devuelve lo que recordaba el navegador (datos, token y código) y vuelve a la pantalla de éxito. Se cierra solo a los 8 s o apenas la persona empieza a escribir otra inscripción.
+
+**Posición:** nunca tapa la acción principal ni el texto del pie.
+- Página: abajo y centrado; en móvil se sube para quedar sobre la barra de inscripción fija.
+- Modal: vive dentro del propio `<dialog>` (si no, quedaría detrás) y se apoya justo encima del pie (horario, precio y botón). La altura se mide al abrirlo, porque cambia con el ancho y el texto.
+
+No toca la hoja: solo restaura el almacenamiento del navegador. Estilos globales en `styles/jano.css`; la imagen llega por la plantilla `template[data-toast-icono]` del modal.
 
 ## Número ya registrado
 Un mismo WhatsApp se registra una sola vez por convocatoria. Si ya estaba, la pantalla de éxito dice "¡Hola de nuevo, {nombre}! Ya estás registrado" (sin ID; "Corregir" se oculta porque sin token la corrección no se aplicaría: se resuelve por WhatsApp). Si al **corregir** el número nuevo ya es de otra inscripción, aparece un aviso y no se cambia nada.

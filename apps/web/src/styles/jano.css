@@ -197,3 +197,45 @@ html:not([data-navidad]) .navidad-guirnalda, html:not([data-navidad]) .navidad-d
 
 /* Bajadas más cortas en móvil: el complemento solo se ve desde tablet. */
 @media (max-width: 767px) { .solo-ancho { display: none; } }
+
+/* Toast ("Formulario limpio · Deshacer"): tarjeta clara que flota abajo, entra con un pequeño ascenso y un hilo de color de acento marca el tiempo que queda. */
+.toast {
+  position: fixed; z-index: 1000; inset-inline: 0; margin-inline: auto; inline-size: fit-content; max-inline-size: calc(100vw - var(--space-32));
+  inset-block-end: calc(var(--space-24) + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: var(--space-12); overflow: hidden;
+  padding: var(--space-12) var(--space-8) var(--space-12) var(--space-12);
+  border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-surface-card); color: var(--color-text-primary); box-shadow: var(--shadow-overlay);
+  font-family: var(--font-family-body); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); font-weight: var(--font-weight-medium);
+  animation: toast-entra var(--duration-base) var(--easing-enter) both;
+}
+@media (max-width: 767px) { .toast { inset-block-end: calc(5.5rem + env(safe-area-inset-bottom)); } }
+/* Dentro del modal vive en el propio diálogo y se apoya justo encima del pie (texto de horario y botón), para no taparlos. */
+.toast.en-modal { position: absolute; inset-block-end: calc(var(--toast-base, 7rem) + var(--space-12)); }
+.toast.saliendo { animation: toast-sale var(--duration-fast) var(--easing-standard) both; }
+.toast-icono { flex: none; inline-size: 3rem; block-size: 3rem; object-fit: contain; }
+.toast-texto { display: grid; gap: 2px; min-inline-size: 0; padding-inline-end: var(--space-4); }
+.toast-texto strong { font-weight: var(--font-weight-semibold); }
+.toast-texto span { font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-regular); color: var(--color-text-secondary); }
+/* "Deshacer" es una acción de texto, como los demás enlaces de acción: color de enlace, sin subrayado ni contorno. */
+.toast-accion {
+  flex: none; min-block-size: var(--touch-min); padding-inline: var(--space-12); border: 0; border-radius: var(--radius-sm); background: none; cursor: pointer;
+  font: inherit; font-weight: var(--font-weight-medium); color: var(--color-text-link); text-decoration: none;
+  transition: color var(--duration-fast) var(--easing-standard), transform var(--duration-fast) var(--easing-gentle);
+}
+@media (hover: hover) and (pointer: fine) { .toast-accion:hover { color: var(--color-action-primary-hover); } }
+.toast-accion:active { transform: scale(0.97); }
+.toast-accion:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+/* El hilo de acento: se va recogiendo de derecha a izquierda durante los 8 s. */
+.toast::after {
+  content: ""; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 3px; background: var(--color-surface-accent);
+  transform-origin: left; animation: toast-tiempo var(--toast-duracion, 8000ms) linear forwards;
+}
+@keyframes toast-entra { from { opacity: 0; transform: translateY(1rem) scale(.96); } }
+@keyframes toast-sale { to { opacity: 0; transform: translateY(.5rem) scale(.98); } }
+@keyframes toast-tiempo { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .toast, .toast.saliendo { animation-name: toast-aparece; animation-duration: var(--duration-fast); }
+  .toast.saliendo { animation-direction: reverse; }
+  .toast::after { display: none; }
+  @keyframes toast-aparece { from { opacity: 0; } }
+}

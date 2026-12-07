@@ -56,7 +56,8 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y el precio
         {abre && <a class="accion-texto" href={`${base}inicio-del-curso.ics`} download="inicio-curso-jano.ics" data-agendar={enlaceGoogleCalendar()}><Icon nombre="calendar" tamano="sm" /> Agendar inicio en mi calendario</a>}
         <button type="button" class="accion-texto" data-corregir-inline><Icon nombre="pencil" tamano="sm" /> Corregir mis datos</button>
       </div>
-      <button type="button" class="accion-texto tenue" data-borrar>Borrar e inscribir a otra persona</button>
+      <p class="nota-otra">Tu inscripción sigue guardada. Para otra persona necesitás otro número de WhatsApp.</p>
+      <button type="button" class="accion-texto tenue" data-borrar>Inscribir a otra persona</button>
     </div>
   </form>
 </div>
@@ -87,6 +88,7 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y el precio
   .exito :global(.exito-btn) { inline-size: 100%; max-inline-size: 22rem; }
   .exito-enlaces { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4) var(--space-24); }
   .exito .bajada { max-inline-size: 26rem; }
+  .codigo-caja[hidden] { display: none; } /* el display:flex de abajo anularía el atributo hidden */
   .codigo-caja { position: relative; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; column-gap: var(--space-4); }
   .info-codigo { display: inline-grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; margin-block: calc(var(--space-8) * -1); padding: 0; border: 0; background: none; color: var(--color-text-secondary); cursor: pointer; border-radius: var(--radius-sm); }
   .info-codigo:hover { color: var(--color-text-brand); }
@@ -96,6 +98,7 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y el precio
   .info-codigo-texto { position: absolute; z-index: 5; inset-block-start: calc(100% + var(--space-4)); inset-inline-start: 50%; translate: -50% 0; inline-size: min(17rem, 78vw); margin: 0; padding: var(--space-8) var(--space-12); border-radius: var(--radius-md); background: var(--color-surface-inverse); color: var(--color-text-inverse); box-shadow: var(--shadow-overlay); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); text-align: left; }
   .info-codigo-texto[hidden] { display: none; }
   .codigo-inscripcion { margin: 0; padding: var(--space-4) var(--space-12); border-radius: var(--radius-sm); background: var(--color-surface-brand-subtle); color: var(--color-text-primary); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); } .codigo-inscripcion strong { font-weight: var(--font-weight-semibold); letter-spacing: 0.04em; }
+  .nota-otra { margin: 0; max-inline-size: 28rem; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); text-align: center; text-wrap: balance; }
   .resumen-envio { margin: 0; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
   .accion-texto { display: inline-flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); padding: 0; border: 0; background: none; font: inherit; font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-link); text-decoration: none; cursor: pointer; }
   .accion-texto :global(.icono) { color: currentColor; }

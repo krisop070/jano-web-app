@@ -125,6 +125,67 @@ function rellenar(form: HTMLFormElement, d: Inscripcion) {
   (form.elements.namedItem("whatsapp") as HTMLInputElement).value = d.whatsapp.slice(4);
 }
 
+// "Inscribir a otra persona" borra lo que recuerda el navegador. Si fue sin querer, durante 8 s un toast permite deshacerlo.
+const TIEMPO_DESHACER = 8000;
+let deshacerActivo: { toast: HTMLElement; temporizador: number } | null = null;
+function cerrarDeshacer() {
+  if (!deshacerActivo) return;
+  const { toast, temporizador } = deshacerActivo;
+  deshacerActivo = null;
+  window.clearTimeout(temporizador);
+  toast.classList.add("saliendo");
+  toast.addEventListener("animationend", () => toast.remove(), { once: true });
+  window.setTimeout(() => toast.remove(), 400); // por si el navegador no anima (movimiento reducido)
+}
+
+function ofrecerDeshacer(copia: { inscripcion: string | null; nombre: string | null }, enModal: boolean) {
+  if (!copia.inscripcion) return;
+  cerrarDeshacer();
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.setAttribute("role", "status");
+  toast.style.setProperty("--toast-duracion", `${TIEMPO_DESHACER}ms`);
+  // Ícono: lámina "deshacer" pintada en aguada y lápiz; viene de una plantilla de la página, que ya trae la imagen optimizada.
+  const icono = document.querySelector<HTMLTemplateElement>("template[data-toast-icono]")?.content.cloneNode(true);
+  const texto = document.createElement("div");
+  texto.className = "toast-texto";
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "toast-accion";
+  boton.textContent = "Deshacer";
+  boton.addEventListener("click", () => {
+    cerrarDeshacer();
+    try {
+      localStorage.setItem(CLAVE, copia.inscripcion!);
+      if (copia.nombre !== null) localStorage.setItem("jano:nombre", copia.nombre);
+    } catch { /* sin almacenamiento */ }
+    document.dispatchEvent(new CustomEvent("jano:nombre", { detail: copia.nombre ?? "" }));
+    aplicar();
+    const d = leer();
+    if (!d) return;
+    if (enModal) { const m = formModal(); if (m) { mostrarExito(m, d, d.tipo); partes(m).exito.focus(); } }
+    else document.querySelector<HTMLElement>("[data-form-inline] [data-exito-inline]")?.focus();
+  });
+  toast.append(...(icono ? [icono] : []), texto, boton);
+  // Dentro del modal, el toast debe vivir en el propio <dialog>: lo demás queda detrás de él.
+  const dialogo = document.querySelector<HTMLElement>("dialog[data-modal][open]");
+  (dialogo ?? document.body).append(toast);
+  toast.classList.toggle("en-modal", Boolean(dialogo));
+  // En el modal se apoya justo encima del pie, midiendo su altura real (cambia según el texto y el ancho).
+  const pie = dialogo?.querySelector<HTMLElement>("[data-pie]");
+  // Se mide desde el borde inferior del diálogo hasta el borde superior del pie (incluye el margen de abajo, que en escritorio es mayor).
+  if (dialogo && pie) toast.style.setProperty("--toast-base", `${Math.max(0, Math.round(dialogo.getBoundingClientRect().bottom - pie.getBoundingClientRect().top))}px`);
+  // El texto se escribe después de insertarlo para que los lectores de pantalla lo anuncien.
+  requestAnimationFrame(() => {
+    const titulo = document.createElement("strong");
+    titulo.textContent = "Formulario limpio";
+    const detalle = document.createElement("span");
+    detalle.textContent = "Ya podés inscribir a otra persona.";
+    texto.append(titulo, detalle);
+  });
+  deshacerActivo = { toast, temporizador: window.setTimeout(cerrarDeshacer, TIEMPO_DESHACER) };
+}
+
 function borrar() {
   try { localStorage.removeItem(CLAVE); localStorage.removeItem("jano:nombre"); } catch { /* sin almacenamiento */ }
   document.dispatchEvent(new CustomEvent("jano:nombre", { detail: "" }));
@@ -153,20 +214,18 @@ function sinCambios(datos: { nombre: string; whatsapp: string }) {
 
 // Pantalla de éxito del modal (también es "Ver mi inscripción").
 // El código (J-0001) es el que la persona puede decirnos por WhatsApp. Solo lo devuelve el servicio al inscribirse:
-// si el número ya estaba registrado no se muestra (cualquiera podría escribir un número ajeno) y se explica cómo pedirlo.
-// En modo demostración (sin servicio) no hay código ni explicación.
-function pintarCodigo(contenedor: HTMLElement, d: { codigo?: string; duplicado?: boolean }) {
+// si el número ya estaba registrado (o no hay servicio) no se muestra nada, porque cualquiera podría escribir un número ajeno.
+function pintarCodigo(contenedor: HTMLElement, d: { codigo?: string }) {
   const caja = contenedor.querySelector<HTMLElement>("[data-exito-codigo-caja]");
   if (!caja) return;
-  caja.hidden = !d.codigo && !d.duplicado;
+  caja.hidden = !d.codigo;
   const valor = caja.querySelector<HTMLElement>("[data-exito-codigo]")!;
-  valor.innerHTML = d.codigo ? "Tu código: <strong></strong>" : "Tu código: te lo damos por WhatsApp";
-  if (d.codigo) valor.querySelector("strong")!.textContent = d.codigo;
-  caja.querySelector<HTMLElement>("[data-info-texto]")!.textContent = d.codigo
-    ? "Es tu número de inscripción. Mencionalo cuando nos escribas por WhatsApp y te damos seguimiento más rápido."
-    : "Tu inscripción ya tiene un código. Escribinos por WhatsApp y te lo compartimos para darte seguimiento.";
+  valor.innerHTML = "Tu código: <strong></strong>";
+  valor.querySelector("strong")!.textContent = d.codigo ?? "";
+  const info = caja.querySelector<HTMLElement>("[data-info-texto]")!;
+  info.textContent = "Es tu número de inscripción. Mencionalo cuando nos escribas por WhatsApp y te damos seguimiento más rápido.";
   // Cada vez que se pinta, la explicación vuelve a estar cerrada.
-  caja.querySelector<HTMLElement>("[data-info-texto]")!.hidden = true;
+  info.hidden = true;
   caja.querySelector("[data-info-codigo]")?.setAttribute("aria-expanded", "false");
 }
 
@@ -272,7 +331,7 @@ async function enviarEnLinea(form: HTMLFormElement) {
   const original = boton.textContent ?? "";
   form.querySelector(".error-envio")?.remove();
   form.setAttribute("aria-busy", "true");
-  boton.disabled = true; boton.textContent = "Enviando…";
+  boton.disabled = true; boton.dataset.cargando = ""; boton.textContent = "Enviando…";
   try {
     const r = await postear(form, datos, tipo);
     const nueva = guardar(datos, tipo, r);
@@ -287,7 +346,7 @@ async function enviarEnLinea(form: HTMLFormElement) {
     cuerpo.append(aviso);
   } finally {
     form.removeAttribute("aria-busy");
-    boton.disabled = false;
+    boton.disabled = false; delete boton.dataset.cargando;
     boton.textContent = form.hasAttribute("data-corrigiendo") ? original : boton.dataset.textoOriginal ?? original;
   }
 }
@@ -309,7 +368,7 @@ async function enviar(form: HTMLFormElement) {
   const textoOriginal = p.enviar.textContent ?? "";
   form.querySelector(".error-envio")?.remove();
   form.setAttribute("aria-busy", "true");
-  p.enviar.disabled = true; p.enviar.textContent = "Enviando…";
+  p.enviar.disabled = true; p.enviar.dataset.cargando = ""; p.enviar.textContent = "Enviando…";
 
   try {
     const r = await postear(form, datos, estado.tipo);
@@ -327,7 +386,7 @@ async function enviar(form: HTMLFormElement) {
     p.paso.append(aviso);
   } finally {
     form.removeAttribute("aria-busy");
-    p.enviar.disabled = false;
+    p.enviar.disabled = false; delete p.enviar.dataset.cargando;
     p.enviar.textContent = form.hasAttribute("data-corrigiendo") ? textoOriginal : p.enviar.dataset.textoOriginal ?? textoOriginal;
   }
 }
@@ -416,7 +475,10 @@ if (!(window as unknown as { __janoInscripcion?: boolean }).__janoInscripcion) {
 
     if (objetivo.closest("[data-borrar]")) {
       const enModal = Boolean(modal);
+      let copia: { inscripcion: string | null; nombre: string | null } = { inscripcion: null, nombre: null };
+      try { copia = { inscripcion: localStorage.getItem(CLAVE), nombre: localStorage.getItem("jano:nombre") }; } catch { /* sin almacenamiento */ }
       borrar();
+      ofrecerDeshacer(copia, enModal);
       document.querySelector<HTMLInputElement>(`${enModal ? "[data-wizard]" : "[data-form-inline]"} input[name="nombre"]`)?.focus();
       return;
     }
@@ -479,6 +541,8 @@ if (!(window as unknown as { __janoInscripcion?: boolean }).__janoInscripcion) {
   // Al corregir un campo con error, el mensaje se va apenas el valor es válido.
   document.addEventListener("input", (e) => {
     const control = e.target as HTMLInputElement;
+    // Si ya empezó a escribir otra inscripción, el "Deshacer" dejaría de tener sentido.
+    if (control.closest("[data-wizard], [data-form-inline]")) cerrarDeshacer();
     const form = control.closest<HTMLFormElement>("[data-wizard], [data-form-inline]");
     if (!form || control.getAttribute("aria-invalid") !== "true") return;
     const valor = control.value.trim();

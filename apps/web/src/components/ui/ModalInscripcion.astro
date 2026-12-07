@@ -5,6 +5,7 @@
 // La lógica vive en scripts/inscripcion.ts. Sin JavaScript, los botones llevan a la sección de horarios.
 import { Image } from "astro:assets";
 import logo from "../../assets/logo-jano.png";
+import deshacer from "../../assets/fondos/deshacer.webp";
 import Button from "./Button.astro";
 import BotonWhatsapp from "./BotonWhatsapp.astro";
 import Icon from "./Icon.astro";
@@ -89,7 +90,8 @@ const tipo = abre ? "convocatoria" : "aviso";
         <PasosInscripcion />
 
         <ResumenCurso telefono etiqueta="Resumen de tu inscripción" />
-        <button type="button" class="borrar" data-borrar>Borrar e inscribir a otra persona</button>
+        <p class="nota-otra">Tu inscripción sigue guardada. Para otra persona necesitás otro número de WhatsApp.</p>
+        <button type="button" class="borrar" data-borrar>Inscribir a otra persona</button>
       </div>
     </div>
 
@@ -105,6 +107,8 @@ const tipo = abre ? "convocatoria" : "aviso";
     </footer>
   </form>
 </dialog>
+<!-- Ícono del toast "Formulario limpio · Deshacer" (scripts/inscripcion.ts): lámina "deshacer" en aguada y lápiz. -->
+<template data-toast-icono><Image class="toast-icono" src={deshacer} alt="" aria-hidden="true" width={96} densities={[1, 2]} loading="lazy" /></template>
 
 <script>
   import "../../scripts/inscripcion";
@@ -202,6 +206,7 @@ const tipo = abre ? "convocatoria" : "aviso";
   .exito-titulos { display: grid; gap: var(--space-4); justify-items: center; }
   .exito > :global(.pasos) { inline-size: 100%; max-inline-size: 22rem; justify-self: center; }
   .exito h2 { margin: 0; }
+  .codigo-caja[hidden] { display: none; } /* el display:flex de abajo anularía el atributo hidden */
   .codigo-caja { position: relative; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; column-gap: var(--space-4); }
   .info-codigo { display: inline-grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; margin-block: calc(var(--space-8) * -1); padding: 0; border: 0; background: none; color: var(--color-text-secondary); cursor: pointer; border-radius: var(--radius-sm); }
   .info-codigo:hover { color: var(--color-text-brand); }
@@ -212,7 +217,13 @@ const tipo = abre ? "convocatoria" : "aviso";
   .codigo-inscripcion { margin: 0; padding: var(--space-4) var(--space-12); border-radius: var(--radius-sm); background: var(--color-surface-brand-subtle); color: var(--color-text-primary); font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); } .codigo-inscripcion strong { font-weight: var(--font-weight-semibold); letter-spacing: 0.04em; }
   .exito .lectura { margin: 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
   /* Teléfonos: espacios más ajustados para ver el resumen y el botón de WhatsApp con poco scroll. */
-  @media (max-width: 479px) { .exito { gap: var(--space-12); } .exito :global(.fila) { padding-block: var(--space-8); } }
+  @media (max-width: 479px) {
+    .exito { gap: var(--space-12); padding-block-start: 0; }
+    .exito :global(.fila) { padding-block: var(--space-8); }
+    /* Todo sube un poco (el sello trae aire transparente arriba) y los pasos respiran: más margen antes y después. */
+    .exito-cab { margin-block-start: calc(var(--space-16) * -1); }
+    .exito > :global(.pasos) { margin-block: var(--space-12); }
+  }
   @media (min-width: 768px) { .exito :global(.sello-exito) { inline-size: 5.5rem; } .exito .lectura { font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); } }
 
 
@@ -227,6 +238,7 @@ const tipo = abre ? "convocatoria" : "aviso";
     .texto-boton { display: none; }
   .cancelar { flex: 1 1 100%; min-block-size: var(--touch-min); border: 0; background: none; font: inherit; font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-link); cursor: pointer; }
   .cancelar[hidden] { display: none; }
+  .nota-otra { margin: var(--space-8) 0 0; justify-self: center; max-inline-size: 28rem; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); text-align: center; text-wrap: balance; }
   .borrar { justify-self: center; min-block-size: var(--touch-min); padding-inline: var(--space-12); border: 0; background: none; font: inherit; font-size: var(--font-size-label-small); color: var(--color-text-secondary); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
   @keyframes brotar { from { opacity: 0; transform: scale(0.6); } }
 

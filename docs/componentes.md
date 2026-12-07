@@ -33,7 +33,7 @@ Píldora (`--radius-boton` = `--radius-full`), texto con verbo, peso medio. Al p
 | Tipo | Estilo | Ejemplo |
 |---|---|---|
 | Acción | icono 16 + texto de enlace (petrol-700), peso medio, sin subrayado, área 44 px | "Corregir mis datos", "Corregir" |
-| Borrar | tenue, sin icono, **subrayado** | "Borrar e inscribir a otra persona" |
+| Borrar | tenue, sin icono, **subrayado** | "Inscribir a otra persona" (con la nota "Tu inscripción sigue guardada…" encima) |
 | Dentro de un párrafo | color de enlace y peso medio | "Google Maps o Waze" |
 
 ## Etiquetas y datos (tarjeta del curso y resumen)

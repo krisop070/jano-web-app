@@ -54,6 +54,19 @@ const destino = externo ? { target: "_blank", rel: "noopener" } : {};
   /* Presión: confirma el toque. Deshabilitado no reacciona. */
   .boton:not(:disabled):active { transform: scale(0.97); }
   .boton:disabled { cursor: progress; opacity: var(--opacity-muted); }
+  /* Enviando: el botón conserva su color (no se apaga) y suma un anillo que gira junto al texto. */
+  .boton[data-cargando]:disabled { opacity: 1; }
+  .boton[data-cargando]::before {
+    content: ""; flex: none; inline-size: 1.125em; block-size: 1.125em; box-sizing: border-box; border-radius: 50%;
+    border: 2px solid color-mix(in srgb, currentColor 28%, transparent); border-block-start-color: currentColor;
+    animation: boton-gira 0.8s linear infinite;
+  }
+  @keyframes boton-gira { to { transform: rotate(360deg); } }
+  /* Sin movimiento: el anillo queda quieto y late suavemente. */
+  @media (prefers-reduced-motion: reduce) {
+    .boton[data-cargando]::before { animation: boton-late 1.6s ease-in-out infinite; }
+    @keyframes boton-late { 50% { opacity: 0.35; } }
+  }
   .boton-grande { min-height: 56px; padding-inline: var(--space-32); }
   .boton-bloque { width: 100%; }
 
