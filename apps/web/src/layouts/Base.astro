@@ -23,7 +23,11 @@ interface Props {
   imagen?: string; // Imagen para compartir (ruta dentro de public/)
 }
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const { title, description = "Escuela de Filosofía Jano Espacio Cultural", noindex = false, datos, imagen = "og-jano.png" } = Astro.props;
+const { title: titulo, description = "Escuela de Filosofía Jano Espacio Cultural", noindex: sinIndexarPagina = false, datos, imagen = "og-jano.png" } = Astro.props;
+// Versión de pruebas (dev.espaciojano.com): se compila con PUBLIC_DEV=1. No se indexa y se marca en la pestaña.
+const dev = import.meta.env.PUBLIC_DEV === "1";
+const noindex = sinIndexarPagina || dev;
+const title = dev ? `[DEV] ${titulo}` : titulo;
 // Dirección absoluta: sale de `site` y `base` en astro.config.mjs.
 const sitio = new URL(base, Astro.site).href;
 const canonica = new URL(Astro.url.pathname, Astro.site).href;

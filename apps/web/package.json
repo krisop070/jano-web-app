@@ -7,7 +7,10 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "build:dev": "PUBLIC_SITE_URL=https://dev.espaciojano.com PUBLIC_DEV=1 PUBLIC_FORM_ENDPOINT= astro build --outDir dist-dev",
+    "deploy": "astro build && npx --yes wrangler@4 deploy",
+    "deploy:dev": "pnpm build:dev && npx --yes wrangler@4 deploy -c wrangler.dev.jsonc"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",
