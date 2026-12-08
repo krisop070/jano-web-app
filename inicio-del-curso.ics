@@ -4,13 +4,13 @@ PRODID:-//Jano Espacio Cultural//Inicio del curso//ES
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
-UID:inicio-2027-01-04@jano-espacio-cultural
-DTSTAMP:20261207T231140Z
-DTSTART:20270105T003000Z
-DTEND:20270105T020000Z
+UID:inicio-2027-01-26@jano-espacio-cultural
+DTSTAMP:20261208T204935Z
+DTSTART:20270127T003000Z
+DTEND:20270127T020000Z
 SUMMARY:Inicio del Curso de Filosofía Práctica · Jano
 LOCATION:Managua\, Los Robles\, del MIFIC 1c al sur\, costado derecho. Contiguo a la clínica Vida Saludable\, Casa 25.
-DESCRIPTION:Primera clase del grupo de los lunes. Te escribimos por WhatsApp para confirmar tu cupo.
+DESCRIPTION:Primera clase del grupo de los martes. Te escribimos por WhatsApp para confirmar tu cupo.
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Mañana empieza el curso en Jano
