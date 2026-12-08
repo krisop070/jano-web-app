@@ -63,10 +63,10 @@ const json = datos ? JSON.stringify(datos(description, imagenUrl, sitio)).replac
     <ClientRouter fallback="none" />
     <!-- Activa el revelado al hacer scroll solo si hay JavaScript, antes de pintar: sin parpadeo. -->
     <script is:inline>document.documentElement.classList.add("js-revelar");</script>
-    <!-- Modo navideño recordado: se aplica antes de pintar y tras cada cambio de página. -->
+    <!-- Modo navideño: activo por defecto; solo se apaga si la persona lo apagó (se recuerda). se aplica antes de pintar y tras cada cambio de página. -->
     <script is:inline>
       (function () {
-        function aplicar() { try { document.documentElement.toggleAttribute("data-navidad", localStorage.getItem("jano:navidad") === "1"); } catch (e) {} }
+        function aplicar() { var activo = true; try { activo = localStorage.getItem("jano:navidad") !== "0"; } catch (e) {} document.documentElement.toggleAttribute("data-navidad", activo); }
         aplicar();
         document.addEventListener("astro:after-swap", aplicar);
       })();
