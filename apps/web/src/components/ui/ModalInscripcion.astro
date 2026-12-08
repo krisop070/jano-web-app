@@ -25,7 +25,7 @@ const abre = horarioConvocatoria();
 // Con despliegue en subruta (GitHub Pages) los enlaces absolutos llevan el prefijo base.
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const inicioTexto = abre ? `${abre.dia} ${convocatoria.fecha}` : "";
-// Solo se inscribe al grupo convocado (lunes). Sin convocatoria abierta, la persona deja sus datos para que le avisen.
+// Solo se inscribe al grupo convocado (martes). Sin convocatoria abierta, la persona deja sus datos para que le avisen.
 const horario = abre ? etiquetaHorario(abre) : "Por confirmar";
 const tipo = abre ? "convocatoria" : "aviso";
 ---

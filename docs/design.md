@@ -123,10 +123,10 @@ alt descriptivo en fotos · formularios con etiqueta visible y errores en texto 
 Cercana, clara, cálida y honesta: como alguien del equipo que te recibe en la puerta.
 1. **Voseo:** "Escribinos", "¿Tenés dudas?", "Sumate cuando quieras".
 2. **Frases cortas:** una idea por oración.
-3. **Datos con formato fijo:** `Lunes · 6:30 – 8:00 p. m. · C$850 al mes`.
+3. **Datos con formato fijo:** `Martes · 6:30 – 8:00 p. m. · C$850 al mes`.
 4. **Botones con verbo:** "Quiero inscribirme", "Escribir por WhatsApp". Nunca "Enviar" ni "Clic aquí".
 5. **Sin barreras:** repetir que no se necesita saber filosofía.
-6. **Opcional es opcional:** clubes, charlas y voluntariado siempre "si querés".
+6. **Opcional es opcional:** clubes y charlas siempre "si querés".
 
 Tono por momento: descubrir (inspirador y cotidiano) · evaluar (directo y concreto) · decidir (tranquilizador) · confirmar (agradecido, con próximo paso) · error (calmo, sin culpas).
 Solo prometer lo que Jano cumple hoy.

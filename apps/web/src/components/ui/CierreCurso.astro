@@ -1,0 +1,74 @@
+---
+// Cierre del curso: invitación con la lámina del libro, la fecha de apertura y una acción.
+// La acción (botón) llega por el slot: en la página principal lleva a los horarios y en "Sobre Jano", al curso.
+import { Image } from "astro:assets";
+import Recorte from "./Recorte.astro";
+import BannerApertura from "./BannerApertura.astro";
+import libro from "../../assets/fondos/libro-recorte.webp";
+import { elCurso } from "../../content/curso";
+
+// Por defecto muestra el cierre del curso; otra página puede cambiar el título y el detalle (y quitar el banner de fecha si el detalle ya la dice).
+// `variante="institucional"` (Sobre Jano): bloque petróleo suave, sin ilustraciones, texto a la izquierda.
+interface Props { titulo?: string; detalle?: string; banner?: boolean; variante?: "calido" | "institucional" }
+const { titulo = elCurso.cierre.titulo, detalle = elCurso.cierre.detalle, banner = true, variante = "calido" } = Astro.props;
+const institucional = variante === "institucional";
+---
+<div class:list={["cierre", { institucional }]} data-revelar>
+  <!-- Fondo: plantas en las esquinas (decorativo). La lámina va sin marco. -->
+  {!institucional && <span class="fondo-cierre" aria-hidden="true">
+    <span class="mata baja"><Recorte pieza="pipal" ancho={480} sizes="11rem" /></span>
+  </span>}
+  {!institucional && <Image class="lamina-cierre" src={libro} alt="" widths={[360, 540, 720]} sizes="(min-width: 768px) 15rem, 70vw" loading="lazy" decoding="async" />}
+  <div class="cierre-texto">
+    {banner && <BannerApertura />}
+    <p class="cierre-frase">{titulo}</p>
+    {detalle && <p class="cierre-detalle">{detalle}</p>}
+  </div>
+  <div class="cierre-acciones"><slot /></div>
+</div>
+
+<style>
+  /* Cierre: invitación sobre el mismo papel claro de la ficha del curso, con la lámina del libro de la suite. */
+  .cierre {
+    position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: center; gap: var(--space-16);
+    inline-size: 100%; padding: var(--space-48) var(--space-24); text-align: center;
+    border-radius: var(--radius-xl);
+    background: var(--fondo-tarjeta); /* el mismo papel de la ficha del curso */
+    box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-card);
+  }
+  .fondo-cierre { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .mata { position: absolute; display: block; opacity: .5; }
+  .mata :global(img) { display: block; inline-size: 100%; block-size: auto; }
+  .mata.baja { inline-size: 8rem; inset-block-end: calc(var(--space-40) * -1); inset-inline-end: calc(var(--space-24) * -1); rotate: -22deg; scale: -1 1; }
+  /* Lámina del libro (suite) sin su papel: va directo sobre el fondo, sin marco. */
+  .cierre :global(.lamina-cierre) { display: block; inline-size: min(100%, 8rem); block-size: auto; opacity: .85; }
+  .cierre-texto { display: grid; justify-items: center; gap: var(--space-8); }
+  .cierre-frase {
+    max-inline-size: 22ch; margin: 0; text-wrap: balance; font-family: var(--font-family-heading); color: var(--color-petrol-800);
+    font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3);
+  }
+  .cierre-detalle { max-inline-size: 32ch; margin: 0; text-wrap: balance; font-family: var(--font-family-reading); font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); color: var(--color-text-secondary); }
+  .cierre-acciones { display: grid; justify-items: center; }
+  /* Tres columnas solo con ancho suficiente; antes, todo apilado y centrado. */
+  @media (min-width: 1024px) {
+    .cierre { grid-template-columns: auto auto auto; justify-content: center; column-gap: var(--space-48); padding: var(--space-32) var(--space-48); }
+    .cierre :global(.lamina-cierre) { grid-column: 1; justify-self: start; inline-size: 11rem; }
+    .cierre-texto { grid-column: 2; }
+    .cierre-acciones { grid-column: 3; justify-self: start; }
+    .cierre-acciones :global(.boton) { white-space: nowrap; }
+  }
+
+
+  /* ── Institucional (Sobre Jano): bloque petróleo suave con una sola acción, sin ilustraciones. ── */
+  .cierre.institucional { grid-template-columns: minmax(0, 1fr); justify-items: stretch; gap: var(--space-24); padding: var(--space-24) var(--space-20); text-align: start; background: var(--color-petrol-50); box-shadow: none; }
+  .institucional .cierre-texto { grid-column: auto; justify-items: start; gap: var(--space-8); }
+  .institucional .cierre-frase { max-inline-size: none; font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); }
+  .institucional .cierre-detalle { max-inline-size: none; text-wrap: pretty; color: var(--color-text-primary); }
+  .institucional .cierre-acciones { grid-column: auto; justify-self: stretch; justify-items: stretch; }
+  /* En móvil el botón ocupa el ancho del bloque (la regla general lo angosta y centra). */
+  :global(html main .documento .cierre.institucional .cierre-acciones .boton.boton-grande.boton) { box-sizing: border-box; inline-size: 100% !important; margin: 0 !important; justify-content: center; }
+  @media (min-width: 768px) {
+    .cierre.institucional { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-40); padding: var(--space-32); }
+    .institucional .cierre-acciones { min-inline-size: 16rem; }
+  }
+</style>

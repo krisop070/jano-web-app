@@ -18,16 +18,17 @@ export const escuela = {
   direccionCorta: "Los Robles, Managua · Del MIFIC 1c al sur, costado derecho. Contiguo a la clínica Vida Saludable, Casa 25.",
   // La sede, separada en título y señas para que se lea de un vistazo (ficha del curso).
   sede: { titulo: "Sede Managua - Los Robles", senas: "Del MIFIC 1c al sur, costado derecho. Contiguo a la clínica Vida Saludable, Casa 25." },
-  atencion: "Lunes a viernes · 2:00 p. m. – 7:00 p. m. · Sábados · 8:00 a. m. – 12:00 m.",
+  atencion: "Lunes a viernes · 2:00 p. m. – 7:00 p. m. · Sábados · 9:00 a. m. – 12:00 m. y 2:00 p. m. – 6:00 p. m.",
   // El mismo horario de atención, separado por franja (pie de página).
   atencionDetalle: [
     { dias: "Lunes a viernes", horas: "2:00 p. m. – 7:00 p. m." },
-    { dias: "Sábados", horas: "8:00 a. m. – 12:00 m." },
+    { dias: "Sábados", horas: "9:00 a. m. – 12:00 m. · 2:00 p. m. – 6:00 p. m." },
   ],
   // El mismo horario de atención para Google (datos estructurados). Mantenerlo igual que `atencionDetalle`.
   atencionSemanal: [
     { dias: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], abre: "14:00", cierra: "19:00" },
-    { dias: ["Saturday"], abre: "08:00", cierra: "12:00" },
+    { dias: ["Saturday"], abre: "09:00", cierra: "12:00" },
+    { dias: ["Saturday"], abre: "14:00", cierra: "18:00" },
   ],
   // Coordenadas del pin de la sede (las mismas que usa el enlace de Waze).
   coordenadas: { lat: 12.1251604, lng: -86.2636965 },
@@ -51,21 +52,11 @@ export const curso = {
   duracion: "8 meses",
   modalidad: "Presencial",
   sede: "Los Robles, Managua",
-  proximoInicio: "Lunes 2 de febrero",
+  proximoInicio: "Martes 26 de enero",
   // Precios en córdobas y dólares. Con los dos `usd` cargados aparece el selector C$ | USD; vacío = no se muestra.
   matricula: { cs: "C$ 370", usd: "US$ 10" },
   personas: 2480, // Personas que han pasado por el curso (prueba social).
   mensualidad: { cs: "C$ 850", usd: "US$ 23" },
-};
-
-// Estado de apertura de cada horario: depende de los grupos que se abren en cada ciclo.
-// Cambiar aquí cuando se confirme un grupo nuevo.
-export type EstadoApertura = "abierto" | "proximo" | "por-confirmar";
-
-export const estadosApertura: Record<EstadoApertura, string> = {
-  abierto: "Inscripciones abiertas",
-  proximo: "Próxima apertura",
-  "por-confirmar": "Por confirmar",
 };
 
 export interface Horario {
@@ -73,15 +64,14 @@ export interface Horario {
   dia: string;
   hora: string;
   franja: string; // Momento del día, para escanear rápido.
-  estado: EstadoApertura;
   nota?: string; // Etiqueta destacada opcional.
 }
 
 // Cada día es un grupo distinto: se elige uno.
 export const horarios: Horario[] = [
-  { id: "lunes", dia: "Lunes", hora: "6:30 p. m. – 8:00 p. m.", franja: "Después del trabajo", estado: "por-confirmar" },
-  { id: "jueves", dia: "Jueves", hora: "6:30 p. m. – 8:00 p. m.", franja: "Después del trabajo", estado: "por-confirmar" },
-  { id: "sabado", dia: "Sábados", hora: "2:00 p. m. – 4:00 p. m.", franja: "Fin de semana", estado: "por-confirmar", nota: "Ideal si trabajás entre semana" },
+  { id: "martes", dia: "Martes", hora: "6:30 p. m. – 8:00 p. m.", franja: "Después del trabajo" },
+  { id: "jueves", dia: "Jueves", hora: "6:30 p. m. – 8:00 p. m.", franja: "Después del trabajo" },
+  { id: "sabado", dia: "Sábados", hora: "2:00 p. m. – 4:00 p. m.", franja: "Fin de semana", nota: "Ideal si trabajás entre semana" },
 ];
 
 // ── Convocatoria ──
@@ -89,11 +79,11 @@ export const horarios: Horario[] = [
 // Para un período sin convocatoria, poné `abierta: false`: todo el sitio pasa a "Quiero que me avisen".
 export const convocatoria = {
   abierta: true,
-  horario: "lunes",        // id del horario que abre (ver `horarios`)
+  horario: "martes",       // id del horario que abre (ver `horarios`)
   mes: "enero",
   // Inicio para el calendario (.ics): fecha y horas locales de Managua (UTC-6, sin horario de verano).
-  inicio: { fecha: "2027-01-04", desde: "18:30", hasta: "20:00" },
-  fecha: "4 de enero de 2027", // Primer lunes de enero de 2027: fecha de apertura que se muestra en la ficha.
+  inicio: { fecha: "2027-01-26", desde: "18:30", hasta: "20:00" },
+  fecha: "26 de enero de 2027", // Martes 26 de enero de 2027: fecha de apertura que se muestra en la ficha.
   // Cupos del grupo que abre. Dejalo en null hasta que Jano confirme el número:
   // sin número confirmado el sitio no muestra urgencia (ni "cupos" ni el punto que late).
   cupos: null as number | null,
@@ -111,7 +101,7 @@ export const textoConvocatoria = () => {
   return h ? `Próxima apertura · ${convocatoria.fecha}` : "Próxima convocatoria: a confirmar";
 };
 export const textoPersonas = () => `+${curso.personas.toLocaleString("en-US")} estudiantes lo han tomado`;
-// Fecha de inicio que se muestra en el resumen del modal: "4 de enero de 2027" (sin repetir el día del grupo).
+// Fecha de inicio que se muestra en el resumen del modal: "26 de enero de 2027" (sin repetir el día del grupo).
 export const textoInicio = () => (horarioConvocatoria() ? convocatoria.fecha : "A confirmar");
 
 // Enlace que abre Google Calendar con la primera clase ya rellenada (Android y computadoras; Apple usa el .ics).
@@ -138,7 +128,7 @@ export const incluye = [
   "Acceso a clubes y charlas",
 ];
 
-// Sección "El curso": tres bloques (creemos · el curso · además del curso).
+// Sección "El curso": creemos y el curso. Los beneficios para estudiantes (`ademas`) van en su propia sección, tras el certificado.
 export const creemos = {
   antetitulo: "En Jano creemos",
   titulo: "La filosofía no es solo para académicos.",
@@ -172,22 +162,22 @@ export const elCurso = {
   momentos: [
     { lineas: ["No necesitás experiencia ni formación previa: empezás desde cero."], rotulo: "Sin requisitos", deco: "hoja", boceto: "escritorio", formato: "horizontal",
       imagen: fotoPatio, alt: "Una charla de noche en el patio de Jano: el público sentado bajo las luces escucha al expositor." },
-    { lineas: ["Después del trabajo o de un día pesado: un lugar para bajar el ritmo y reconectar con vos."], rotulo: "Te relajás", deco: "aire", boceto: "pausa", formato: "vertical",
+    { lineas: ["Después del trabajo o de un día pesado: un lugar para bajar el ritmo y reconectar con vos."], rotulo: "Una pausa", deco: "aire", boceto: "pausa", formato: "vertical",
       imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante su público." },
-    { lineas: ["Mientras empieza la clase: conversás con quienes están, con un café o algo de la cafetería."], rotulo: "Cuando llegás", deco: "taza", boceto: "cafe", formato: "horizontal",
+    { lineas: ["Llegás y te ponés a gusto: conversás con quienes están, con café o algo de la cafetería."], rotulo: "Antes de la clase", deco: "taza", boceto: "cafe", formato: "horizontal",
       imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante su público." },
     { lineas: ["Clases presenciales : Te vas con ideas nuevas y algo concreto que te sirve en tu semana."], rotulo: "Un espacio físico", deco: "idea", boceto: "ronda", formato: "vertical",
       imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante su público." },
-    { lineas: ["Compartí ideas, intereses y experiencias", "Conocerás personas afines a temas relacionados con la filosofía, cultura y voluntariado."], rotulo: "Gente con quien conectar", deco: "gente", boceto: "sede", formato: "horizontal",
+    { lineas: ["Compartí ideas, intereses y experiencias", "Conocerás personas afines a temas relacionados con la filosofía y la cultura."], rotulo: "Gente con quien conectar", deco: "gente", boceto: "sede", formato: "horizontal",
       imagen: fotoAbrazo, alt: "Dos personas se abrazan sonriendo durante un encuentro en Jano." },
   ] as Momento[],
   cierre: { titulo: "Una vez por semana, en Los Robles, Managua.", detalle: "Con material de apoyo en cada módulo." },
 };
 
 export const ademas = {
-  antetitulo: "Vida en comunidad",
+  antetitulo: "Beneficios para estudiantes",
   titulo: "Súmate a los clubes y charlas",
-  texto: "Podés participar cuando quieras en charlas y clubes de lectura, ajedrez, astronomía e historia. Muy pronto, también yoga.",
+  texto: "Como estudiante, podés participar cuando quieras en charlas y clubes de lectura, ajedrez, astronomía e historia.",
   // Al pasar el cursor (o tocar) cada cuadro se abre y muestra un texto corto a su lado.
   actividades: [
     { tipo: "charlas", titulo: "Charlas", texto: "Encuentros abiertos para pensar juntos.",
@@ -204,9 +194,7 @@ export const ademas = {
       detalle: "Miramos el cielo juntos y conversamos sobre las preguntas que despierta. No hace falta saber de astronomía." },
     { tipo: "historia", titulo: "Club de historia", texto: "Entender el presente mirando atrás.",
       detalle: "Recorremos épocas y culturas para entender de dónde vienen nuestras ideas y cómo llegamos hasta hoy." },
-    { tipo: "yoga", titulo: "Club de yoga", texto: "Cuerpo y mente, en calma.", proximamente: true,
-      detalle: "Muy pronto: prácticas suaves de respiración y movimiento para acompañar la reflexión. Si te interesa, escribinos y te avisamos." },
-  ] as { tipo: "charlas" | "lectura" | "ajedrez" | "astronomia" | "historia" | "yoga"; titulo: string; texto: string; detalle: string; imagen?: ImageMetadata; alt?: string; proximamente?: boolean }[],
+  ] as { tipo: "charlas" | "lectura" | "ajedrez" | "astronomia" | "historia"; titulo: string; texto: string; detalle: string; imagen?: ImageMetadata; alt?: string; proximamente?: boolean }[],
   nota: "Todo es opcional: vos decidís cuánto querés involucrarte.",
 };
 
@@ -263,12 +251,12 @@ export const formulario = {
   endpoint: import.meta.env.PUBLIC_FORM_ENDPOINT ?? "",
 };
 
-// Temario del curso: tres etapas, 17 temas numerados de corrido (según el afiche de la escuela).
+// Temario del curso: tres etapas, 18 temas numerados de corrido (según el afiche de la escuela).
 export const temario = [
   { antes: "Para conocerse", destacado: "a sí mismo", tono: "petroleo", lamina: "lector",
     temas: ["Filosofía natural", "El hombre y el cosmos", "La sabiduría de la India", "El Tíbet y la vida interior", "Filosofía budista", "Confucio"] },
   { antes: "Para iniciar", destacado: "el cambio", tono: "terracota", lamina: "columna",
-    temas: ["El reto de vivir en sociedad", "Platón y el mito de la caverna", "Aristóteles y la felicidad", "Los estoicos y la fortaleza interior", "Plotino y el trabajo interior", "Egipto y lo sagrado"] },
+    temas: ["El reto de vivir en sociedad", "Platón y el mito de la caverna", "Aristóteles y la felicidad", "Plotino y el trabajo interior", "La importancia de la educación", "Egipto y lo sagrado", "Roma y los estoicos"] },
   { antes: "Para construir", destacado: "el futuro", tono: "ambar", lamina: "pergamino",
     temas: ["Filosofía de la historia", "La importancia de la transmisión", "Historia y mitología", "Ciclos y ritmos naturales", "Libertad y destino"] },
 ] as const;

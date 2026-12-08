@@ -104,7 +104,7 @@ import AccionInscripcion from "../ui/AccionInscripcion.astro";
   .cuerpo { display: grid; gap: var(--space-4); padding-block-start: var(--space-4); }
   .numero { margin: 0; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium); letter-spacing: var(--tracking-etiqueta); text-transform: uppercase; color: var(--color-text-brand); }
   h3 { margin: 0; font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); }
-  .lectura { margin: 0; max-inline-size: 34ch; }
+  .lectura { margin: 0; max-inline-size: 34ch; text-wrap: balance; }
 
   /* Con JS los pasos esperan al hilo: tenues hasta que se encienden. */
   :global(.js-revelar) .paso .cuerpo { opacity: .45; transition: opacity var(--duration-slow) var(--easing-gentle); }
@@ -118,6 +118,9 @@ import AccionInscripcion from "../ui/AccionInscripcion.astro";
 
   /* Móvil: los botones ocupan todo el ancho. */
   @media (max-width: 767px) {
+    /* El encabezado ya trae su margen de 48px y el contenedor suma otros 48px de separación: en móvil se dejan 32px en total. */
+    .container { gap: var(--space-32); }
+    .container > :global(.encabezado) { margin-block-end: 0; }
     }
 
   /* Escritorio: el hilo baja por el centro y los pasos se alternan a cada lado. */

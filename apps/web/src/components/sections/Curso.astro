@@ -20,11 +20,7 @@ import Idea from "../ui/Idea.astro";
 import Gente from "../ui/Gente.astro";
 import Taza from "../ui/Taza.astro";
 import Button from "../ui/Button.astro";
-import BannerApertura from "../ui/BannerApertura.astro";
-import libro from "../../assets/fondos/libro-recorte.webp";
-import Recorte from "../ui/Recorte.astro";
-import Actividades from "./Actividades.astro";
-import Icon from "../ui/Icon.astro";
+import CierreCurso from "../ui/CierreCurso.astro";
 import { elCurso, horarioConvocatoria } from "../../content/curso";
 const abre = horarioConvocatoria();
 
@@ -82,29 +78,15 @@ function partir(lineas: string[]) {
         </div>
       ))}
       <!-- Cierre práctico: la decisión, justo después de la historia -->
-      <div class="cierre" data-revelar>
-        <!-- Fondo: plantas en las esquinas (decorativo). La lámina va sin marco. -->
-        <span class="fondo-cierre" aria-hidden="true">
-          <span class="mata alta"><Recorte pieza="olivo" ancho={640} sizes="18rem" /></span>
-          <span class="mata esquina"><Recorte pieza="bambu" ancho={560} sizes="14rem" /></span>
-          <span class="mata baja"><Recorte pieza="pipal" ancho={480} sizes="11rem" /></span>
-        </span>
-        <Image class="lamina-cierre" src={libro} alt="" widths={[360, 540, 720]} sizes="(min-width: 768px) 15rem, 70vw" loading="lazy" decoding="async" />
-        <div class="cierre-texto">
-          <BannerApertura />
-          <p class="cierre-frase">{elCurso.cierre.titulo}</p>
-          <p class="cierre-detalle">{elCurso.cierre.detalle}</p>
-        </div>
-        <div class="cierre-acciones">
+      <div class="cierre-envoltorio">
+        <CierreCurso>
           {abre
-            ? <Button href="#horarios" tamano="grande">Ver horarios y precio <Icon nombre="arrow-right" tamano="md" /></Button>
+            ? <Button href="#horarios" tamano="grande" data-inscribir="General">Quiero inscribirme</Button>
             : <Button href="#horarios" tamano="grande" data-inscribir="General">Quiero que me avisen</Button>}
-        </div>
+        </CierreCurso>
       </div>
     </div>
 
-    <!-- Bloque 3: Además del curso (sala con cuadros y escritorio) -->
-    <Actividades />
   </div>
 </section>
 
@@ -287,44 +269,10 @@ function partir(lineas: string[]) {
   .resto {
     font-family: var(--font-family-reading); font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); color: var(--color-text-secondary);
   }
-  /* Cierre: invitación sobre el mismo papel claro de la ficha del curso, con la lámina del libro de la suite. */
-  .cierre {
-    position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: center; gap: var(--space-16);
-    inline-size: 100%; padding: var(--space-48) var(--space-24); text-align: center;
-    border-radius: var(--radius-xl);
-    background: var(--fondo-tarjeta); /* el mismo papel de la ficha del curso */
-    box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-card);
-  }
-  .fondo-cierre { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-  .mata { position: absolute; display: block; opacity: .5; }
-  .mata :global(img) { display: block; inline-size: 100%; block-size: auto; }
-  .mata.alta { inline-size: 11rem; inset-block-start: calc(var(--space-48) * -1); inset-inline-end: calc(var(--space-32) * -1); rotate: 200deg; }
-  .mata.esquina { inline-size: 9rem; inset-block-end: calc(var(--space-40) * -1); inset-inline-end: calc(var(--space-24) * -1); rotate: -18deg; }
-  .mata.baja { inline-size: 8rem; inset-block-end: calc(var(--space-40) * -1); inset-inline-start: calc(var(--space-24) * -1); rotate: 22deg; }
-  /* Lámina del libro (suite) sin su papel: va directo sobre el fondo, sin marco. */
-  .cierre :global(.lamina-cierre) { display: block; inline-size: min(100%, 8rem); block-size: auto; }
-  .cierre-texto { display: grid; justify-items: center; gap: var(--space-8); }
-  .cierre-frase {
-    max-inline-size: 22ch; margin: 0; text-wrap: balance; font-family: var(--font-family-heading); color: var(--color-petrol-800);
-    font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3);
-  }
-  .cierre-detalle { max-inline-size: 32ch; margin: 0; text-wrap: balance; font-family: var(--font-family-reading); font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); color: var(--color-text-secondary); }
-  .cierre-acciones { display: grid; justify-items: center; }
 
-  /* Tres columnas solo con ancho suficiente; antes, todo apilado y centrado. */
-  @media (min-width: 1024px) {
-    .mata.alta { inline-size: 14rem; }
-    .cierre { grid-template-columns: minmax(12rem, 1fr) auto minmax(max-content, 1fr); padding: var(--space-32) var(--space-48); }
-    .cierre :global(.lamina-cierre) { grid-column: 1; justify-self: start; inline-size: 15rem; }
-    .cierre-texto { grid-column: 2; }
-    .cierre-acciones { grid-column: 3; justify-self: end; }
-    .cierre-acciones :global(.boton) { white-space: nowrap; }
-  }
-
-  /* El mismo aire visible arriba (desde la última frase) y abajo (hasta "Vida en comunidad"): 64px, 80px en pantallas grandes. */
-  @media (max-width: 767px) { .cierre { margin-block: var(--space-24) calc(var(--space-16) * -1); } }
-  @media (min-width: 768px) and (max-width: 1023px) { .cierre { margin-block-end: calc(var(--space-16) * -1); } }
-  @media (min-width: 1024px) { .cierre { margin-block: var(--space-40) calc(var(--space-64) * -1); } }
+  /* Aire alrededor del cierre: 24px arriba en móvil, 40px en pantallas grandes. */
+  .cierre-envoltorio { margin-block-start: var(--space-24); }
+  @media (min-width: 1024px) { .cierre-envoltorio { margin-block-start: var(--space-40); } }
 
   /* Móvil: como un álbum. Fotos que se pisan y cada frase debajo de su foto, con la planta asomando a la derecha. */
   @media (max-width: 767px) {

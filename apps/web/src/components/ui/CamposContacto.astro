@@ -33,7 +33,7 @@ const { prefijo } = Astro.props;
     background: var(--color-surface-card); border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-input);
     transition: background-color var(--duration-fast) var(--easing-standard), border-color var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard);
   }
-  input::placeholder { color: var(--color-text-muted); opacity: .75; }
+  input::placeholder { color: var(--color-text-secondary); opacity: 1; }
   input[type="text"]:hover, input[type="tel"]:hover { border-color: var(--color-border-default); }
   input[type="text"]:focus-visible, input[type="tel"]:focus-visible { outline: none; background: var(--color-surface-card); border-color: var(--color-border-brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-border-brand) 12%, transparent); }
   input[aria-invalid="true"] { border-color: color-mix(in srgb, var(--color-border-error) 55%, transparent); }

@@ -104,7 +104,7 @@ const tieneUsd = Boolean(curso.matricula.usd && curso.mensualidad.usd);
   /* Interruptor de moneda en la esquina superior derecha de la tarjeta. */
   .inversion-ficha > .moneda { position: absolute; z-index: 2; } /* por encima del texto, para recibir el toque */
   .moneda { position: absolute; inset-block-start: var(--space-12); inset-inline-end: var(--space-12); display: inline-flex; padding: var(--space-2); border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-petrol-700) 6%, transparent); }
-  .moneda button { position: relative; padding: var(--space-2) var(--space-8); border: 0; border-radius: var(--radius-full); background: none; font: inherit; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); cursor: pointer; }
+  .moneda button { position: relative; padding: var(--space-2) var(--space-8); border: 0; border-radius: var(--radius-full); background: none; font: inherit; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium); color: var(--color-text-primary); cursor: pointer; }
   .moneda button::after { content: ""; position: absolute; inset: calc(var(--space-12) * -1) calc(var(--space-2) * -1); } /* área táctil de 44px */
   .moneda button[aria-pressed="true"] { background: var(--color-action-primary); color: var(--color-text-inverse); box-shadow: var(--shadow-subtle); }
   /* Movimiento suave: la píldora se desliza a la moneda elegida y las cifras entran con un fundido. */

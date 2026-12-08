@@ -29,7 +29,7 @@
 }
 .modal .telefono input[type="tel"], #horarios .formulario .telefono input[type="tel"] { background: transparent !important; border: 0 !important; box-shadow: none !important; }
 .modal .prefijo, #horarios .formulario .prefijo { background: transparent !important; border-inline-end-color: var(--color-neutral-200) !important; }
-.modal input::placeholder, #horarios .formulario input::placeholder { color: var(--color-neutral-400); opacity: 1; }
+.modal input::placeholder, #horarios .formulario input::placeholder { color: var(--color-text-secondary); opacity: 1; }
 /* El campo del certificado está sobre fondo oscuro: conserva sus colores, solo toma la forma. */
 #certificado input[type="text"] { background: color-mix(in srgb, var(--color-text-inverse) 8%, transparent) !important; border-color: color-mix(in srgb, var(--color-sand-300) 45%, transparent) !important; }
 

@@ -10,7 +10,7 @@ En Figma: UI kit › Styles & Foundations › **Ilustración aguada** (nodo `132
 | Lámina | Idea | Dónde se usa | Componente |
 |---|---|---|---|
 | `taza` | Café antes de clase | Polaroid "Cuando llegás" | `ui/Taza.astro` |
-| `aire` | Bajar el ritmo | Polaroid "Te relajás" (flota apenas) | `ui/Aire.astro` |
+| `aire` | Bajar el ritmo | Polaroid "Una pausa en tu semana" (flota apenas) | `ui/Aire.astro` |
 | `idea` | Una idea que crece (bombilla con brote) | Polaroid "Tu clase" | `ui/Idea.astro` |
 | `gente` | Conversación y lazos | Polaroid "Gente con quien conectar" | `ui/Gente.astro` |
 | `espejo` | Conocerse (petróleo) | Qué se estudia (sello de 5rem), tema 1 | `sections/Clase.astro` |

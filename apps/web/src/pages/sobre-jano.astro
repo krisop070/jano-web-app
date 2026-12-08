@@ -6,9 +6,11 @@ import Header from "../components/sections/Header.astro";
 import Icon from "../components/ui/Icon.astro";
 import Footer from "../components/sections/Footer.astro";
 import Button from "../components/ui/Button.astro";
+import CierreCurso from "../components/ui/CierreCurso.astro";
 import ModalInscripcion from "../components/ui/ModalInscripcion.astro";
 import { Image } from "astro:assets";
 import logo from "../assets/logo-jano.png";
+import bifronte from "../assets/jano-bifronte.png";
 import { escuela, preguntas, convocatoria, horarioConvocatoria } from "../content/curso";
 
 const abre = horarioConvocatoria();
@@ -16,11 +18,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
 // Misma respuesta que en las preguntas frecuentes: se edita en un solo lugar.
 const instructores = preguntas.find((p) => p.pregunta.includes("instructores"))?.respuesta;
-const principios = [
-  { titulo: "Para la vida", texto: "Lo que estudiás se prueba en tu trabajo, tu casa y tus decisiones." },
-  { titulo: "Abierta a las culturas", texto: "Aprendemos de distintas tradiciones, sin pedirte que adoptes ninguna." },
-  { titulo: "En comunidad", texto: "Se piensa mejor con otros: charlas, clubes y voluntariado." },
-];
 ---
 <Base title={`Sobre ${escuela.nombre}`} description="Conocé la escuela de filosofía Jano – Espacio Cultural en Los Robles, Managua." noindex>
   <div class="lienzo sobre">
@@ -44,7 +41,16 @@ const principios = [
 
         <section aria-labelledby="nombre">
           <h2 id="nombre">Por qué Jano</h2>
-          <p>Jano es el dios romano de dos rostros, el de las puertas y los comienzos. Uno mira lo vivido y otro lo que viene. Así entendemos la filosofía: aprender del pasado para decidir mejor lo que sigue.</p>
+          <div class="nombre-cuerpo">
+            <figure class="dios">
+              <span class="medallon"><span class="busto" role="img" aria-label="Jano bifronte: busto de dos rostros que miran en direcciones opuestas." style={`--busto: url(${bifronte.src})`}></span></span>
+              <figcaption>Jano bifronte, dios romano de las puertas y los comienzos.</figcaption>
+            </figure>
+            <div class="textos">
+              <p>Jano es una antigua divinidad romana. Su nombre da origen al del mes de enero, pues representa los comienzos y los umbrales. Se le representa con dos rostros que miran en direcciones opuestas: uno mira lo vivido y otro, lo que viene.</p>
+              <p>Así entendemos la filosofía: aprender del pasado para decidir mejor el futuro.</p>
+            </div>
+          </div>
         </section>
 
         <section aria-labelledby="proposito">
@@ -54,7 +60,8 @@ const principios = [
 
         <section aria-labelledby="filosofia">
           <h2 id="filosofia">Cómo entendemos la filosofía</h2>
-          {principios.map((p) => (<p><strong>{p.titulo}.</strong> {p.texto}</p>))}
+          <p>Filosofía significa “amor a la sabiduría”, es una actitud de búsqueda innata en las personas. Nuestra tarea consiste en que esa actitud innata pueda plasmarse en actos cotidianos que nos permitan desarrollar todo nuestro potencial y mejorar nuestro entorno.</p>
+          <p>Proponemos una filosofía práctica, útil para cada persona y para la sociedad.</p>
         </section>
 
         <section aria-labelledby="enseñan">
@@ -64,18 +71,12 @@ const principios = [
 
         <section aria-labelledby="aula">
           <h2 id="aula">Más allá del aula</h2>
-          <p>Cada año organizamos <mark class="muestra">más de 30 charlas abiertas</mark> y actividades de voluntariado como <mark class="muestra">jornadas de limpieza y visitas solidarias</mark>.</p>
+          <p>Cada año organizamos <mark class="muestra">más de 30 charlas abiertas</mark> y actividades solidarias como <mark class="muestra">jornadas de limpieza y visitas solidarias</mark>.</p>
         </section>
 
-        <aside class="accion" aria-labelledby="accion-titulo">
-          <div class="accion-texto">
-            <h2 id="accion-titulo">¿Querés empezar?</h2>
-            {abre && <p>El próximo grupo abre el {convocatoria.fecha}.</p>}
-          </div>
-          <div class="accion-botones">
-            <Button href={`${base}#el-curso`} tamano="grande">Conocer el curso</Button>
-          </div>
-        </aside>
+        <div class="cierre-curso">
+          <CierreCurso titulo="¿Querés empezar?" detalle={abre ? `El próximo grupo abre el ${convocatoria.fecha}.` : "Dejanos tus datos y te avisamos cuando abra el próximo grupo."} banner={false} variante="institucional"><Button href={`${base}#el-curso`} tamano="grande">Conocer el curso</Button></CierreCurso>
+        </div>
 
         <p class="aviso">Borrador: los datos resaltados son de muestra.</p>
       </article>
@@ -115,11 +116,8 @@ const principios = [
   /* Dato de muestra: resaltado suave. */
   .muestra { background: color-mix(in srgb, var(--color-petrol-100) 55%, transparent); color: inherit; border-radius: var(--radius-sm, 4px); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 
-  .cierre { display: grid; gap: var(--space-16); justify-items: start; margin-block-start: var(--space-96); }
-  .cierre p { font-family: var(--font-family-heading); font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); color: var(--color-petrol-800); }
 
   /* En móvil el botón sigue el eje izquierdo del documento (la regla general lo centra). */
-  :global(html main .documento .cierre .boton.boton-grande.boton) { margin-inline: 0 !important; justify-self: start; }
 
   @media (min-width: 1024px) { .documento { padding-block: calc(var(--alto-header) + var(--space-96)) var(--space-96); } }
 
@@ -136,19 +134,16 @@ const principios = [
   .sello { overflow: hidden; }
   .sello :global(img) { inline-size: 100%; block-size: auto; scale: 1.5; }
   .firmante { font-family: var(--font-family-heading); font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); color: var(--color-petrol-900); }
-  .cierre { justify-items: center; text-align: center; margin-block-start: var(--space-48); }
-  :global(html main .documento .cierre .boton.boton-grande.boton) { margin-inline: auto !important; justify-self: center; }
   @media (min-width: 1024px) {
     main { padding-block: calc(var(--alto-header) + var(--space-48)) var(--space-80); }
     .documento { padding: var(--space-80) var(--space-64); }
   }
 
   /* Todo sobre el eje izquierdo de la hoja. */
-  .portada, h2, section > p, section h3, .portada .entrada, .firma, .cierre { text-align: start; }
+  .portada, h2, section > p, section h3, .portada .entrada, .firma { text-align: start; }
   .portada :global(.logo) { margin-inline: 0; }
   section p { margin-inline: 0; max-inline-size: none; }
-  .firma, .cierre { justify-items: start; }
-  :global(html main .documento .cierre .boton.boton-grande.boton) { margin-inline: 0 !important; justify-self: start; }
+  .firma { justify-items: start; }
 
   /* La hoja usa DM Sans (lectura larga) en lugar de Poppins; los títulos siguen en Playfair. El botón no cambia. */
   .documento, .documento .ficha dt, .documento .ficha dd, .documento .aviso, .documento .firma p:not(.firmante) { font-family: var(--font-family-reading); }
@@ -171,20 +166,25 @@ const principios = [
   .documento h1 { margin-block-end: 0; }
   .documento h2 { margin-block-end: var(--space-8); }
   .documento .aviso { margin-block-start: var(--space-32); }
-  /* Cierre: una invitación en bloque suave, con una sola acción. */
-  .accion { display: grid; gap: var(--space-24); margin-block-start: var(--space-40); padding: var(--space-24) var(--space-20); border-radius: var(--radius-xl); background: var(--color-petrol-50); }
-  .accion-texto { display: grid; gap: var(--space-8); }
-  .accion h2 { margin: 0; }
-  .accion p { font-family: var(--font-family-reading); font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); color: var(--color-text-primary); text-wrap: pretty; }
-  .accion-botones { display: grid; gap: var(--space-12); justify-items: stretch; }
-  /* En móvil el botón ocupa el ancho del bloque (la regla general lo angosta y centra). */
-  :global(html main .documento .accion .accion-botones .boton.boton-grande.boton) { box-sizing: border-box; inline-size: 100% !important; margin: 0 !important; justify-content: center; }
+  /* Cierre: la misma invitación que en la página principal (componente CierreCurso). */
+  .cierre-curso { margin-block-start: var(--space-40); }
+  /* Por qué Jano: el busto del dios junto al texto (arriba en móvil, a la derecha en escritorio). */
+  .nombre-cuerpo { display: grid; gap: var(--space-24); justify-items: center; }
+  .dios { display: grid; justify-items: center; gap: var(--space-8); margin: 0; max-inline-size: 11rem; text-align: center; }
+  /* La imagen es blanca y transparente: se tiñe con el color de la marca sobre un círculo petróleo suave. */
+  .medallon { display: grid; place-items: center; inline-size: 8rem; block-size: 8rem; overflow: hidden; border-radius: var(--radius-full); background: var(--color-petrol-50); }
+  /* El busto se pinta en el petróleo de la marca: la imagen (blanca) sirve de máscara sobre un color liso. */
+  .busto { display: block; inline-size: 100%; aspect-ratio: 1; scale: 1.4; background: var(--color-petrol-600); mask: var(--busto) center / contain no-repeat; -webkit-mask: var(--busto) center / contain no-repeat; }
+  .dios figcaption { font-family: var(--font-family-reading); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); text-wrap: balance; }
+  .textos { justify-self: stretch; }
   @media (min-width: 768px) {
-    .accion { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-40); padding: var(--space-32); }
-    .accion-botones { min-inline-size: 16rem; }
+    .nombre-cuerpo { grid-template-columns: minmax(0, 1fr) 11rem; align-items: start; gap: var(--space-24); justify-items: stretch; }
+    /* Sube un poco, hacia la altura del título "Por qué Jano". */
+    .dios { grid-column: 2; grid-row: 1; margin-block-start: calc(var(--space-32) * -1); }
+    .textos { grid-column: 1; grid-row: 1; }
   }
-  /* Texto de lectura: 16px (body default). */
-  .documento section p { font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); }
+  /* Texto de lectura: 16px (body default), con renglones de unos 80 caracteres para leer cómodo. */
+  .documento section p { font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); max-inline-size: 58ch; }
   /* Escritorio: hoja más ancha (60rem). */
   @media (min-width: 1024px) { .documento { max-inline-size: 60rem; } }
   main { padding-block-start: var(--space-12); }

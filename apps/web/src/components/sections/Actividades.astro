@@ -1,5 +1,5 @@
 ---
-// Además del curso: una sala con cuadros colgados en la pared y un escritorio real debajo.
+// Beneficios para estudiantes: una sala con cuadros colgados en la pared y un escritorio real debajo.
 // Al hacer clic en un cuadro (o tocarlo) los cuadros se desvanecen y su texto aparece en el centro de la pared;
 // los cuadros vecinos se asoman por los bordes. Con mouse, se cierra al sacar el cursor de la franja de los cuadros.
 import { Image } from "astro:assets";
@@ -8,7 +8,7 @@ import Recorte from "../ui/Recorte.astro";
 import type { Pieza } from "../../lib/suite";
 
 // Cada actividad sin foto muestra una lámina de la suite clásico-botánica.
-const lamina: Record<string, Pieza> = { charlas: "dialogo", lectura: "lector", ajedrez: "libro", astronomia: "pergamino", historia: "egipto", yoga: "loto" };
+const lamina: Record<string, Pieza> = { charlas: "dialogo", lectura: "lector", ajedrez: "libro", astronomia: "pergamino", historia: "egipto" };
 import Icon from "../ui/Icon.astro";
 import { ademas } from "../../content/curso";
 import salaEscritorio from "../../assets/sala-escritorio.png";
@@ -17,7 +17,7 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
   <div class="cabecera">
     <div class="texto encabezado encabezado-centro">
       <p class="eyebrow">{ademas.antetitulo}</p>
-      <h2>{ademas.titulo}</h2>
+      <h2 id="beneficios-titulo">{ademas.titulo}</h2>
       <p>{ademas.nota.split(":")[0]}<span class="solo-ancho">:{ademas.nota.split(":")[1].replace(/\.$/, "")}</span>.</p>
     </div>
     <div class="controles">
@@ -55,7 +55,7 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
             <span class="adorno izq" aria-hidden="true"><Recorte pieza="olivo" ancho={240} sizes="6rem" /></span>
             <span class="adorno der" aria-hidden="true"><Recorte pieza="hoja" ancho={240} sizes="5rem" /></span>
             {a.proximamente && <span class="pronto en-detalle">Próximamente</span>}
-            <h4 id={`actividad-${a.tipo}-titulo`} tabindex="-1">{a.titulo}</h4>
+            <h3 id={`actividad-${a.tipo}-titulo`} tabindex="-1">{a.titulo}</h3>
             <p>{a.detalle}</p>
           </div>
         </section>
@@ -148,7 +148,6 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
   }
   .pista :global(.icono) { inline-size: 1rem; block-size: 1rem; }
   .tono-charlas { --tono: var(--color-terracota-100); --tinta: var(--color-terracota-600); }
-  .tono-yoga { --tono: var(--color-green-100); --tinta: var(--color-green-700); }
   /* Insignia "Próximamente": llena, en terracota, para distinguirla de un vistazo; la imagen de esa tarjeta se apaga un poco. */
   .pronto {
     position: absolute; z-index: 2; inset-block-start: var(--space-12); inset-inline-start: var(--space-12);
@@ -196,9 +195,9 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
   .adorno.izq { inset-inline-start: calc(var(--space-16) * -1); inline-size: 6rem; rotate: 18deg; }
   .adorno.der { inset-inline-end: calc(var(--space-12) * -1); inline-size: 4.5rem; rotate: -24deg; }
   .adorno :global(img) { display: block; inline-size: 100%; block-size: auto; }
-  .revelado h4::after { content: "✦"; display: flex; align-items: center; justify-content: center; gap: var(--space-8); margin-block-start: var(--space-4); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-accent); }
-  .revelado h4 { font-weight: var(--font-weight-regular); font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); animation: subir var(--duration-slow) var(--easing-gentle) 80ms both; }
-  .revelado h4:focus { outline: none; }
+  .revelado h3::after { content: "✦"; display: flex; align-items: center; justify-content: center; gap: var(--space-8); margin-block-start: var(--space-4); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-accent); }
+  .revelado h3 { letter-spacing: normal; font-weight: var(--font-weight-regular); font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); animation: subir var(--duration-slow) var(--easing-gentle) 80ms both; }
+  .revelado h3:focus { outline: none; }
   .revelado p { max-inline-size: 34ch; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-secondary); text-wrap: pretty; animation: subir var(--duration-slow) var(--easing-gentle) 160ms both; }
 
   /* Los cuadros vecinos se asoman en los bordes, como en una pared más larga. */
@@ -246,7 +245,7 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
   @media (prefers-reduced-motion: reduce) {
     .cuadro, .cuadros, .asomo { transition: none; }
     .cuadro:hover { translate: none; }
-    .panel, .revelado h4, .revelado p { animation: none; }
+    .panel, .revelado h3, .revelado p { animation: none; }
   }
 
   /* La imagen manda: arriba, grande y sin degradado; el título y el texto van debajo. Tarjeta algo más ancha y alta. */
@@ -355,7 +354,7 @@ import salaEscritorio from "../../assets/sala-escritorio.png";
         cerrar.hidden = false;
         anterior.hidden = siguiente.hidden = false;
         estado();
-        if (enfocar) paneles[i].querySelector<HTMLElement>("h4")?.focus({ preventScroll: true });
+        if (enfocar) paneles[i].querySelector<HTMLElement>("h3")?.focus({ preventScroll: true });
       };
 
       const cerrarDetalle = (devolverFoco: boolean) => {

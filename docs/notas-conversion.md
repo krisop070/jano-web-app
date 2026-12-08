@@ -24,7 +24,7 @@ Estado: **esperando confirmar la política de cupo con la escuela.**
 3. **Cupos reales.** El sitio ya soporta mostrar cupos y urgencia, pero `convocatoria.cupos` está en `null`. Un número real de lugares crea urgencia honesta. Solo usarlo si es verdad.
 4. **Medir el embudo.** Eventos para: abrir el modal, ver el paso 2, enviar el formulario, tocar "Escribinos por WhatsApp". Sin eso no se sabe dónde se pierde la gente. (Ya existe el evento de conversión al enviar; faltan los otros.)
 5. **Menos fricción.** Probar pedir solo el WhatsApp en el primer paso y el nombre después. Es una prueba A/B, no un cambio seguro.
-6. **Fecha confiable.** ~~El 6 de enero de 2027 caía miércoles y el grupo es de los lunes.~~ Resuelto: la apertura es el primer lunes de enero, el **4 de enero de 2027** (`convocatoria.fecha` en `content/curso.ts`). Se ve en el hero, la ficha y el modal.
+6. **Fecha confiable.** ~~El 6 de enero de 2027 caía miércoles y el grupo es de los lunes.~~ Resuelto: se abre un grupo de martes y la apertura es el **martes 26 de enero de 2027** (`convocatoria.fecha` en `content/curso.ts`). Se ve en el hero, la ficha y el modal.
 
 ## 3. Otros pendientes de diseño (de la crítica de la ficha y del paso 2)
 
