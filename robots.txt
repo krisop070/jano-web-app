@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://krisop070.github.io/jano-web-app/sitemap.xml
+Sitemap: https://espaciojano.com/sitemap.xml
