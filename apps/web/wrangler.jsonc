@@ -1,0 +1,14 @@
+{
+  // Sitio estático de Jano en Cloudflare (Workers con archivos estáticos). Lo publicado es la carpeta dist;
+  // worker.js solo redirige www al dominio sin www. Publicar: pnpm build && npx wrangler deploy (desde apps/web).
+  "name": "jano-web",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-07",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true },
+  "routes": [
+    { "pattern": "espaciojano.com", "custom_domain": true },
+    { "pattern": "www.espaciojano.com", "custom_domain": true }
+  ]
+}
