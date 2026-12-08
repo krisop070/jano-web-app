@@ -164,7 +164,7 @@ export const elCurso = {
       imagen: fotoPatio, alt: "Una charla de noche en el patio de Jano: el público sentado bajo las luces escucha al expositor." },
     { lineas: ["Después del trabajo o de un día pesado: un lugar para bajar el ritmo y reconectar con vos."], rotulo: "Una pausa", deco: "aire", boceto: "pausa", formato: "vertical",
       imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante su público." },
-    { lineas: ["Llegás y te ponés a gusto: conversás con quienes están, con café o algo de la cafetería."], rotulo: "Antes de la clase", deco: "taza", boceto: "cafe", formato: "horizontal",
+    { lineas: ["Mientras empieza la clase", "Conversás con quienes están, con un café o algo de la cafetería."], rotulo: "Cuando llegás", deco: "taza", boceto: "cafe", formato: "horizontal",
       imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante su público." },
     { lineas: ["Clases presenciales : Te vas con ideas nuevas y algo concreto que te sirve en tu semana."], rotulo: "Un espacio físico", deco: "idea", boceto: "ronda", formato: "vertical",
       imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante su público." },
