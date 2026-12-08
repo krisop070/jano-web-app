@@ -21,11 +21,11 @@ const instructores = preguntas.find((p) => p.pregunta.includes("instructores"))?
 ---
 <Base title={`Sobre ${escuela.nombre}`} description="Conocé la escuela de filosofía Jano – Espacio Cultural en Los Robles, Managua." noindex>
   <div class="lienzo sobre">
-    <Header regresar={{ href: base, texto: "Regresar al inicio" }} />
+    <Header regresar={{ href: `${base}#el-curso`, texto: "Regresar al curso" }} />
     <main id="contenido" class="con-textura">
       <!-- Escritorio: barra lateral junto a la hoja (en móvil, "Regresar" va en el encabezado). -->
       <nav class="lateral" aria-label="Accesos">
-        <a href={base}><Icon nombre="arrow-right" tamano="sm" class="volver" /> Regresar al inicio</a>
+        <a href={`${base}#el-curso`}><Icon nombre="arrow-right" tamano="sm" class="volver" /> Regresar al curso</a>
       </nav>
       <article class="documento">
         <div class="portada">

@@ -163,4 +163,4 @@ Comparten tipografías, botones, logo, textura de pared, espaciados y voz.
 - **Jerarquía:** título `heading-h3`, subtítulos `heading-h4`, texto `body-default` (16px). Entre bloques, 32px; del subtítulo a su texto, 8px.
 - **Ancho:** 60rem en escritorio; en móvil, 8px de margen.
 - **Cierre:** bloque petrol-50 con "¿Querés empezar?", la fecha del próximo grupo y un solo botón, "Conocer el curso".
-- **Navegación:** sin menú del sitio. "Regresar al inicio" va en barra lateral fija en escritorio y en el encabezado, junto al menú de hamburguesa, en móvil.
+- **Navegación:** sin menú del sitio. "Regresar al curso" (lleva a la sección "El curso") va en barra lateral fija en escritorio y en el encabezado, junto al menú de hamburguesa, en móvil.
