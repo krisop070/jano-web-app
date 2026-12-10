@@ -1,0 +1,15 @@
+---
+// Etiqueta de estado de un paso: "Hecho" (verde) o "En curso" (petróleo).
+// La usan el seguimiento de la inscripción (PasosInscripcion) y "Cómo funciona" (Proceso).
+// En Figma: componente "Etiqueta de estado" del UI kit.
+interface Props { estado: "hecho" | "actual"; class?: string }
+const { estado, class: clase } = Astro.props;
+const texto = { hecho: "Hecho", actual: "En curso" };
+---
+<span class:list={["etiqueta-estado", estado, clase]}>{texto[estado]}</span>
+
+<style>
+  .etiqueta-estado { display: inline-block; padding: 0 var(--space-8); border-radius: var(--radius-full); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium); letter-spacing: normal; text-transform: none; }
+  .hecho { background: var(--color-green-50); color: var(--color-text-success); }
+  .actual { background: var(--color-petrol-50); color: var(--color-petrol-700); }
+</style>

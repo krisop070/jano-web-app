@@ -21,6 +21,12 @@ const tieneUsd = Boolean(curso.matricula.usd && curso.mensualidad.usd);
 <dl class:list={["resumen", { caja: !ficha }]} aria-label={etiqueta}>
   {conDetalles && telefono && (
     <div class="fila">
+      <dt><Icon nombre="users" tamano="sm" /> Nombre</dt>
+      <dd data-exito-nombre></dd>
+    </div>
+  )}
+  {conDetalles && telefono && (
+    <div class="fila">
       <dt><Icon nombre="phone" tamano="sm" /> Teléfono registrado</dt>
       <dd class="telefono-fila">
         <span data-exito-telefono>+505</span>

@@ -24,7 +24,7 @@ export function GET() {
     `DTEND:${aUtc(fecha, hasta)}`,
     `SUMMARY:${texto(`Inicio del ${curso.nombre} · Jano`)}`,
     `LOCATION:${texto(escuela.direccion)}`,
-    `DESCRIPTION:${texto(`Primera clase del grupo de los ${(abre?.dia ?? "martes").toLowerCase()}. Te escribimos por WhatsApp para confirmar tu cupo.`)}`,
+    `DESCRIPTION:${texto(`Primera clase del grupo de los ${(abre?.dia ?? "martes").toLowerCase()}. Tu cupo se confirma al pagar la matrícula y el primer mes.`)}`,
     "BEGIN:VALARM",
     "ACTION:DISPLAY",
     "DESCRIPTION:Mañana empieza el curso en Jano",

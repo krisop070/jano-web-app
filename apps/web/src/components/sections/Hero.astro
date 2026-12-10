@@ -169,6 +169,7 @@ const cayendo = Array.from({ length: 9 }, (_, k) => {
     <h1 id="hero-titulo" style="--i: 1"><span class="linea">Filosofía para entender</span> <em class="linea">lo que vivís cada día</em></h1>
     <p class="lead" style="--i: 2">Clases presenciales para reflexionar sobre la vida y la naturaleza, mirar desde otros ángulos y tomar mejores decisiones.</p>
     <ul class="datos" role="list" style="--i: 3">
+      <li><span class="punto" aria-hidden="true"></span> Sin conocimientos previos</li>
       <li><span class="punto" aria-hidden="true"></span> Una vez por semana</li>
       <li><span class="punto" aria-hidden="true"></span> Los Robles, Managua</li>
     </ul>
@@ -353,6 +354,11 @@ const cayendo = Array.from({ length: 9 }, (_, k) => {
   }
   /* Puntos color arena delante de los datos. */
   .datos .punto { flex: none; display: inline-block; inline-size: var(--space-8); block-size: var(--space-8); border-radius: var(--radius-full); background: var(--color-sand-400); }
+  /* Móvil: "Sin conocimientos previos" en su propia línea; los otros dos debajo, sin separador suelto. */
+  @media (max-width: 767px) {
+    .datos li:first-child { flex-basis: 100%; justify-content: center; }
+    .datos li:first-child + li { padding-inline-start: 0; border-inline-start: 0; }
+  }
   /* Doble flecha al pie de la portada: baja apenas y vuelve, para sugerir el scroll. */
   .bajar { position: absolute; z-index: 1; inset-block-end: var(--space-24); inset-inline-start: 50%; translate: -50% 0; display: grid; justify-items: center; align-content: center; min-inline-size: var(--touch-min); min-block-size: var(--touch-min); color: var(--color-text-brand); }
   .bajar :global(.icono) { color: currentColor; }

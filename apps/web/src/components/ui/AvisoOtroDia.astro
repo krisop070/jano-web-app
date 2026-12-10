@@ -1,0 +1,51 @@
+---
+// "¿No podés los martes?": salida discreta bajo el horario para quien no puede ir al grupo que abre.
+// Se despliega ahí mismo y anota un aviso (tipo "aviso") con el día que prefiere. No cuenta como inscripción:
+// los botones del sitio no cambian. La validación y el envío viven en scripts/inscripcion.ts ([data-form-aviso]).
+import Button from "./Button.astro";
+import CamposContacto from "./CamposContacto.astro";
+import { horarios, horarioConvocatoria, etiquetaHorario, escuela, formulario, ofrecerOtroDia } from "../../content/curso";
+
+const abre = horarioConvocatoria();
+const otros = horarios.filter((h) => h.id !== abre?.id);
+---
+{ofrecerOtroDia && abre && otros.length > 0 && (
+  <details class="otro-dia">
+    <summary>¿No podés los {abre.dia.toLowerCase()}? Te avisamos de otro día</summary>
+    <form novalidate data-form-aviso data-endpoint={formulario.endpoint} data-whatsapp={escuela.whatsapp}>
+      <div class="cuerpo" data-aviso-cuerpo>
+        <fieldset>
+          <legend>¿Qué día te queda mejor?</legend>
+          {otros.map((h) => (
+            <label class="dia">
+              <input type="radio" name="dia" value={etiquetaHorario(h)} data-dia={h.dia.toLowerCase()} />
+              <span><strong>{h.dia}</strong> {h.hora}</span>
+            </label>
+          ))}
+        </fieldset>
+        <CamposContacto prefijo="otro" />
+        <Button type="submit" data-enviar-aviso disabled>Avisame</Button>
+      </div>
+      <p class="listo" data-aviso-listo role="status" tabindex="-1" hidden></p>
+    </form>
+  </details>
+)}
+
+<style>
+  .otro-dia { margin-block-start: var(--space-4); }
+  /* Se ve como un enlace de texto: no compite con "Quiero inscribirme". */
+  summary { display: flex; align-items: center; min-block-size: var(--touch-min); cursor: pointer; list-style: none; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium); color: var(--color-text-link); }
+  summary::-webkit-details-marker { display: none; }
+  @media (hover: hover) and (pointer: fine) { summary:hover { color: var(--color-action-primary-hover); } }
+  /* Con la inscripción ya enviada no hace falta. */
+  :global(.inscrito) .otro-dia { display: none; }
+  form { padding: var(--space-16); border-radius: var(--radius-xl); background: color-mix(in srgb, var(--color-surface-card) 70%, transparent); box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
+  .cuerpo { display: grid; gap: var(--space-12); }
+  .cuerpo[hidden] { display: none; }
+  fieldset { display: grid; gap: var(--space-8); margin: 0; padding: 0; border: 0; }
+  legend { margin-block-end: var(--space-8); padding: 0; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); }
+  .dia { display: flex; align-items: center; gap: var(--space-8); min-block-size: var(--touch-min); padding-inline: var(--space-12); border-radius: var(--radius-input); border: var(--border-width-default) solid var(--color-border-default); background: var(--color-surface-card); cursor: pointer; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); }
+  .dia:has(input:checked) { border-color: var(--color-border-brand); background: var(--color-petrol-50); }
+  .dia input { margin: 0; accent-color: var(--color-petrol-700); }
+  .listo { margin: 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); color: var(--color-text-primary); outline: none; }
+</style>

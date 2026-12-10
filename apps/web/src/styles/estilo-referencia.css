@@ -38,3 +38,10 @@
 .modal .campo input, .modal .prefijo { font-size: 1.0625rem; }
 .modal .campo input[type="text"] { padding-inline: var(--space-20) !important; }
 .modal .prefijo { padding-inline: var(--space-20) !important; }
+
+/* Campo con error: gana sobre los bordes forzados de arriba (y los del modal), también con el foco puesto. */
+html .modal[data-modal] .paso[data-paso="1"] .campo input[type="text"][aria-invalid="true"], html .modal[data-modal] .paso[data-paso="1"] .campo .telefono:has([aria-invalid="true"]),
+html #horarios .formulario .campo input[type="text"][aria-invalid="true"], html #horarios .formulario .campo .telefono:has([aria-invalid="true"]) {
+  border-color: var(--color-border-error) !important;
+  background: color-mix(in srgb, var(--color-surface-accent-subtle) 45%, var(--color-surface-card)) !important;
+}

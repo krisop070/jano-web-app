@@ -59,6 +59,19 @@ const json = datos ? JSON.stringify(datos(description, imagenUrl, sitio)).replac
     <!-- Isotipo de Jano en la pestaña (y al guardar el sitio en el teléfono). Archivos en public/. -->
     <link rel="icon" type="image/png" sizes="64x64" href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}favicon.png`} />
     <link rel="apple-touch-icon" href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}apple-touch-icon.png`} />
+    <!-- Google Analytics, solo en el sitio real: las pruebas no ensucian los números (docs/medicion.md). -->
+    <script is:inline>
+      if (location.hostname === "espaciojano.com" && !window.gtag) {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag("js", new Date());
+        window.gtag("config", "G-WSJZMN23M7");
+        var ga = document.createElement("script");
+        ga.async = true;
+        ga.src = "https://www.googletagmanager.com/gtag/js?id=G-WSJZMN23M7";
+        document.head.appendChild(ga);
+      }
+    </script>
     <!-- Transiciones suaves entre páginas (fundido). Astro respeta prefers-reduced-motion. -->
     <ClientRouter fallback="none" />
     <!-- Activa el revelado al hacer scroll solo si hay JavaScript, antes de pintar: sin parpadeo. -->
@@ -79,6 +92,8 @@ const json = datos ? JSON.stringify(datos(description, imagenUrl, sitio)).replac
 </html>
 
 <script>
+  import "../scripts/medicion";
+
   // Revela los elementos [data-revelar] al entrar en pantalla, una sola vez.
   function revelar() {
     document.documentElement.classList.add("js-revelar");

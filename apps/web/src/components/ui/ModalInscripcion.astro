@@ -59,24 +59,26 @@ const tipo = abre ? "convocatoria" : "aviso";
       <!-- Tus datos (un solo paso). -->
       <section class="paso activo" data-paso="1" aria-labelledby="paso-1-titulo">
         <div class="ficha-cabecera">
-          <h2 id="paso-1-titulo" tabindex="-1">Déjanos tus datos</h2>
+          <h2 id="paso-1-titulo" tabindex="-1">Dejanos tus datos</h2>
           <Suite pieza="pergamino" class="ficha-lamina" ancho={360} sizes="(min-width: 768px) 9rem, 4.5rem" />
-          <p class="bajada">{abre ? "Te escribimos para confirmar tu lugar." : "Te avisamos apenas abra el próximo grupo."}<br />{abre ? "No te compromete a pagar." : "No te compromete a nada."}</p>
+          <p class="bajada">{abre ? "Te escribimos el mismo día. Tu cupo se confirma al pagar." : "Te avisamos apenas abra el próximo grupo."}<br />{abre ? "No te compromete a pagar." : "No te compromete a nada."}</p>
         </div>
         <input type="hidden" name="horario" value={horario} />
         <!-- Nota de privacidad y salida a WhatsApp como un par, justo debajo del campo de teléfono, donde aparece la duda -->
         <CamposContacto prefijo="modal">
-          {" "}¿Preferís hablar primero? <a href={enlaceWhatsApp("Hola, quiero consultar sobre el curso de filosofía antes de inscribirme.")} target="_blank" rel="noopener">Escribinos por WhatsApp<span class="sr-only"> (se abre en otra pestaña)</span></a>
+          {" "}<span class="hablar">¿Preferís hablar primero? <a href={enlaceWhatsApp("Hola, quiero consultar sobre el curso de filosofía antes de inscribirme.")} target="_blank" rel="noopener">Escríbenos por WhatsApp<span class="sr-only"> (se abre en otra pestaña)</span></a></span>
         </CamposContacto>
       </section>
 
       <!-- Éxito: qué pasó, cuándo te escribimos y un resumen que se lee de un vistazo. El script pone el nombre y el teléfono. -->
       <div class="exito" data-exito hidden tabindex="-1">
+        <!-- En escritorio son dos columnas (styles/modal-referencia.css); en móvil, los contenedores no cuentan. -->
+        <div class="exito-principal">
         <header class="exito-cab">
           <SelloExito />
           <div class="exito-titulos">
             <h2 data-exito-titulo>¡Listo! Datos enviados</h2>
-            <p class="lectura" data-exito-texto>Te escribimos por WhatsApp para confirmar tu cupo.</p>
+            <p class="lectura" data-exito-texto>Te escribimos el mismo día por WhatsApp. Tu cupo se confirma cuando pagás.</p>
             <div class="codigo-caja" data-exito-codigo-caja hidden>
               <p class="codigo-inscripcion" data-exito-codigo></p>
               <span class="info-envoltura">
@@ -88,20 +90,24 @@ const tipo = abre ? "convocatoria" : "aviso";
         </header>
 
         <PasosInscripcion />
+        </div>
 
+        <div class="exito-lado">
         <ResumenCurso telefono etiqueta="Resumen de tu inscripción" />
+        <p class="nota-otra nota-cancelar">{abre ? "¿No vas a poder?" : "¿Ya no querés el aviso?"} <a href={`https://wa.me/${escuela.whatsapp}`} target="_blank" rel="noopener" data-exito-cancelar>Avisanos por WhatsApp<span class="sr-only"> (se abre en otra pestaña)</span></a></p>
         <p class="nota-otra">Tu inscripción sigue guardada. Para otra persona necesitás otro número de WhatsApp.</p>
         <button type="button" class="borrar" data-borrar>Inscribir a otra persona</button>
+        </div>
       </div>
     </div>
 
     <footer class="pie" data-pie>
       {abre && <p class="eco">{abre.dia} · {abre.hora.replace(" – ", " a ")}<br />{curso.mensualidad.cs} al mes · matrícula {curso.matricula.cs}</p>}
-      <Button type="submit" tamano="grande" data-enviar>{abre ? "Reservar mi lugar" : "Quiero que me avisen"}</Button>
+      <Button type="submit" tamano="grande" data-enviar>{abre ? "Pedir mi cupo" : "Quiero que me avisen"}</Button>
       <button type="button" class="cancelar" data-cancelar hidden>Cancelar</button>
       <!-- Acciones de la pantalla de éxito: fijas abajo para que el botón de WhatsApp se vea sin hacer scroll. -->
       <div class="pie-exito">
-        <Button href={`https://wa.me/${escuela.whatsapp}`} externo data-exito-whatsapp tamano="grande" class="exito-btn"><Icon nombre="whatsapp" tamano="md" /> Escribir por WhatsApp</Button>
+        <Button href={`https://wa.me/${escuela.whatsapp}`} externo data-exito-whatsapp tamano="grande" class="exito-btn"><Icon nombre="whatsapp" tamano="md" /> {abre ? "Coordinar mi pago" : "Escribir por WhatsApp"}</Button>
         {abre && <a class="agendar" href={`${base}inicio-del-curso.ics`} download="inicio-curso-jano.ics" data-agendar={enlaceGoogleCalendar()}><Icon nombre="calendar" tamano="sm" /> Agendar inicio en mi calendario</a>}
       </div>
     </footer>
@@ -194,17 +200,17 @@ const tipo = abre ? "convocatoria" : "aviso";
   /* ── Paso 2: horarios como tarjetas elegibles ── */
 
   /* ── Paso 2: resumen y campos ── */
-  .asistente :global(.error-envio) { margin: 0; padding: var(--space-12) var(--space-16); border-radius: var(--radius-alert); background: var(--color-surface-accent-subtle); box-shadow: inset 0 0 0 1px var(--color-border-error); color: var(--color-text-error); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
 
   /* ── Éxito ── */
   /* ── Éxito: encabezado + resumen en una tarjeta + acciones fijas abajo ── */
   .exito { display: grid; gap: var(--space-16); padding-block: var(--space-4) var(--space-8); outline: none; }
   .exito[hidden] { display: none; }
+  .exito-principal, .exito-lado { display: contents; }
   .exito:focus, .exito:focus-visible { outline: none; box-shadow: none; } /* recibe el foco al enviar, pero no es un control: sin anillo */
   .exito-cab { display: grid; justify-items: center; gap: var(--space-8); text-align: center; } /* igual que el encabezado del paso 2: título a la izquierda y lámina a la derecha */
   .exito :global(.sello-exito) { inline-size: 4rem; }
   .exito-titulos { display: grid; gap: var(--space-4); justify-items: center; }
-  .exito > :global(.pasos) { inline-size: 100%; max-inline-size: 22rem; justify-self: center; }
+  .exito :global(.pasos) { inline-size: 100%; max-inline-size: 22rem; justify-self: center; }
   .exito h2 { margin: 0; }
   .codigo-caja[hidden] { display: none; } /* el display:flex de abajo anularía el atributo hidden */
   .codigo-caja { position: relative; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; column-gap: var(--space-4); }
@@ -222,10 +228,18 @@ const tipo = abre ? "convocatoria" : "aviso";
     .exito :global(.fila) { padding-block: var(--space-8); }
     /* Todo sube un poco (el sello trae aire transparente arriba) y los pasos respiran: más margen antes y después. */
     .exito-cab { margin-block-start: calc(var(--space-16) * -1); }
-    .exito > :global(.pasos) { margin-block: var(--space-12); }
+    .exito :global(.pasos) { margin-block: var(--space-12); }
   }
   @media (min-width: 768px) { .exito :global(.sello-exito) { inline-size: 5.5rem; } .exito .lectura { font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); } }
 
+
+  /* Éxito: el contenido se desvanece sobre el pie, para que se note que sigue más abajo en vez de verse cortado.
+     El relleno inferior mide lo mismo que el desvanecido: al llegar al final, todo se lee completo. */
+  .asistente[data-estado="exito"] .cuerpo {
+    padding-block-end: var(--space-48);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-48)), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-48)), transparent);
+  }
 
   /* Acciones del éxito, en el pie: agendar (principal) y debajo WhatsApp. */
   .pie-exito :global(.exito-btn) { inline-size: 100%; }
@@ -250,6 +264,7 @@ const tipo = abre ? "convocatoria" : "aviso";
   .eco { flex: 1 1 100%; order: -1; margin: 0; text-align: center; font-size: clamp(0.75rem, 3.4vw, 0.875rem); line-height: var(--line-height-label-default); color: var(--color-text-secondary); }
   .pie > :global(.boton) { margin-inline-start: auto; }
   @media (max-width: 767px) {
+    .hablar { display: block; margin-block-start: var(--space-8); }
     .cuerpo { padding-inline: var(--space-16); }
     .paso[data-paso="0"] { padding-inline: var(--space-16); }
     .cab { padding-inline-start: var(--space-16); }

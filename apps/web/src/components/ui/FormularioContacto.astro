@@ -22,16 +22,16 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y el precio
     <div class="cuerpo" data-form-cuerpo>
       <header class="cabecera">
         <div class="titulo">
-          <h3 id="form-titulo">Déjanos tus datos</h3>
-          <p class="bajada">{abre ? "Te escribimos para confirmar tu lugar." : "Te avisamos apenas abra el próximo grupo."}<br />{abre ? "No te compromete a pagar." : "No te compromete a nada."}</p>
+          <h3 id="form-titulo">Dejanos tus datos</h3>
+          <p class="bajada">{abre ? "Te escribimos el mismo día. Tu cupo se confirma al pagar." : "Te avisamos apenas abra el próximo grupo."}<br />{abre ? "No te compromete a pagar." : "No te compromete a nada."}</p>
         </div>
         <Suite pieza="pergamino" class="lamina" ancho={420} sizes="9rem" />
       </header>
       <input type="hidden" name="horario" value={horario} />
       <CamposContacto prefijo="inline" />
-      {abre && <p class="eco">{abre.dia} · {abre.hora.replace(" – ", " a ")} · {curso.mensualidad.cs} al mes</p>}
+      {abre && <p class="eco">{abre.dia} · {abre.hora.replace(" – ", " a ")} · {curso.mensualidad.cs} al mes · matrícula {curso.matricula.cs}</p>}
       <div class="acciones">
-        <Button type="submit" tamano="grande" data-enviar-inline>{abre ? "Reservar mi lugar" : "Quiero que me avisen"}</Button>
+        <Button type="submit" tamano="grande" data-enviar-inline>{abre ? "Pedir mi cupo" : "Quiero que me avisen"}</Button>
         <button type="button" class="accion-texto cancelar" data-cancelar hidden>Cancelar</button>
         <BotonWhatsapp href={enlaceWhatsApp(consulta)}>Prefiero escribir por WhatsApp</BotonWhatsapp>
       </div>
@@ -41,7 +41,7 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y el precio
     <div class="exito" data-exito-inline hidden tabindex="-1">
       <SelloExito sizes="6rem" class="exito-sello" />
       <h3 data-exito-titulo>¡Listo! Datos enviados</h3>
-      <p class="bajada" data-exito-texto>Te escribimos por WhatsApp para confirmar tu cupo.</p>
+      <p class="bajada" data-exito-texto>Te escribimos el mismo día por WhatsApp. Tu cupo se confirma cuando pagás.</p>
       <div class="codigo-caja" data-exito-codigo-caja hidden>
         <p class="codigo-inscripcion" data-exito-codigo></p>
         <span class="info-envoltura">
@@ -50,12 +50,13 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y el precio
         </span>
       </div>
       <div class="exito-pasos"><PasosInscripcion /></div>
-      <Button href={`https://wa.me/${escuela.whatsapp}`} externo data-exito-whatsapp tamano="grande" class="exito-btn"><Icon nombre="whatsapp" tamano="md" /> Escribir por WhatsApp</Button>
+      <Button href={`https://wa.me/${escuela.whatsapp}`} externo data-exito-whatsapp tamano="grande" class="exito-btn"><Icon nombre="whatsapp" tamano="md" /> {abre ? "Coordinar mi pago" : "Escribir por WhatsApp"}</Button>
       <p class="resumen-envio" data-exito-resumen></p>
       <div class="exito-enlaces">
         {abre && <a class="accion-texto" href={`${base}inicio-del-curso.ics`} download="inicio-curso-jano.ics" data-agendar={enlaceGoogleCalendar()}><Icon nombre="calendar" tamano="sm" /> Agendar inicio en mi calendario</a>}
         <button type="button" class="accion-texto" data-corregir-inline><Icon nombre="pencil" tamano="sm" /> Corregir mis datos</button>
       </div>
+      <p class="nota-otra nota-cancelar">{abre ? "¿No vas a poder?" : "¿Ya no querés el aviso?"} <a href={`https://wa.me/${escuela.whatsapp}`} target="_blank" rel="noopener" data-exito-cancelar>Avisanos por WhatsApp<span class="sr-only"> (se abre en otra pestaña)</span></a></p>
       <p class="nota-otra">Tu inscripción sigue guardada. Para otra persona necesitás otro número de WhatsApp.</p>
       <button type="button" class="accion-texto tenue" data-borrar>Inscribir a otra persona</button>
     </div>
@@ -80,7 +81,6 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y el precio
   .eco { margin: var(--space-40) 0 0; text-align: center; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
   .acciones { display: grid; gap: var(--space-12); }
   .acciones :global(.boton) { inline-size: 100%; justify-content: center; }
-  .formulario :global(.error-envio) { margin: 0; padding: var(--space-12) var(--space-16); border-radius: var(--radius-alert); background: var(--color-surface-accent-subtle); box-shadow: inset 0 0 0 1px var(--color-border-error); color: var(--color-text-error); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
   .exito { display: grid; justify-items: center; gap: var(--space-16); padding-block: var(--space-24); text-align: center; outline: none; }
   .exito[hidden] { display: none; }
   .exito :global(.exito-sello) { inline-size: 6rem; margin-block: calc(var(--space-8) * -1) calc(var(--space-8) * -1); }

@@ -79,5 +79,16 @@ Panel petrol-900 a pantalla completa que forma una sola superficie con la cabece
 
 Píldora de 44px con borde petrol-700 al 20 %, fondo blanco translúcido, texto petrol-700 e ícono de flecha. Al pasar el cursor la flecha se corre; al presionar se hunde. Lo usa la página institucional (`Header` con la prop `regresar`).
 
+## Etiqueta de estado
+
+`EtiquetaEstado.astro` (`estado="hecho" | "actual"`): píldora pequeña, `label-small` medium, relleno lateral 8.
+
+| Estado | Texto | Fondo | Texto color |
+|---|---|---|---|
+| hecho | "Hecho" | green-50 | text-success |
+| actual | "En curso" | petrol-50 | petrol-700 |
+
+La usan el seguimiento de la inscripción y "Cómo funciona". En Figma: componente **Etiqueta de estado**.
+
 ## Éxito de la inscripción
 `SelloExito` (lámina "sello" en aguada y lápiz, pintada con `tools/ilustraciones/laminas/sello-exito.js`; brota una vez, quieta con `prefers-reduced-motion`) y `PasosInscripcion` (lista ordenada de 4 pasos: marca verde con check = hecho, aro petrol-700 con punto que late = en curso, aro gris = pendiente; conector verde hasta donde se avanzó). Los usan el modal y el formulario de escritorio. Los pasos y su lógica están en `docs/flujo-inscripcion.md`.

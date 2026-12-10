@@ -157,8 +157,6 @@ html .boton.boton-whatsapp, html .accion-inscripcion .enlace { background: color
   main .accion-ficha .accion-inscripcion .boton-primario { order: -1; }
 }
 
-/* Ya envió sus datos (clase `inscrito` en <html>, la pone scripts/inscripcion.ts): los dos primeros pasos quedan hechos. */
-html.inscrito #proceso .paso:nth-child(-n + 2) .numero::after { content: " · Hecho ✓"; color: var(--color-green-700); }
 
 /* Resumen de inscripción: el mismo botón grande de la página y del formulario; solo se igualan los anchos. */
 html .boton.boton-grande.exito-btn, html .enlace-wa.exito-btn { box-sizing: border-box; inline-size: min(100%, 18rem) !important; justify-content: center; }
@@ -239,3 +237,27 @@ html:not([data-navidad]) .navidad-guirnalda, html:not([data-navidad]) .navidad-d
   .toast::after { display: none; }
   @keyframes toast-aparece { from { opacity: 0; } }
 }
+
+/* Ícono de aviso (círculo con signo de exclamación), para los errores del formulario. */
+:root { --icono-aviso: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1ZM7.1 4.5h1.8v4.6H7.1ZM8 10.2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z'/%3E%3C/svg%3E"); }
+/* Aviso de envío fallido (lo crea scripts/inscripcion.ts): tarjeta con ícono, texto y la salida por WhatsApp. */
+.error-envio { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-8) var(--space-12); align-items: start; margin: 0; padding: var(--space-16); border-radius: var(--radius-alert); background: var(--color-surface-accent-subtle); color: var(--color-text-error); font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); }
+.error-envio::before { content: ""; inline-size: 1.25rem; block-size: 1.25rem; background: currentColor; -webkit-mask: var(--icono-aviso) center / contain no-repeat; mask: var(--icono-aviso) center / contain no-repeat; }
+.error-envio a { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; min-block-size: var(--touch-min); padding-inline: var(--space-16); border-radius: var(--radius-full); background: var(--color-surface-card); color: var(--color-text-link); font-weight: var(--font-weight-medium); text-decoration: none; box-shadow: var(--shadow-subtle); }
+
+/* "¿No vas a poder? Avisanos por WhatsApp": enlace dentro de un párrafo, con área táctil de 44px. */
+.nota-cancelar a { display: inline-block; padding-block: var(--space-12); margin-block: calc(var(--space-12) * -1); color: var(--color-text-link); font-weight: var(--font-weight-medium); text-decoration: none; }
+
+/* Salida para números de otro país, dentro del error del campo (lo crea scripts/inscripcion.ts). */
+[data-error="whatsapp"] a { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; min-block-size: var(--touch-min); margin-block: calc(var(--space-8) * -1) calc(var(--space-12) * -1); color: var(--color-text-link); font-weight: var(--font-weight-medium); text-underline-offset: 4px; }
+
+/* "Pedir mi cupo" deshabilitado hasta que los datos sean válidos: apagado y sin resplandor. */
+html .boton[data-enviar]:disabled:not([data-cargando]), html .boton[data-enviar-inline]:disabled:not([data-cargando]) { cursor: not-allowed; box-shadow: none; }
+
+/* El botón se enciende y se apaga con suavidad (color, resplandor y opacidad). */
+html .boton[data-enviar], html .boton[data-enviar-inline] { transition: opacity var(--duration-slow) var(--easing-gentle), box-shadow var(--duration-slow) var(--easing-gentle), background-color var(--duration-fast) var(--easing-standard), transform var(--duration-fast) var(--easing-gentle); }
+
+/* El aviso de envío fallido entra deslizándose, igual que los errores de los campos. */
+.error-envio { animation: aviso-entra var(--duration-slow) var(--easing-gentle); }
+@keyframes aviso-entra { from { opacity: 0; translate: 0 calc(var(--space-8) * -1); } }
+@media (prefers-reduced-motion: reduce) { .error-envio { animation: none; } }

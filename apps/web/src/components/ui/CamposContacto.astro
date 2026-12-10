@@ -36,7 +36,7 @@ const { prefijo } = Astro.props;
   input::placeholder { color: var(--color-text-secondary); opacity: 1; }
   input[type="text"]:hover, input[type="tel"]:hover { border-color: var(--color-border-default); }
   input[type="text"]:focus-visible, input[type="tel"]:focus-visible { outline: none; background: var(--color-surface-card); border-color: var(--color-border-brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-border-brand) 12%, transparent); }
-  input[aria-invalid="true"] { border-color: color-mix(in srgb, var(--color-border-error) 55%, transparent); }
+  input[type="text"][aria-invalid="true"] { border-color: var(--color-border-error); background: color-mix(in srgb, var(--color-surface-accent-subtle) 45%, var(--color-surface-card)); }
   /* El campo de WhatsApp: prefijo +505 fijo (no editable) a la izquierda, con una línea divisoria. */
   .telefono {
     display: flex; align-items: stretch; overflow: hidden;
@@ -45,7 +45,7 @@ const { prefijo } = Astro.props;
   }
   .telefono:hover { border-color: var(--color-border-default); }
   .telefono:focus-within { background: var(--color-surface-card); border-color: var(--color-border-brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-border-brand) 12%, transparent); }
-  .telefono:has(input[aria-invalid="true"]) { border-color: color-mix(in srgb, var(--color-border-error) 55%, transparent); }
+  .telefono:has(input[aria-invalid="true"]) { border-color: var(--color-border-error); background: color-mix(in srgb, var(--color-surface-accent-subtle) 45%, var(--color-surface-card)); }
   .prefijo { flex: none; display: grid; place-items: center; padding-inline: var(--space-16); background: var(--color-surface-subtle); border-inline-end: 1px solid var(--color-border-default); color: var(--color-text-secondary); font-weight: var(--font-weight-medium); user-select: none; }
   .telefono input[type="tel"], .telefono input[type="tel"]:hover, .telefono input[type="tel"]:focus-visible { flex: 1; min-inline-size: 0; min-block-size: calc(52px - 2 * var(--border-width-default)); border: 0; border-radius: 0; box-shadow: none; background: transparent; }
   /* La etiqueta del campo activo toma el color principal: se ve de un vistazo dónde estás. */
@@ -55,8 +55,22 @@ const { prefijo } = Astro.props;
   .ayuda { color: var(--color-text-secondary); }
   .error { color: var(--color-text-error); }
   .error:empty { display: none; }
+  /* Con error: la etiqueta y el foco pasan a rojo, y el mensaje reemplaza a la ayuda (dicen lo mismo). */
+  .campo:has([aria-invalid="true"]) label[for] { color: var(--color-text-error); }
+  .ayuda { overflow: clip; transition: block-size var(--duration-slow) var(--easing-gentle), margin var(--duration-slow) var(--easing-gentle), opacity var(--duration-slow) var(--easing-gentle); }
+  .campo:has([aria-invalid="true"]) .ayuda { block-size: 0; margin-block-start: calc(var(--space-4) * -1); opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .ayuda { transition: none; } }
+  input[type="text"][aria-invalid="true"]:focus-visible, .telefono:focus-within:has([aria-invalid="true"]) { border-color: var(--color-border-error); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-border-error) 14%, transparent); }
+  /* Mensaje: ícono de aviso y texto alineados; si hay un enlace, va debajo del texto. */
+  .error:not(:empty) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-8); align-items: start; padding-block-start: var(--space-4); }
+  .error::before { content: ""; inline-size: 1rem; block-size: 1rem; background: currentColor; -webkit-mask: var(--icono-aviso) center / contain no-repeat; mask: var(--icono-aviso) center / contain no-repeat; }
+  /* El error entra deslizándose y abre su espacio, sin que lo de abajo salte. */
+  .campo { interpolate-size: allow-keywords; }
+  .error:not(:empty) { overflow: clip; animation: error-entra var(--duration-slow) var(--easing-gentle); }
+  @keyframes error-entra { from { opacity: 0; translate: 0 calc(var(--space-8) * -1); block-size: 0; padding-block: 0; margin-block-start: calc(var(--space-4) * -1); } }
+  @media (prefers-reduced-motion: reduce) { .error:not(:empty) { animation: none; } }
   .privacidad { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); text-wrap: pretty; }
-  /* Si la nota lleva un enlace (p. ej. "Escribinos por WhatsApp"), se distingue por color y por peso, no solo por color. */
+  /* Si la nota lleva un enlace (p. ej. "Escríbenos por WhatsApp"), se distingue por color y por peso, no solo por color. */
   .privacidad :global(a) { color: var(--color-text-link); font-weight: var(--font-weight-medium); text-decoration: none; }
   @media (hover: hover) and (pointer: fine) { .privacidad :global(a:hover) { color: var(--color-action-primary-hover); } }
 </style>

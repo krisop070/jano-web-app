@@ -4,18 +4,11 @@ Objetivo: **más inscripciones**, no solo más contactos. El recorrido completo 
 
 Estas notas son para consultarlas después. No son cambios hechos: cada punto dice su estado.
 
-## 1. Decisión pendiente: texto del botón del paso 2
+## 1. Texto del botón del formulario
 
-Hoy el botón dice **"Reservar mi lugar"**.
+El botón dice **"Pedir mi cupo"** (`ModalInscripcion.astro` y `FormularioContacto.astro`). Reemplaza a "Reservar mi lugar", que prometía una reserva que no existe: según la FAQ, el cupo se confirma al pagar.
 
-- Si la escuela **sí guarda el cupo sin pago** durante un tiempo: dejar "Reservar mi lugar" y decir cuánto tiempo se guarda.
-- Si **no lo guarda**: cambiar a **"Quiero mi lugar"** (primera persona, de acción, igual que "Quiero inscribirme") o "Enviar mis datos". Así no se promete una reserva que no existe.
-
-Por qué importa: si la persona lee "reservar" y después le piden pagar para asegurar el cupo, siente que le cambiaron la promesa y abandona en esa etapa.
-
-Dónde está el texto: `ModalInscripcion.astro` (botón final) y `FormularioContacto.astro` (formulario de desktop).
-
-Estado: **esperando confirmar la política de cupo con la escuela.**
+Estado: **hecho.**
 
 ## 2. Lo que más mueve inscripciones (en orden de impacto)
 
@@ -28,7 +21,7 @@ Estado: **esperando confirmar la política de cupo con la escuela.**
 
 ## 3. Otros pendientes de diseño (de la crítica de la ficha y del paso 2)
 
-- **Estrellas junto a "+2,480 estudiantes":** pueden leerse como una calificación. Sin reseñas reales que las respalden es un riesgo de credibilidad. Decidir si quedan, se reducen o se cambia el ícono.
+- **Estrellas junto a "+800 estudiantes":** pueden leerse como una calificación. Sin reseñas reales que las respalden es un riesgo de credibilidad. Decidir si quedan, se reducen o se cambia el ícono.
 - **Hueco antes del pie en el paso 2** (teléfonos altos, unos 200px): se decidió dejarlo como está. Opciones descartadas por ahora: subir el resumen al cuerpo, o una hoja con alto según el contenido.
 - **Botón en móvil:** la ficha mide unos 720px y el botón queda al final. Una barra fija abajo ("Quiero inscribirme · C$ 850/mes") ayudaría.
 - **Desktop:** la ficha y el formulario tienen alturas distintas. Igualarlas o dejar el formulario fijo al hacer scroll.
@@ -45,4 +38,4 @@ Estado: **esperando confirmar la política de cupo con la escuela.**
 
 ## 5. Nota sobre el PRD
 
-El PRD no está en el repositorio; solo aparece nombrado en comentarios del código (F1, F2, F3 y la "métrica norte"). Si se agrega al repo, revisar estas notas contra él.
+El PRD está en `docs/prd.md`. Pendiente de revisar estas notas contra él.

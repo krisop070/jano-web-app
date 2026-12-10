@@ -9,8 +9,8 @@ import { enlaceWhatsApp } from "../../lib/whatsapp";
 ---
 <div class="dudas" data-dudas>
   <button class="fab" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel-dudas" data-dudas-boton>
-    <span class="sr-only">Preguntas frecuentes</span>
     <Icon nombre="chat-help" tamano="md" class="ico-abrir" />
+    <span class="fab-texto">Dudas<span class="sr-only">: preguntas frecuentes</span></span>
     <Icon nombre="x" tamano="md" class="ico-cerrar" />
   </button>
 
@@ -105,7 +105,8 @@ import { enlaceWhatsApp } from "../../lib/whatsapp";
 
   .fab {
     position: fixed; z-index: 17; inset-inline-end: var(--fab-lado); inset-block-end: var(--fab-abajo);
-    display: grid; place-items: center; inline-size: var(--fab); block-size: var(--fab); padding: 0;
+    display: flex; align-items: center; justify-content: center; gap: var(--space-8); min-inline-size: var(--fab); block-size: var(--fab); padding: 0 var(--space-16);
+    font: inherit; font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium);
     border: 0; border-radius: var(--radius-full); cursor: pointer;
     background: var(--gradient-marca); color: var(--color-text-inverse);
     box-shadow: var(--shadow-raised);
@@ -117,6 +118,9 @@ import { enlaceWhatsApp } from "../../lib/whatsapp";
   .fab :global(.ico-cerrar) { display: none; }
   .fab[aria-expanded="true"] :global(.ico-abrir) { display: none; }
   .fab[aria-expanded="true"] :global(.ico-cerrar) { display: block; }
+  /* Abierto: queda solo la X, redondo. El nombre sigue disponible para lectores de pantalla. */
+  .fab[aria-expanded="true"] { padding: 0; gap: 0; }
+  .fab[aria-expanded="true"] .fab-texto { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (hover: hover) and (pointer: fine) { .fab:hover { box-shadow: var(--shadow-overlay); transform: translateY(-2px); } }
   @media (prefers-reduced-motion: reduce) { .fab { transition: none; } }
 

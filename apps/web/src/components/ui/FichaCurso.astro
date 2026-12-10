@@ -6,6 +6,7 @@ import Icon from "./Icon.astro";
 import CertificadoSvg from "./CertificadoSvg.astro";
 import ResumenCurso from "./ResumenCurso.astro";
 import BannerApertura from "./BannerApertura.astro";
+import AvisoOtroDia from "./AvisoOtroDia.astro";
 import FondoBotanico from "./FondoBotanico.astro";
 import {
   curso, incluye, horarioConvocatoria, etiquetaHorario,
@@ -47,6 +48,7 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
         <dd>{horario}</dd>
       </dl>
     )}
+    <AvisoOtroDia />
     <ResumenCurso ficha parte="detalles" />
   </div>
 
@@ -100,9 +102,9 @@ const horario = abre ? etiquetaHorario(abre).replace(/(\d) ([ap])\. m\./g, "$1\u
   .logistica { display: grid; margin-block-start: calc(var(--space-20) * -1); } /* el horario sube hacia el precio */
   .beneficios { display: grid; gap: var(--space-24); margin-block-start: calc(var(--space-24) * -1); } /* sube un poco hacia la sede */
   .horario { display: grid; gap: var(--space-2); margin: 0; padding-block: var(--space-12); }
-  /* Aire entre el horario y "Cómo llegar". */
+  /* Horario y "Cómo llegar" van juntos: 12px entre los dos. */
   .horario { padding-block-end: var(--space-4); }
-  .horario + :global(.resumen > .fila) { padding-block-start: var(--space-20); }
+  .horario ~ :global(.resumen > .fila) { padding-block-start: var(--space-8); }
   .horario dt { display: flex; align-items: center; gap: var(--space-8); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
   .horario dt :global(.icono) { flex: none; color: var(--color-icon-brand); }
   .horario dd { margin: 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }

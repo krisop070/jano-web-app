@@ -3,31 +3,31 @@
 // Solo se marca como hecho lo que el sitio sabe (datos enviados); el resto es "en curso" o pendiente, nunca "confirmado".
 // Estado por icono, texto y aria-current: no depende solo del color.
 import Icon from "./Icon.astro";
-import { convocatoria, horarioConvocatoria } from "../../content/curso";
+import EtiquetaEstado from "./EtiquetaEstado.astro";
+import { convocatoria, horarioConvocatoria, textoPagoInicial } from "../../content/curso";
 
 const abre = horarioConvocatoria();
 type Estado = "hecho" | "actual" | "pendiente";
 const pasos: { titulo: string; detalle: string; estado: Estado }[] = abre
   ? [
       { titulo: "Datos enviados", detalle: "Dejaste tu nombre y tu WhatsApp.", estado: "hecho" },
-      { titulo: "Confirmamos tu cupo", detalle: "Te escribimos por WhatsApp.", estado: "actual" },
-      { titulo: "Pagás la matrícula y el primer mes", detalle: "En efectivo, por transferencia o con tarjeta.", estado: "pendiente" },
-      { titulo: "Tu primera clase", detalle: `${abre.dia} ${convocatoria.fecha}`, estado: "pendiente" },
+      { titulo: "Te escribimos por WhatsApp", detalle: "El mismo día, para coordinar tu pago.", estado: "actual" },
+      { titulo: "Pagás y confirmás tu cupo", detalle: `${textoPagoInicial().replace(" ", "\u00A0")} (matrícula + primer mes).\nEn la sede o por transferencia.`, estado: "pendiente" },
+      { titulo: "Tu primera clase", detalle: `${abre.dia} ${convocatoria.fecha}, ${abre.hora.split(" – ")[0].replaceAll(" ", "\u00A0")}`, estado: "pendiente" },
     ]
   : [
       { titulo: "Datos enviados", detalle: "Dejaste tu nombre y tu WhatsApp.", estado: "hecho" },
       { titulo: "Te avisamos cuando abra el próximo grupo", detalle: "Te escribimos por WhatsApp.", estado: "actual" },
-      { titulo: "Confirmamos tu cupo", detalle: "Cuando elijas tu grupo.", estado: "pendiente" },
+      { titulo: "Pagás y confirmás tu cupo", detalle: "Cuando abra tu grupo.", estado: "pendiente" },
       { titulo: "Tu primera clase", detalle: "Fecha por confirmar.", estado: "pendiente" },
     ];
-const etiqueta: Record<Estado, string> = { hecho: "Hecho", actual: "En curso", pendiente: "Pendiente" };
 ---
 <ol class="pasos" aria-label="Estado de tu inscripción">
   {pasos.map((p) => (
     <li class:list={["paso", p.estado]} aria-current={p.estado === "actual" ? "step" : undefined}>
       <span class="marca" aria-hidden="true">{p.estado === "hecho" ? <Icon nombre="check" tamano="sm" /> : p.estado === "actual" ? <span class="punto"></span> : null}</span>
       <span class="texto">
-        <span class="titulo">{p.titulo}{p.estado !== "pendiente" && <span class="etiqueta">{etiqueta[p.estado]}</span>}{p.estado === "pendiente" && <span class="sr-only"> ({etiqueta.pendiente})</span>}</span>
+        <span class="titulo">{p.titulo}{p.estado === "pendiente" ? <span class="sr-only"> (Pendiente)</span> : <EtiquetaEstado estado={p.estado} />}</span>
         <span class="detalle">{p.detalle}</span>
       </span>
     </li>
@@ -51,8 +51,5 @@ const etiqueta: Record<Estado, string> = { hecho: "Hecho", actual: "En curso", p
   .texto { display: grid; gap: var(--space-2); padding-block-start: var(--space-2); }
   .titulo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); font-size: var(--font-size-label-large); line-height: var(--line-height-label-large); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
   .pendiente .titulo { color: var(--color-text-secondary); }
-  .detalle { font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); color: var(--color-text-secondary); }
-  .etiqueta { padding: 0 var(--space-8); border-radius: var(--radius-full); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-medium); }
-  .hecho .etiqueta { background: var(--color-green-50); color: var(--color-text-success); }
-  .actual .etiqueta { background: var(--color-petrol-50); color: var(--color-petrol-700); }
+  .detalle { white-space: pre-line; text-wrap: pretty; font-size: var(--font-size-label-default); line-height: var(--line-height-label-default); color: var(--color-text-secondary); }
 </style>

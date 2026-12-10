@@ -55,9 +55,13 @@ export const curso = {
   proximoInicio: "Martes 26 de enero",
   // Precios en córdobas y dólares. Con los dos `usd` cargados aparece el selector C$ | USD; vacío = no se muestra.
   matricula: { cs: "C$ 370", usd: "US$ 10" },
-  personas: 2480, // Personas que han pasado por el curso (prueba social).
+  personas: 800, // Personas que han pasado por el curso (prueba social).
   mensualidad: { cs: "C$ 850", usd: "US$ 23" },
 };
+
+// Lo que se paga para confirmar el cupo (matrícula + primer mes): "C$ 1,220". Sale de los dos precios de arriba.
+const monto = (precio: string) => Number(precio.replace(/\D/g, ""));
+export const textoPagoInicial = () => `C$ ${(monto(curso.matricula.cs) + monto(curso.mensualidad.cs)).toLocaleString("en-US")}`;
 
 export interface Horario {
   id: string;
@@ -73,6 +77,10 @@ export const horarios: Horario[] = [
   { id: "jueves", dia: "Jueves", hora: "6:30 p. m. – 8:00 p. m.", franja: "Después del trabajo" },
   { id: "sabado", dia: "Sábados", hora: "2:00 p. m. – 4:00 p. m.", franja: "Fin de semana", nota: "Ideal si trabajás entre semana" },
 ];
+
+// "¿No podés los martes? Te avisamos de otro día", bajo el horario. Oculto: el día depende de la disponibilidad
+// de los instructores (son voluntarios), así que no se ofrece otro. Poné `true` solo si Jano puede abrir otros días.
+export const ofrecerOtroDia = false;
 
 // ── Convocatoria ──
 // Los horarios son fijos, pero en cada convocatoria se abre un solo grupo.
@@ -114,7 +122,7 @@ export const enlaceGoogleCalendar = () => {
     dates: `${local(desde)}/${local(hasta)}`,
     ctz: "America/Managua",
     location: escuela.direccion,
-    details: "Primera clase del curso. Te escribiremos por WhatsApp para confirmar tu cupo.",
+    details: "Primera clase del curso. Tu cupo se confirma al pagar la matrícula y el primer mes.",
   });
   return `https://calendar.google.com/calendar/render?${datos}`;
 };
@@ -142,7 +150,7 @@ export const creemos = {
   imagenAlt: "Grupo conversando en ronda en un aula de Jano", // Foto real pendiente.
 };
 
-// "El curso": cuatro momentos, cada uno con una frase corta y un marco de imagen.
+// "El curso": cómo es una clase en Jano (PRD F1, docs/prd.md). Cinco momentos, cada uno con una frase corta y un marco de imagen.
 // `boceto` es un dibujo provisorio en blanco y negro. Para usar una foto real, agregá `imagen`
 // (import desde src/assets) y `alt`: el boceto se reemplaza solo.
 export interface Momento {
@@ -163,10 +171,10 @@ export const elCurso = {
     { lineas: ["No necesitás experiencia ni formación previa: empezás desde cero."], rotulo: "Sin requisitos", deco: "hoja", boceto: "escritorio", formato: "horizontal",
       imagen: fotoPatio, alt: "Una charla de noche en el patio de Jano: el público sentado bajo las luces escucha al expositor." },
     { lineas: ["Después del trabajo o de un día pesado: un lugar para bajar el ritmo y reconectar con vos."], rotulo: "Una pausa", deco: "aire", boceto: "pausa", formato: "vertical",
-      imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante su público." },
+      imagen: fotoAstronomia, alt: "El público escucha una charla de noche en Jano mientras el expositor muestra las fases de la Luna." },
     { lineas: ["Mientras empieza la clase", "Conversás con quienes están, con un café o algo de la cafetería."], rotulo: "Cuando llegás", deco: "taza", boceto: "cafe", formato: "horizontal",
-      imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante su público." },
-    { lineas: ["Clases presenciales : Te vas con ideas nuevas y algo concreto que te sirve en tu semana."], rotulo: "Un espacio físico", deco: "idea", boceto: "ronda", formato: "vertical",
+      imagen: fotoLectura, alt: "Un grupo sonríe en un aula de Jano, con sus tazas sobre las mesas." },
+    { lineas: ["Clases presenciales: te vas con ideas nuevas y algo concreto que te sirve en tu semana."], rotulo: "Un espacio físico", deco: "idea", boceto: "ronda", formato: "vertical",
       imagen: fotoCurie, alt: "Una expositora presenta «Marie Curie, la búsqueda de la verdad como forma de vida» ante su público." },
     { lineas: ["Compartí ideas, intereses y experiencias", "Conocerás personas afines a temas relacionados con la filosofía y la cultura."], rotulo: "Gente con quien conectar", deco: "gente", boceto: "sede", formato: "horizontal",
       imagen: fotoAbrazo, alt: "Dos personas se abrazan sonriendo durante un encuentro en Jano." },
@@ -176,7 +184,7 @@ export const elCurso = {
 
 export const ademas = {
   antetitulo: "Beneficios para estudiantes",
-  titulo: "Súmate a los clubes y charlas",
+  titulo: "Sumate a los clubes y charlas",
   texto: "Como estudiante, podés participar cuando quieras en charlas y clubes de lectura, ajedrez, astronomía e historia.",
   // Al pasar el cursor (o tocar) cada cuadro se abre y muestra un texto corto a su lado.
   actividades: [
@@ -206,18 +214,10 @@ export const temas = [
   { titulo: "Vivir con sentido", texto: "Llevarás lo aprendido a tu trabajo, tu casa y tu tiempo libre. Es criterio que podés aplicar cuando más lo necesitás.", motivo: "laurel" },
 ] as const;
 
-// Cómo es una clase presencial típica (PRD F1).
-export const dinamica = [
-  { titulo: "Llegás y te recibimos", texto: "Un espacio tranquilo, sin pantallas ni apuros." },
-  { titulo: "Una idea para pensar", texto: "El facilitador presenta un tema con ejemplos de la vida diaria." },
-  { titulo: "Conversamos en ronda", texto: "Cada quien comparte si quiere. No hay respuestas incorrectas." },
-  { titulo: "Te llevás una pregunta", texto: "Algo concreto para observar durante tu semana." },
-];
-
 export const proceso = [
   { icono: "calendar", titulo: "Conocé el curso", texto: "Revisás horario, precio y ubicación, sin compromiso." },
-  { icono: "whatsapp", titulo: "Déjanos tus datos", texto: "Completás un formulario corto o nos escribís por WhatsApp." },
-  { icono: "check", titulo: "Confirmamos tu cupo", texto: "El equipo de Jano te contacta para confirmar tu espacio y la matrícula." },
+  { icono: "whatsapp", titulo: "Dejanos tus datos", texto: "Completás un formulario corto o nos escribís por WhatsApp." },
+  { icono: "clock", titulo: "Pagás y confirmás tu cupo", texto: "Te escribimos el mismo día. Tu cupo queda confirmado al pagar la matrícula y el primer mes." },
   { icono: "map-pin", titulo: "Tu primera clase", texto: "Llegás a la sede en Los Robles y empezás desde cero." },
 ] as const;
 
@@ -225,7 +225,7 @@ export const proceso = [
 export const preguntas: { pregunta: string; respuesta: string; mapas?: boolean }[] = [
   {
     pregunta: "¿Cómo se paga?",
-    respuesta: "Podés pagar en efectivo, por transferencia o con tarjeta de crédito. Tu inscripción queda confirmada cuando pagás la matrícula y el primer mes.",
+    respuesta: "Tu cupo se confirma cuando pagás la matrícula y el primer mes. Podés pagar en la sede, en efectivo o con tarjeta de crédito. Podés transferir, te enviamos la cuenta por WhatsApp.",
   },
   {
     pregunta: "¿Puedo pagar en dólares?",

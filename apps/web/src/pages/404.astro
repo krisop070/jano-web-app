@@ -1,0 +1,71 @@
+---
+// Página "no encontrado": un enlace roto o mal escrito tiene salida al inicio o a WhatsApp.
+// Mismo estilo cálido de la portada: pared arena y el medallón de Jano bifronte con su meandro.
+// Cloudflare la sirve gracias a `not_found_handling: "404-page"` (wrangler.jsonc).
+import Base from "../layouts/Base.astro";
+import Header from "../components/sections/Header.astro";
+import Footer from "../components/sections/Footer.astro";
+import Button from "../components/ui/Button.astro";
+import BotonWhatsapp from "../components/ui/BotonWhatsapp.astro";
+import PlantaViva from "../components/ui/PlantaViva.astro";
+import ModalInscripcion from "../components/ui/ModalInscripcion.astro";
+import bifronte from "../assets/jano-bifronte.png";
+import { meandro } from "../lib/meandro";
+import { enlaceWhatsApp } from "../lib/whatsapp";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const anillo = meandro(34, 236, 204);
+---
+<Base title="Página no encontrada · Jano – Espacio Cultural" noindex>
+  <div class="lienzo">
+    <Header conNavegacion={false} />
+    <main id="contenido" class="perdido">
+      <span class="planta izq" aria-hidden="true"><PlantaViva pieza="olivo" ancho={420} giro={12} prof={0.8} dur={11} sizes="12rem" /></span>
+      <span class="planta der" aria-hidden="true"><PlantaViva pieza="hoja" ancho={420} giro={-10} prof={1.1} dur={13} retraso={3} sizes="12rem" /></span>
+      <div class="container contenido">
+        <div class="medallon" aria-hidden="true">
+          <svg class="anillo" viewBox="0 0 500 500"><path d={anillo} /></svg>
+          <span class="cabeza" style={`--mascara: url(${bifronte.src})`}></span>
+        </div>
+        <p class="eyebrow">Error 404</p>
+        <h1>Por acá <em>no es</em></h1>
+        <p class="lectura">El enlace está mal escrito o la página ya no existe.</p>
+        <div class="botones">
+          <Button href={base} tamano="grande">Volver al inicio</Button>
+          <BotonWhatsapp href={enlaceWhatsApp()}>Escribir por WhatsApp</BotonWhatsapp>
+        </div>
+      </div>
+    </main>
+    <Footer />
+  </div>
+  <ModalInscripcion />
+</Base>
+
+<style>
+  .perdido {
+    position: relative; overflow: hidden; display: grid; align-items: center; min-block-size: 100svh;
+    padding-block: calc(var(--alto-header) + var(--space-48)) var(--space-64);
+    background:
+      radial-gradient(ellipse 60% 70% at 25% 15%, color-mix(in srgb, var(--color-neutral-0) 65%, transparent), transparent 70%),
+      linear-gradient(120deg, var(--color-sand-50), var(--color-sand-100));
+  }
+  .contenido { position: relative; z-index: 1; display: grid; justify-items: center; gap: var(--space-16); text-align: center; }
+  .medallon { position: relative; inline-size: clamp(9rem, 40vw, 13rem); aspect-ratio: 1; margin-block-end: var(--space-16); }
+  .anillo, .cabeza { position: absolute; inset: 0; }
+  .anillo { inline-size: 100%; block-size: 100%; overflow: visible; }
+  .anillo path { fill: none; stroke: var(--color-petrol-700); stroke-width: 4; stroke-linejoin: miter; stroke-linecap: square; opacity: .85; }
+  .cabeza {
+    inset: 10%;
+    background: color-mix(in srgb, var(--color-sand-300) 75%, var(--color-sand-500));
+    -webkit-mask: var(--mascara) center / contain no-repeat; mask: var(--mascara) center / contain no-repeat;
+  }
+  @media (prefers-reduced-motion: no-preference) { .anillo { animation: girar 160s linear infinite; } }
+  @keyframes girar { to { rotate: 360deg; } }
+  .eyebrow, h1, .lectura { margin: 0; }
+  h1 em { color: var(--color-text-brand); }
+  .lectura { max-inline-size: 26rem; text-wrap: balance; }
+  .botones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); margin-block-start: var(--space-16); inline-size: 100%; }
+  .botones :global(> *) { inline-size: min(100%, 17rem); justify-content: center; }
+  .planta { position: absolute; inline-size: clamp(6rem, 18vw, 12rem); pointer-events: none; opacity: .55; }
+  .planta.izq { inset-inline-start: calc(var(--space-24) * -1); inset-block-end: var(--space-24); }
+  .planta.der { inset-inline-end: calc(var(--space-24) * -1); inset-block-start: calc(var(--alto-header) + var(--space-16)); }
+</style>
