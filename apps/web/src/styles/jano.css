@@ -263,4 +263,4 @@ html .boton[data-enviar], html .boton[data-enviar-inline] { transition: opacity 
 @media (prefers-reduced-motion: reduce) { .error-envio { animation: none; } }
 
 /* El título del éxito puede traer un salto de línea ("¡Hola de nuevo!" / "Ya estás en la lista"). */
-[data-exito-titulo] { white-space: pre-line; }
+[data-exito-titulo], [data-exito-texto] { white-space: pre-line; }

@@ -182,9 +182,7 @@ function aplicar() {
   document.documentElement.classList.toggle("inscrito", Boolean(d));
   document.querySelectorAll<HTMLElement>("[data-inscribir]").forEach((b) => {
     b.dataset.textoOriginal ??= b.textContent?.trim() ?? "";
-    b.textContent = d ? (b.closest("[data-barra]") ? "Ver" : TEXTO_VER) : b.dataset.textoOriginal;
-    if (d && b.closest("[data-barra]")) b.setAttribute("aria-label", TEXTO_VER);
-    else b.removeAttribute("aria-label");
+    b.textContent = d ? TEXTO_VER : b.dataset.textoOriginal;
   });
   document.querySelectorAll<HTMLFormElement>("[data-form-inline]").forEach((f) => pintarEnLinea(f, d));
   actualizarWhatsapp(d);
@@ -447,7 +445,7 @@ function textosExito(form: HTMLFormElement, tipo: string, datos: { nombre: strin
     titulo: datos.duplicado ? `¡Hola de nuevo, ${nombre}!\nYa estás en la lista` : `¡Listo, ${nombre}! Datos enviados`,
     texto: datos.duplicado ? "Si todavía no te escribimos, escríbenos por WhatsApp."
       : tipo === "aviso" ? "Te escribiremos por WhatsApp apenas abra el próximo grupo."
-      : "Te escribimos el mismo día por WhatsApp. Tu cupo se confirma cuando pagás.",
+      : "Te escribimos el mismo día por WhatsApp.\nTu cupo se confirma cuando pagás.",
     enlace: `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(tipo === "aviso"
       ? `Hola, soy ${datos.nombre}. Quiero que me avisen cuando abra el próximo grupo.`
       : `Hola, soy ${datos.nombre}. Acabo de dejar mis datos para el horario: ${datos.horario.replace(/\.$/, "")}${datos.codigo ? `. Mi código es ${datos.codigo}` : ""}. Quiero coordinar el pago.`)}`,

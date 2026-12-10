@@ -149,7 +149,7 @@ iPhone y Mac descargan un archivo para su Calendario; Android y computadoras abr
 | Lugar | Antes de enviar | Después de enviar |
 |---|---|---|
 | Botones "Quiero inscribirme" | "Quiero inscribirme" | "Ver mi inscripción" |
-| Barra inferior (móvil) | Curso y datos · "Quiero inscribirme" | "Datos enviados · Te escribimos por WhatsApp." · "Ver" |
+| Barra inferior (móvil) | Curso y datos · "Quiero inscribirme" | "Datos enviados · Te escribimos por WhatsApp." · "Ver mi inscripción" |
 | Formulario de escritorio | Campos | Resumen de éxito |
 | Sección "Cómo funciona" | Sin etiquetas | Pasos 1 y 2 "Hecho" (verde), paso 3 "En curso" (reloj) |
 | Botones de WhatsApp de la página | Mensaje de consulta | Mensaje con nombre, horario y código |
