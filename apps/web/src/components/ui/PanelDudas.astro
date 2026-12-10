@@ -84,12 +84,12 @@ import { enlaceWhatsApp } from "../../lib/whatsapp";
   }
   document.addEventListener("astro:page-load", iniciarDudas);
 
-  // En móvil, el botón aparece cuando ya se recorrió el 80% de la ficha del curso y se queda hasta el final.
+  // En móvil, el botón aparece casi al terminar la ficha del curso (95%) y se queda hasta el final.
   // (En escritorio se ve siempre: ahí la clase "oculto" no hace nada.)
   function mostrarBoton() {
     const ficha = document.querySelector("#horarios article");
     const caja = ficha?.getBoundingClientRect();
-    const llego = !caja || caja.top + caja.height * 0.8 <= window.innerHeight;
+    const llego = !caja || caja.top + caja.height * 0.95 <= window.innerHeight;
     document.querySelector("[data-dudas-boton]")?.classList.toggle("oculto", !llego);
   }
   window.addEventListener("scroll", mostrarBoton, { passive: true });
