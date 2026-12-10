@@ -1,6 +1,6 @@
 ---
 // Botón flotante de preguntas + panel "¿Tenés dudas?" con las preguntas frecuentes y el contacto por WhatsApp.
-// Tarjeta flotante con márgenes laterales, justo encima del botón (móvil y escritorio). No bloquea la página (<dialog>.show).
+// Móvil y tablet: hoja que sube desde abajo y oscurece la página (<dialog>.showModal). Escritorio: tarjeta sobre el botón, sin bloquear (.show).
 // Las preguntas salen de la misma fuente que la sección Confianza (`preguntas` en content/curso.ts).
 import Icon from "./Icon.astro";
 import EnlacesMapas from "./EnlacesMapas.astro";
@@ -27,8 +27,9 @@ import { enlaceWhatsApp } from "../../lib/whatsapp";
     </header>
 
     <div class="lista">
-      {preguntas.map((p) => (
-        <details class="item" name="dudas">
+      <!-- La primera ("¿Cómo se paga?") llega abierta: es la duda más común y muestra que las demás se despliegan. -->
+      {preguntas.map((p, i) => (
+        <details class="item" name="dudas" open={i === 0}>
           <summary>
             <span>{p.pregunta}</span>
             <Icon nombre="plus" tamano="md" class="signo" />
@@ -58,10 +59,11 @@ import { enlaceWhatsApp } from "../../lib/whatsapp";
     const panel = raiz?.querySelector<HTMLDialogElement>("[data-dudas-panel]");
     if (!raiz || !boton || !panel) return;
 
-    // Tarjeta flotante sobre el botón (móvil y escritorio): no bloquea la página ni oscurece el fondo.
     const abrir = () => {
       if (panel.open) return;
-      panel.show();
+      // En pantallas angostas la hoja tapa casi todo: se oscurece el fondo y el foco queda dentro.
+      if (window.matchMedia("(max-width: 1023px)").matches) panel.showModal();
+      else panel.show();
       boton.setAttribute("aria-expanded", "true");
       panel.querySelector<HTMLElement>("#dudas-titulo")?.focus({ preventScroll: true });
     };
@@ -69,6 +71,10 @@ import { enlaceWhatsApp } from "../../lib/whatsapp";
 
     boton.addEventListener("click", () => (panel.open ? cerrar() : abrir()));
     panel.querySelector("[data-dudas-cerrar]")?.addEventListener("click", cerrar);
+    // Tocar el fondo oscuro (fuera de la hoja) la cierra.
+    panel.addEventListener("click", (e) => {
+      if (e.target === panel && e.clientY < panel.getBoundingClientRect().top) cerrar();
+    });
     // Esc cierra desde el botón o desde dentro del panel.
     raiz.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
     panel.addEventListener("close", () => {
@@ -154,7 +160,7 @@ import { enlaceWhatsApp } from "../../lib/whatsapp";
     background: var(--gradient-noche); color: var(--color-text-inverse);
   }
   .cab h2 { margin: 0; font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); color: inherit; }
-  .cab h2:focus { outline: none; }
+  .cab h2:focus, .cab h2:focus-visible { outline: none; box-shadow: none; } /* recibe el foco al abrir, pero no es un control */
   .cab p { margin: var(--space-4) 0 0; font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); white-space: nowrap; color: color-mix(in srgb, var(--color-text-inverse) 82%, transparent); }
   .cerrar {
     position: absolute; inset-block-start: var(--space-12); inset-inline-end: var(--space-12);
@@ -201,6 +207,21 @@ import { enlaceWhatsApp } from "../../lib/whatsapp";
   .pie-titulo { font-size: var(--font-size-label-eyebrow); line-height: var(--line-height-label-eyebrow); font-weight: var(--font-weight-medium); }
   .pie-texto { font-family: var(--font-family-reading); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
   .pie-texto a { color: var(--color-text-link); font-weight: var(--font-weight-medium); text-underline-offset: 3px; }
+
+  /* Móvil y tablet: hoja a todo el ancho, pegada abajo, sobre el fondo oscurecido. Se cierra con la X de arriba. */
+  @media (max-width: 1023px) {
+    .panel {
+      --desde: translateY(100%);
+      inset: auto 0 0 0; inline-size: 100%; max-inline-size: 100%; max-block-size: 85dvh;
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      background: color-mix(in srgb, var(--color-sand-100) 22%, var(--color-surface-card));
+    }
+    .panel::backdrop { background: color-mix(in srgb, var(--color-petrol-800) 45%, transparent); backdrop-filter: blur(4px); }
+    .pie { padding-block-end: max(var(--space-16), env(safe-area-inset-bottom)); }
+    .dudas:has(.panel[open]) .fab { visibility: hidden; }
+    :global(html:has(dialog[data-dudas-panel][open])) { overflow: hidden; }
+  }
+  @media (max-width: 1023px) and (prefers-reduced-motion: reduce) { .panel { --desde: none; } }
 
   /* Tablet y escritorio: la tarjeta respira más y los textos suben un escalón. */
   @media (min-width: 768px) {

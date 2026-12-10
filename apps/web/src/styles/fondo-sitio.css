@@ -45,6 +45,7 @@ footer.footer::after { mix-blend-mode: soft-light; opacity: .45; }
 dialog.modal[data-modal]::after, #beneficios .sala::after, #beneficios .sala .cuadro::after, #beneficios .sala .panel::after,
 dialog.panel[data-dudas-panel]::after, dialog.panel[data-dudas-panel] .cab::after, .header.menu-abierto .nav::after { content: ""; position: absolute; z-index: 5; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' seed='4' stitchTiles='stitch' result='r'/%3E%3CfeDiffuseLighting in='r' surfaceScale='0.9' lighting-color='%23ffffff'%3E%3CfeDistantLight azimuth='235' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23p)'/%3E%3C/svg%3E") repeat; mix-blend-mode: multiply; opacity: .12; }
 dialog.panel[data-dudas-panel] .cab::after, .header.menu-abierto .nav::after { mix-blend-mode: soft-light; opacity: .45; }
+@media (max-width: 1023px) { dialog.panel[data-dudas-panel]::after { opacity: .1; } } /* hoja móvil: misma textura suave que la ventana de inscripción */
 /* Clubes y charlas: la textura va en la pared y en la tarjeta, pero no en las fotos. */
 #beneficios .sala.sala { position: relative; z-index: 21; }
 #beneficios .sala::after { z-index: -1; }
