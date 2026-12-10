@@ -61,7 +61,10 @@ export const curso = {
 
 // Lo que se paga para confirmar el cupo (matrícula + primer mes): "C$ 1,220". Sale de los dos precios de arriba.
 const monto = (precio: string) => Number(precio.replace(/\D/g, ""));
-export const textoPagoInicial = () => `C$ ${(monto(curso.matricula.cs) + monto(curso.mensualidad.cs)).toLocaleString("en-US")}`;
+const suma = (a: string, b: string) => (monto(a) + monto(b)).toLocaleString("en-US");
+export const textoPagoInicial = () => `C$ ${suma(curso.matricula.cs, curso.mensualidad.cs)}`;
+// En dólares ("US$ 33"); vacío si falta alguno de los dos precios.
+export const textoPagoInicialUsd = () => curso.matricula.usd && curso.mensualidad.usd ? `US$ ${suma(curso.matricula.usd, curso.mensualidad.usd)}` : "";
 
 export interface Horario {
   id: string;

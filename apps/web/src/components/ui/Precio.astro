@@ -1,0 +1,8 @@
+---
+// Un precio en córdobas y dólares: se ve el de la moneda elegida (scripts/moneda.ts).
+interface Props { cs: string; usd?: string }
+const { cs, usd } = Astro.props;
+// Que la moneda no quede separada de la cifra al final de una línea.
+const junto = (t: string) => t.replace(" ", " ");
+---
+<span data-cs>{junto(cs)}</span>{usd && <span data-usd hidden>{junto(usd)}</span>}

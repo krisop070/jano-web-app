@@ -145,6 +145,18 @@ Solo borra lo que recuerda el navegador: **no borra nada de la hoja ni avisa a J
 ### Agendar inicio
 iPhone y Mac descargan un archivo para su Calendario; Android y computadoras abren Google Calendar con el evento rellenado. Es solo la primera clase.
 
+## Moneda (C$ | USD)
+El selector de la ficha del curso vale para todo el flujo, y el navegador recuerda la elección.
+
+| Dónde | Córdobas (por defecto) | Dólares |
+|---|---|---|
+| Sobre el botón "Pedir mi cupo" | C$ 850 al mes · matrícula C$ 370 | US$ 23 al mes · matrícula US$ 10 |
+| Paso "Pagás y confirmás tu cupo" | C$ 1,220 | US$ 33 |
+| Resumen de precios | C$ 850 / mes · matrícula C$ 370 | US$ 23 / mes · matrícula US$ 10 |
+| Mensaje de "Coordinar mi pago" | "…Quiero coordinar el pago." | "…Quiero coordinar el pago en dólares." |
+
+La moneda no se guarda en la hoja de Google: llega en el mensaje de WhatsApp. Los montos se cambian en `content/curso.ts`.
+
 ## Cómo cambia el resto del sitio
 | Lugar | Antes de enviar | Después de enviar |
 |---|---|---|

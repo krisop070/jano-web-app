@@ -4,6 +4,7 @@
 // muestra el teléfono registrado con "Corregir" (`telefono`). Un solo diseño para todos lados.
 import Icon from "./Icon.astro";
 import Suite from "./Suite.astro";
+import Precio from "./Precio.astro";
 import { curso, escuela, convocatoria, horarioConvocatoria, etiquetaHorario } from "../../content/curso";
 
 interface Props { telefono?: boolean; etiqueta?: string; ficha?: boolean; parte?: "todo" | "precios" | "detalles" }
@@ -72,11 +73,11 @@ const tieneUsd = Boolean(curso.matricula.usd && curso.mensualidad.usd);
   {conPrecios && !ficha && <div class="fila inversion">
     <div>
       <dt><Icon nombre="wallet" tamano="sm" /> Mensualidad</dt>
-      <dd class="precio principal">{curso.mensualidad.cs}<span class="por"> / mes</span></dd>
+      <dd class="precio principal"><Precio {...curso.mensualidad} /><span class="por"> / mes</span></dd>
     </div>
     <div class="matricula">
       <dt>Matrícula</dt>
-      <dd><span class="monto">{curso.matricula.cs}</span> <span>· pago único</span></dd>
+      <dd><span class="monto"><Precio {...curso.matricula} /></span> <span>· pago único</span></dd>
     </div>
   </div>}
 </dl>
@@ -136,16 +137,5 @@ const tieneUsd = Boolean(curso.matricula.usd && curso.mensualidad.usd);
 </style>
 
 <script>
-  // Cambia la moneda de todas las tarjetas de precio de la página a la vez (la ficha y la del modal).
-  document.addEventListener("click", (e) => {
-    const boton = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-moneda]");
-    if (!boton) return;
-    const moneda = boton.dataset.moneda;
-    document.querySelectorAll("[data-precios]").forEach((tarjeta) => {
-      tarjeta.classList.add("cambiada");
-      tarjeta.querySelectorAll<HTMLElement>("[data-cs]").forEach((el) => (el.hidden = moneda !== "cs"));
-      tarjeta.querySelectorAll<HTMLElement>("[data-usd]").forEach((el) => (el.hidden = moneda !== "usd"));
-      tarjeta.querySelectorAll<HTMLButtonElement>("[data-moneda]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.moneda === moneda)));
-    });
-  });
+  import "../../scripts/moneda";
 </script>

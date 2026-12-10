@@ -7,6 +7,7 @@ import Suite from "./Suite.astro";
 import SelloExito from "./SelloExito.astro";
 import PasosInscripcion from "./PasosInscripcion.astro";
 import Icon from "./Icon.astro";
+import Precio from "./Precio.astro";
 import CamposContacto from "./CamposContacto.astro";
 import { curso, escuela, formulario, horarioConvocatoria, etiquetaHorario, enlaceGoogleCalendar } from "../../content/curso";
 import { enlaceWhatsApp } from "../../lib/whatsapp";
@@ -29,7 +30,7 @@ const consulta = "Hola, quiero consultar sobre los horarios, la sede y el precio
       </header>
       <input type="hidden" name="horario" value={horario} />
       <CamposContacto prefijo="inline" />
-      {abre && <p class="eco">{abre.dia} · {abre.hora.replace(" – ", " a ")} · {curso.mensualidad.cs} al mes · matrícula {curso.matricula.cs}</p>}
+      {abre && <p class="eco">{abre.dia} · {abre.hora.replace(" – ", " a ")} · <Precio {...curso.mensualidad} /> al mes · matrícula <Precio {...curso.matricula} /></p>}
       <div class="acciones">
         <Button type="submit" tamano="grande" data-enviar-inline>{abre ? "Pedir mi cupo" : "Quiero que me avisen"}</Button>
         <button type="button" class="accion-texto cancelar" data-cancelar hidden>Cancelar</button>

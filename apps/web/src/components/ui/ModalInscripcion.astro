@@ -9,6 +9,7 @@ import deshacer from "../../assets/fondos/deshacer.webp";
 import Button from "./Button.astro";
 import BotonWhatsapp from "./BotonWhatsapp.astro";
 import Icon from "./Icon.astro";
+import Precio from "./Precio.astro";
 import Suite from "./Suite.astro";
 import SelloExito from "./SelloExito.astro";
 import PasosInscripcion from "./PasosInscripcion.astro";
@@ -103,7 +104,7 @@ const tipo = abre ? "convocatoria" : "aviso";
     </div>
 
     <footer class="pie" data-pie>
-      {abre && <p class="eco">{abre.dia} · {abre.hora.replace(" – ", " a ")}<br />{curso.mensualidad.cs} al mes · matrícula {curso.matricula.cs}</p>}
+      {abre && <p class="eco">{abre.dia} · {abre.hora.replace(" – ", " a ")}<br /><Precio {...curso.mensualidad} /> al mes · matrícula <Precio {...curso.matricula} /></p>}
       <Button type="submit" tamano="grande" data-enviar>{abre ? "Pedir mi cupo" : "Quiero que me avisen"}</Button>
       <button type="button" class="cancelar" data-cancelar hidden>Cancelar</button>
       <!-- Acciones de la pantalla de éxito: fijas abajo para que el botón de WhatsApp se vea sin hacer scroll. -->

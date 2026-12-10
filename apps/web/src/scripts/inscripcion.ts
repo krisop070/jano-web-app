@@ -6,6 +6,8 @@
 // - Validación por campo (mensajes en voseo), estado "Enviando…" y error de envío.
 // - Sin servicio configurado (data-endpoint vacío) funciona en modo demostración: simula el envío.
 
+import { leerMoneda } from "./moneda";
+
 const textosError = {
   nombreVacio: "Escribí tu nombre completo.",
   nombreInvalido: "Escribí tu nombre con letras, sin números.", // respaldo: el campo ya no deja escribirlos
@@ -448,7 +450,7 @@ function textosExito(form: HTMLFormElement, tipo: string, datos: { nombre: strin
       : "Te escribimos el mismo día por WhatsApp.\nTu cupo se confirma cuando pagás.",
     enlace: `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(tipo === "aviso"
       ? `Hola, soy ${datos.nombre}. Quiero que me avisen cuando abra el próximo grupo.`
-      : `Hola, soy ${datos.nombre}. Acabo de dejar mis datos para el horario: ${datos.horario.replace(/\.$/, "")}${datos.codigo ? `. Mi código es ${datos.codigo}` : ""}. Quiero coordinar el pago.`)}`,
+      : `Hola, soy ${datos.nombre}. Acabo de dejar mis datos para el horario: ${datos.horario.replace(/\.$/, "")}${datos.codigo ? `. Mi código es ${datos.codigo}` : ""}. Quiero coordinar el pago${leerMoneda() === "usd" ? " en dólares" : ""}.`)}`,
   };
 }
 
@@ -690,6 +692,13 @@ if (!(window as unknown as { __janoInscripcion?: boolean }).__janoInscripcion) {
     const b = t.closest("[data-exito-codigo-caja]")!.querySelector<HTMLElement>("[data-info-codigo]");
     b?.setAttribute("aria-expanded", "false"); b?.focus();
   }, true);
+  // Al cambiar de moneda, los enlaces de WhatsApp ya armados se actualizan ("…el pago en dólares").
+  document.addEventListener("jano:moneda", () => {
+    const d = leer();
+    const form = formModal();
+    actualizarWhatsapp(d);
+    if (d && form) document.querySelectorAll<HTMLAnchorElement>("a[data-exito-whatsapp]").forEach((a) => { a.href = textosExito(form, d.tipo, d).enlace; });
+  });
   document.addEventListener("astro:page-load", aplicar);
   window.addEventListener("storage", aplicar); // otra pestaña
   aplicar();

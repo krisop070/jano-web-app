@@ -4,15 +4,17 @@
 // Estado por icono, texto y aria-current: no depende solo del color.
 import Icon from "./Icon.astro";
 import EtiquetaEstado from "./EtiquetaEstado.astro";
-import { convocatoria, horarioConvocatoria, textoPagoInicial } from "../../content/curso";
+import Precio from "./Precio.astro";
+import { convocatoria, horarioConvocatoria, textoPagoInicial, textoPagoInicialUsd } from "../../content/curso";
 
 const abre = horarioConvocatoria();
 type Estado = "hecho" | "actual" | "pendiente";
-const pasos: { titulo: string; detalle: string; estado: Estado }[] = abre
+// `pago`: el detalle empieza con lo que se paga para confirmar, en la moneda elegida.
+const pasos: { titulo: string; detalle: string; estado: Estado; pago?: boolean }[] = abre
   ? [
       { titulo: "Datos enviados", detalle: "Dejaste tu nombre y tu WhatsApp.", estado: "hecho" },
       { titulo: "Te escribimos por WhatsApp", detalle: "El mismo día, para coordinar tu pago.", estado: "actual" },
-      { titulo: "Pagás y confirmás tu cupo", detalle: `${textoPagoInicial().replace(" ", "\u00A0")} (matrícula + primer mes).\nEn la sede o por transferencia:\nte enviamos la cuenta por WhatsApp.`, estado: "pendiente" },
+      { titulo: "Pagás y confirmás tu cupo", detalle: " (matrícula + primer mes).\nEn la sede o por transferencia:\nte enviamos la cuenta por WhatsApp.", estado: "pendiente", pago: true },
       { titulo: "Tu primera clase", detalle: `${abre.dia} ${convocatoria.fecha}, ${abre.hora.split(" – ")[0].replaceAll(" ", "\u00A0")}`, estado: "pendiente" },
     ]
   : [
@@ -28,7 +30,7 @@ const pasos: { titulo: string; detalle: string; estado: Estado }[] = abre
       <span class="marca" aria-hidden="true">{p.estado === "hecho" ? <Icon nombre="check" tamano="sm" /> : p.estado === "actual" ? <span class="punto"></span> : null}</span>
       <span class="texto">
         <span class="titulo">{p.titulo}{p.estado === "pendiente" ? <span class="sr-only"> (Pendiente)</span> : <EtiquetaEstado estado={p.estado} />}</span>
-        <span class="detalle">{p.detalle}</span>
+        <span class="detalle">{p.pago && <Precio cs={textoPagoInicial()} usd={textoPagoInicialUsd() || undefined} />}{p.detalle}</span>
       </span>
     </li>
   ))}
