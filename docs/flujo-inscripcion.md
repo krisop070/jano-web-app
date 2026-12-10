@@ -101,7 +101,7 @@ De arriba hacia abajo, en móvil:
 4. Seguimiento de 4 pasos y, bajo "Tu primera clase", "Agendar inicio en mi calendario".
 5. Resumen: nombre, teléfono (con "Corregir"), dirección y precios ("C$ 850 / mes" y debajo "Matrícula C$ 370 · pago único").
 6. "¿No vas a poder? Avisanos por WhatsApp".
-7. "Tu inscripción sigue guardada. Para otra persona necesitás otro número de WhatsApp." y "Inscribir a otra persona".
+7. "Inscribir a otra persona".
 
 Fijo abajo: **"Coordinar mi pago"** (botón principal, abre WhatsApp).
 
@@ -120,9 +120,9 @@ Mensaje que lleva "Coordinar mi pago": *"Hola, soy {nombre}. Acabo de dejar mis 
 El estado se comunica con ícono y etiqueta, no solo con color.
 
 ### 11 · En escritorio
-La ventana usa dos columnas y entra sin desplazarse: **resumen a la izquierda**, confirmación y pasos a la derecha, con "Coordinar mi pago" abajo a la derecha. "Agendar inicio" va bajo "Tu primera clase", y no se muestra la nota del otro número.
+La ventana usa dos columnas y entra sin desplazarse: **resumen a la izquierda**, confirmación y pasos a la derecha, con "Coordinar mi pago" abajo a la derecha. "Agendar inicio" va bajo "Tu primera clase".
 
-El formulario de "Horarios y precio" muestra el éxito en su mismo lugar: los pasos con "Agendar inicio" bajo "Tu primera clase", el resumen en una línea (nombre · teléfono · horario) y "Corregir mis datos". Tampoco muestra la nota del otro número.
+El formulario de "Horarios y precio" muestra el éxito en su mismo lugar: los pasos con "Agendar inicio" bajo "Tu primera clase", el resumen en una línea (nombre · teléfono · horario) y "Corregir mis datos".
 
 ### 8 · Número ya registrado
 Título "¡Hola de nuevo, {nombre}! Ya estás en la lista" y "Si todavía no te escribimos, escríbenos por WhatsApp."

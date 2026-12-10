@@ -97,7 +97,6 @@ const tipo = abre ? "convocatoria" : "aviso";
         <div class="exito-lado">
         <ResumenCurso telefono etiqueta="Resumen de tu inscripción" />
         <p class="nota-otra nota-cancelar">{abre ? "¿No vas a poder?" : "¿Ya no querés el aviso?"} <a href={`https://wa.me/${escuela.whatsapp}`} target="_blank" rel="noopener" data-exito-cancelar>Avisanos por WhatsApp<span class="sr-only"> (se abre en otra pestaña)</span></a></p>
-        <p class="nota-otra nota-guardada">Tu inscripción sigue guardada. Para otra persona necesitás otro número de WhatsApp.</p>
         <button type="button" class="borrar" data-borrar>Inscribir a otra persona</button>
         </div>
       </div>
@@ -255,8 +254,6 @@ const tipo = abre ? "convocatoria" : "aviso";
   .pie-exito { display: none; flex: 1 1 100%; gap: var(--space-12); justify-items: center; }
   /* Alineado con el texto de los pasos (marca de 1.75rem + separación). */
   .agendar-paso { justify-self: center; justify-content: flex-start; inline-size: 100%; max-inline-size: 22rem; padding-inline-start: calc(1.75rem + var(--space-12)); margin-block-start: calc(var(--space-16) * -1); }
-  /* Escritorio: sin la nota del otro número, para no apilar tres textos bajo el resumen. */
-  @media (min-width: 1024px) { .nota-guardada { display: none; } }
   /* Acción secundaria: letra e ícono pequeños; el área táctil sigue en 44px. */
   .agendar.agendar-paso { font-size: var(--font-size-label-small); }
   .agendar-paso :global(.icono) { inline-size: .875rem; block-size: .875rem; }
