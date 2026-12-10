@@ -1,114 +1,194 @@
 # Jano · Flujo de inscripción
 
-Código: `apps/web/src/scripts/inscripcion.ts`, `components/ui/ModalInscripcion.astro` y `FormularioContacto.astro`.
+Qué pasa desde que alguien toca "Quiero inscribirme" hasta que Jano recibe sus datos, y cómo se ve cada estado.
 
-> **Importante:** todavía no hay servicio de envío (`PUBLIC_FORM_ENDPOINT` vacío). El sitio funciona en **modo demostración**:
-> muestra "Datos enviados" pero **Jano no recibe nada**. No publicar a personas reales hasta conectarlo.
+- **Código:** `apps/web/src/scripts/inscripcion.ts`, `components/ui/ModalInscripcion.astro`, `FormularioContacto.astro`, `CamposContacto.astro` y `PasosInscripcion.astro`.
+- **Figma:** [Flujo de inscripción · estados](https://www.figma.com/design/SCzhnXrkHeMSnKuMUpzvt7/?node-id=179-114) (los números de las pantallas son los de este documento).
+
+## Lo que está definido
+| Tema | Decisión |
+|---|---|
+| Qué pide el formulario | Solo nombre completo y número de WhatsApp. |
+| Plazo de respuesta | **El mismo día**, por WhatsApp. |
+| Cuándo queda confirmado el cupo | **Al pagar** la matrícula y el primer mes. Ningún texto puede sugerir que queda confirmado antes. |
+| Cómo se paga | En la sede (efectivo o tarjeta) o por transferencia. No hay fecha límite. |
+| Cuentas bancarias | **No se publican.** Se envían por WhatsApp. |
+| Día del grupo | No se ofrecen otros días: los instructores son voluntarios. |
+| Números de otro país | El formulario solo acepta números de Nicaragua; el resto escribe por WhatsApp. |
+| Inscripciones repetidas | Un WhatsApp se registra una sola vez por convocatoria. |
+| Tono | Voseo, salvo "Escríbenos". |
 
 ## Recorrido
 ```mermaid
 flowchart TD
-  A[Quiero inscribirme] -->|móvil y tablet| B[Modal: nombre y WhatsApp]
+  A[Quiero inscribirme] -->|móvil y tablet| B[Ventana: nombre y WhatsApp]
   A -->|escritorio, 1024 px o más| C[Formulario en Horarios y precio]
   B --> V{¿Datos válidos?}
   C --> V
   V -->|no| E[Error bajo el campo] --> V
   V -->|sí| S[Enviando…]
-  S -->|falla| F[Aviso de error: reintentar o WhatsApp] --> S
-  S -->|llega| R[Resumen: Datos enviados]
-  R --> K[Agendar inicio]
+  S -->|falla o no hay internet| F[Aviso: reintentar o WhatsApp] --> S
+  S -->|número ya registrado| D[Ya estás en la lista]
+  S -->|llega| R[Datos enviados]
   R --> W[Coordinar mi pago por WhatsApp]
+  R --> K[Agendar inicio]
   R --> G[Corregir]
   G -->|Cancelar o sin cambios| R
   G -->|Guardar cambios| S
-  R -->|Inscribir a otra persona| A
+  R -->|Inscribir a otra persona| L[Formulario limpio, 15 s para deshacer]
+  L -->|Deshacer| R
 ```
 
-## Pasos
-1. **Formulario (un solo paso):** nombre completo y WhatsApp. Sobre el botón: día, hora, mensualidad y matrícula. Botón: "Pedir mi cupo". Si la persona cierra el modal sin enviar, al reabrirlo encuentra lo que había escrito (mientras no recargue la página).
-2. **Validación (automática):** el botón está deshabilitado hasta que los dos datos son válidos. Los errores aparecen solos, y se van con un deslizamiento suave (el botón también se enciende y apaga gradualmente). Aparecen al salir del campo, tras 1,5 s sin escribir o enseguida si el dato ya no tiene arreglo. Cada campo admite solo lo suyo (el nombre, letras; el teléfono, números) y el teléfono se separa solo: 8888 8888. Reglas: nombre de 3 letras o más, sin números; 8 dígitos de Nicaragua (empiezan en 2, 5, 7 u 8), con o sin +505. Si el número no es válido, el error ofrece escribir por WhatsApp a quien tiene un número de otro país.
-3. **Resumen:** saludo con el nombre, qué sigue y las acciones.
+## Por dónde se entra
+Todos los botones "Quiero inscribirme" hacen lo mismo, incluido el del encabezado:
 
-## Estados del sitio
-| Lugar | Sin enviar | Datos enviados |
+| Pantalla | Qué pasa |
+|---|---|
+| Móvil y tablet | Se abre una ventana a pantalla completa. |
+| Escritorio (1024 px o más), sin datos enviados | La página baja hasta "Horarios y precio" y el cursor queda en el nombre. |
+| Páginas sin ese formulario (Sobre Jano, 404) | Se abre la ventana. |
+| Cualquier tamaño, con datos ya enviados | El botón dice "Ver mi inscripción" y abre la ventana con el resumen. |
+
+Si la persona cierra la ventana sin enviar, al volver a abrirla encuentra lo que había escrito (mientras no recargue la página).
+
+## El formulario
+Título "Dejanos tus datos". Debajo: "Te escribimos el mismo día. Tu cupo se confirma al pagar." y "No te compromete a pagar." Sobre el botón se repiten día, hora, mensualidad y matrícula.
+
+| Campo | Qué deja escribir | Qué exige |
 |---|---|---|
-| Botones "Quiero inscribirme" (menú, portada, secciones, footer) | "Quiero inscribirme" | "Ver mi inscripción": abre el resumen (también en escritorio) |
-| Barra inferior (móvil) | Curso y datos · "Quiero inscribirme" | "✓ Datos enviados · Te escribimos por WhatsApp." · "Ver" |
-| Formulario de escritorio | Campos | Resumen en el mismo lugar |
-| "Cómo funciona" | Sin etiquetas | Pasos 1 y 2 "Hecho" y paso 3 "En curso" (mismas píldoras que el resumen); hechos: círculo verde con check e hilo verde; en curso: borde petróleo con reloj; pendiente: borde gris |
-| WhatsApp de portada, tarjeta, secciones y formulario | Mensaje de consulta | "Hola, soy {nombre}. Acabo de dejar mis datos para el horario: {horario}. Quiero coordinar el pago." |
-| WhatsApp del footer y panel de preguntas | Mensaje general | Sin cambio |
-| Certificado de muestra | Nombre que se escriba | Se rellena con el nombre enviado |
+| Nombre completo | Letras, espacios, guiones, apóstrofos y puntos | 3 letras o más |
+| Número de WhatsApp (+505 fijo) | Solo números; se separan solos: `8888 8888` | 8 dígitos que empiecen en 2, 5, 7 u 8 |
 
-Todos los botones, incluido el del encabezado, hacen lo mismo: en escritorio y sin datos enviados llevan al formulario de "Horarios y precio"; en móvil y tablet abren el modal. En páginas sin ese formulario (Sobre Jano) abren el modal.
-
-## Pantalla de éxito (modal y formulario de escritorio)
-Lámina "sello" (sello de cera verde con check, aguada y lápiz) + "¡Listo, {nombre}! Datos enviados" (el paso "Tu primera clase" incluye la hora, y el resumen del modal, el nombre completo) + seguimiento de 4 pasos + acciones.
-
-| Paso | Estado | Con convocatoria abierta | Sin convocatoria (aviso) |
+### Estados del formulario
+| # | Estado | Cómo se ve | Botón |
 |---|---|---|---|
-| 1 | Hecho | Datos enviados | Datos enviados |
-| 2 | En curso | Te escribimos por WhatsApp (y explicamos cómo pagar) | Te avisamos cuando abra el próximo grupo |
-| 3 | Pendiente | Pagás y confirmás tu cupo (muestra el total: matrícula + primer mes) | Pagás y confirmás tu cupo |
-| 4 | Pendiente | Tu primera clase (día y fecha de la convocatoria) | Fecha por confirmar |
+| 1 | Vacío | Ejemplos en gris dentro de los campos y ayuda bajo el teléfono: "8 dígitos. Te escribimos a este número." | "Pedir mi cupo", apagado |
+| 2 | Con errores | Rótulo y borde rojos; bajo el campo, un círculo "!" con el mensaje | Apagado |
+| 3 | Válido | Sin errores | Encendido |
+| 4 | Enviando | Igual que el válido | "Enviando…", bloqueado |
+| 5 | Falló el envío | Caja rosada sobre el pie, con enlace a WhatsApp. Lo escrito se conserva | Encendido, para reintentar |
+| 6 | Sin internet | La misma caja, con su propio mensaje | Encendido |
 
-- **Solo es "Hecho" lo que el sitio sabe** (los datos enviados). Nunca se marca "confirmado" ni "pagado": a Jano todavía no le llega el formulario y el sitio no recibe respuesta de nadie. Si en la fase 2 el sistema administrativo registra confirmación y pagos, el seguimiento se alimenta de ahí.
-- Estado por icono, etiqueta ("Hecho", "En curso") y `aria-current="step"`, no solo por color.
-- Acciones: "Coordinar mi pago" (abre WhatsApp) es el botón principal (sin convocatoria dice "Escribir por WhatsApp"; en el modal de escritorio va a la derecha); "Agendar inicio" y "Corregir mis datos" van como texto; "Inscribir a otra persona" queda discreto, precedido de la nota "Tu inscripción sigue guardada. Para otra persona necesitás otro número de WhatsApp." (el botón solo limpia lo que recuerda el navegador; no borra nada de la hoja).
-- Plazo de respuesta: **el mismo día** (confirmado). Se dice bajo el título del formulario, en la pantalla de éxito y en el paso "Te escribimos por WhatsApp".
-- **El cupo se confirma al pagar** la matrícula y el primer mes. Ningún texto debe sugerir que queda confirmado antes.
-- Cómo se paga: en la sede (efectivo o tarjeta) o por transferencia. **Los números de cuenta no se publican**: se envían por WhatsApp. No hay fecha límite de pago.
-- Para darse de baja: "¿No vas a poder? Avisanos por WhatsApp" abre el mensaje ya escrito, con nombre y código. El sitio no cancela nada por sí solo.
+### Cuándo aparecen y se van los errores
+No hace falta tocar el botón. Un error aparece:
+- al salir del campo,
+- tras 1,5 s sin escribir,
+- enseguida, si el dato ya no tiene arreglo (8 dígitos que no forman un teléfono),
+- al presionar Enter.
 
-En el modal, el contenido se desvanece sobre el pie para indicar que hay más abajo.
+Se va apenas el dato es válido, con un deslizamiento suave. Con "reducir movimiento" activado, desaparece sin animación. Los lectores de pantalla anuncian cada error una sola vez.
 
-En móvil (hasta 479 px) la pantalla de éxito del modal sube unos 16 px (el sello trae aire transparente arriba) y los pasos llevan 12 px más de margen arriba y abajo, para que no se peguen al código ni al resumen.
+### Mensajes
+| Situación | Texto | Enlace |
+|---|---|---|
+| Nombre incompleto | Escribí tu nombre completo. | |
+| Teléfono vacío | Escribí tu número de WhatsApp. | |
+| Teléfono inválido | Revisá el número: son 8 dígitos, como 8888 8888. | ¿Es de otro país? Escríbenos |
+| Falló el envío | No pudimos enviar tus datos. Probá de nuevo o mandalos por WhatsApp. | Enviar mis datos por WhatsApp |
+| Sin internet | No tenés conexión a internet. Revisá tu señal y probá de nuevo. | Enviar mis datos por WhatsApp |
+| Al corregir, el número es de otra inscripción | Ese número ya está en otra inscripción. Si es tuyo, escríbenos por WhatsApp y lo resolvemos. | Escribir por WhatsApp |
 
-## Código de inscripción
-La pantalla de éxito muestra "Tu código: J-0001" (chip bajo el texto) y el mensaje de WhatsApp lo incluye ("Mi código es J-0001"). Lo asigna la hoja. Junto al chip hay un tooltip (i) que explica: "mencionalo cuando nos escribas por WhatsApp". Si el servicio no lo devuelve (modo demostración o número ya registrado) no aparece nada, ni chip ni ícono; en el duplicado no se muestra el código para que nadie lo vea escribiendo un número ajeno. Se guarda junto a la inscripción en el navegador, así "Ver mi inscripción" lo vuelve a mostrar.
+El servicio tiene 20 segundos para responder; si no, se muestra "Falló el envío". Los enlaces abren WhatsApp con el mensaje ya escrito (nombre, horario y número), para no perder la inscripción.
 
-## Deshacer "Inscribir a otra persona"
-Al tocar "Inscribir a otra persona" el formulario queda limpio y aparece un **toast** claro (tarjeta blanca): la lámina `deshacer` (aguada y lápiz), "**Formulario limpio**" con la línea "Ya podés inscribir a otra persona." y "Deshacer" como **acción de texto** (color de enlace, sin subrayado ni contorno, como los demás enlaces de acción). Entra con un pequeño ascenso y un **hilo de color de acento** en el borde inferior se va recogiendo durante los 15 s; con `prefers-reduced-motion` solo aparece con un fundido y sin hilo. Deshacer devuelve lo que recordaba el navegador (datos, token y código) y vuelve a la pantalla de éxito. Se cierra solo a los 15 s o apenas la persona empieza a escribir otra inscripción.
+## Después de enviar
 
-**Posición:** nunca tapa la acción principal ni el texto del pie.
-- Página: abajo y centrado; en móvil se sube para quedar sobre la barra de inscripción fija.
-- Modal: vive dentro del propio `<dialog>` (si no, quedaría detrás) y se apoya justo encima del pie (horario, precio y botón). La altura se mide al abrirlo, porque cambia con el ancho y el texto.
+### 7 · Datos enviados
+De arriba hacia abajo, en móvil:
 
-No toca la hoja: solo restaura el almacenamiento del navegador. Estilos globales en `styles/jano.css`; la imagen llega por la plantilla `template[data-toast-icono]` del modal.
+1. Sello verde y título "¡Listo, {nombre}! Datos enviados".
+2. "Te escribimos el mismo día por WhatsApp. Tu cupo se confirma cuando pagás."
+3. "Tu código: J-0001", con un ícono (i) que explica: "Es tu número de inscripción. Mencionalo cuando nos escribas por WhatsApp y te damos seguimiento más rápido."
+4. Seguimiento de 4 pasos y, bajo "Tu primera clase", "Agendar inicio en mi calendario".
+5. Resumen: nombre, teléfono (con "Corregir"), dirección y precios ("C$ 850 / mes" y debajo "Matrícula C$ 370 · pago único").
+6. "¿No vas a poder? Avisanos por WhatsApp".
+7. "Tu inscripción sigue guardada. Para otra persona necesitás otro número de WhatsApp." y "Inscribir a otra persona".
 
-## Número ya registrado
-Un mismo WhatsApp se registra una sola vez por convocatoria. Si ya estaba, la pantalla de éxito dice "¡Hola de nuevo, {nombre}! Ya estás registrado" (sin ID; "Corregir" se oculta porque sin token la corrección no se aplicaría: se resuelve por WhatsApp). Si al **corregir** el número nuevo ya es de otra inscripción, aparece un aviso y no se cambia nada.
+Fijo abajo: **"Coordinar mi pago"** (botón principal, abre WhatsApp).
 
-## Si falla el envío
-Sin conexión, el aviso lo dice ("No tenés conexión a internet") en vez del mensaje genérico.
-El aviso incluye un enlace a WhatsApp con el mensaje ya escrito (nombre, horario y número), para no perder la inscripción.
+Mensaje que lleva "Coordinar mi pago": *"Hola, soy {nombre}. Acabo de dejar mis datos para el horario: {horario}. Mi código es J-0001. Quiero coordinar el pago."*
 
-## Corregir
-- Los campos aparecen rellenos; el botón dice "Guardar cambios" y aparece "Cancelar".
-- "Cancelar" descarta y vuelve al resumen. Guardar sin cambios no reenvía.
-- Guardar con cambios **vuelve a enviar**: el servicio futuro debe tratarlo como actualización, no como inscripción nueva.
+### El seguimiento
+| Paso | Estado | Título | Detalle |
+|---|---|---|---|
+| 1 | Hecho (círculo verde con check) | Datos enviados | Dejaste tu nombre y tu WhatsApp. |
+| 2 | En curso (anillo petróleo) | Te escribimos por WhatsApp | El mismo día, para coordinar tu pago. |
+| 3 | Pendiente (círculo gris) | Pagás y confirmás tu cupo | C$ 1,220 (matrícula + primer mes). En la sede o por transferencia: te enviamos la cuenta por WhatsApp. |
+| 4 | Pendiente | Tu primera clase | Día, fecha y hora de la convocatoria |
 
-## Memoria
-- Se guarda en el navegador (`localStorage`, clave `jano:inscripcion`): nombre, WhatsApp, horario, tipo y fecha de inicio. Aparte, `jano:nombre` para el certificado.
-- Vale hasta el final del día en que empieza el curso (hora de Managua) o hasta que cambie la fecha de la convocatoria.
-- Es por dispositivo: en otro teléfono o al borrar datos del navegador, vuelve a "Quiero inscribirme".
-- "Borrar…" limpia solo el navegador; **no avisa a Jano**.
+**Solo es "Hecho" lo que el sitio sabe:** que los datos se enviaron. El sitio no se entera de si ya les respondieron o si pagaron. Cuando exista la app administrativa, el seguimiento podrá alimentarse de ahí.
 
-## Sin convocatoria abierta (tipo "aviso")
-Los botones dicen "Quiero que me avisen", no hay botón de calendario y el mensaje promete avisar cuando abra el próximo grupo.
-El estado se conserva hasta que se publique una convocatoria nueva.
+El estado se comunica con ícono y etiqueta, no solo con color.
 
-## Aviso de otro día (oculto)
-**No se muestra** (`ofrecerOtroDia = false` en `content/curso.ts`): los instructores son voluntarios y el día del grupo depende de su disponibilidad. Si algún día se activa, funciona así:
+### 11 · En escritorio
+La ventana usa dos columnas y entra sin desplazarse: **resumen a la izquierda**, confirmación y pasos a la derecha, con "Coordinar mi pago" abajo a la derecha. "Agendar inicio" va bajo "Tu primera clase", y no se muestra la nota del otro número.
 
-Bajo el horario de la ficha: "¿No podés los martes? Te avisamos de otro día" (`AvisoOtroDia.astro`). Se despliega ahí mismo: elegir día, nombre, WhatsApp y "Avisame".
-- Se envía con `tipo: "aviso"`, el horario elegido y **sin** convocatoria ni token: en la hoja queda como "sin convocatoria" y no bloquea una inscripción posterior con el mismo número.
-- No cambia los botones del sitio ni cuenta como conversión. Se oculta a quien ya envió su inscripción.
+El formulario de "Horarios y precio" muestra el éxito en su mismo lugar: los pasos con "Agendar inicio" bajo "Tu primera clase", el resumen en una línea (nombre · teléfono · horario) y "Corregir mis datos". Tampoco muestra la nota del otro número.
 
-## Agendar inicio
-Un solo botón. iPhone y Mac: archivo `.ics` (Calendario de Apple). Android y computadoras: Google Calendar con el evento rellenado.
-Es solo la primera clase, no la serie semanal.
+### 8 · Número ya registrado
+Título "¡Hola de nuevo, {nombre}! Ya estás en la lista" y "Si todavía no te escribimos, escríbenos por WhatsApp."
 
-## Para conectar el envío
-`POST` JSON a `PUBLIC_FORM_ENDPOINT`: `{ nombre, whatsapp: "+505########", horario, tipo }`. Cualquier respuesta que no sea correcta muestra el aviso de error.
-La conversión de analítica se registra solo la primera vez.
+**No muestra código ni "Corregir"**, a propósito: así nadie puede ver o cambiar una inscripción escribiendo un número ajeno. Se resuelve por WhatsApp.
+
+### 9 · Corregir
+Los campos llegan rellenos y el pie muestra "Cancelar" y "Guardar cambios".
+- "Cancelar" o guardar sin cambios vuelve al resumen sin enviar nada.
+- Guardar con cambios actualiza la misma fila de la hoja; no crea otra.
+
+### 10 · Inscribir a otra persona
+Limpia el formulario y aparece un aviso: "**Formulario limpio** · Ya podés inscribir a otra persona. · **Deshacer**". Dura 15 s, con una línea que se va recogiendo. Se cierra antes si la persona empieza a escribir.
+
+Solo borra lo que recuerda el navegador: **no borra nada de la hoja ni avisa a Jano.**
+
+### Darse de baja
+"¿No vas a poder? Avisanos por WhatsApp" abre un mensaje con nombre y código. El sitio no cancela nada por sí solo.
+
+### Agendar inicio
+iPhone y Mac descargan un archivo para su Calendario; Android y computadoras abren Google Calendar con el evento rellenado. Es solo la primera clase.
+
+## Cómo cambia el resto del sitio
+| Lugar | Antes de enviar | Después de enviar |
+|---|---|---|
+| Botones "Quiero inscribirme" | "Quiero inscribirme" | "Ver mi inscripción" |
+| Barra inferior (móvil) | Curso y datos · "Quiero inscribirme" | "Datos enviados · Te escribimos por WhatsApp." · "Ver" |
+| Formulario de escritorio | Campos | Resumen de éxito |
+| Sección "Cómo funciona" | Sin etiquetas | Pasos 1 y 2 "Hecho" (verde), paso 3 "En curso" (reloj) |
+| Botones de WhatsApp de la página | Mensaje de consulta | Mensaje con nombre, horario y código |
+| WhatsApp del pie y del panel de dudas | Mensaje general | Sin cambio |
+| Certificado de muestra | Nombre que se escriba | El nombre enviado |
+
+El navegador lo recuerda hasta el día en que empieza el curso, o hasta que se publique otra convocatoria. Es por dispositivo: en otro teléfono vuelve a "Quiero inscribirme".
+
+## Sin convocatoria abierta
+Cuando no hay fecha de inicio publicada, el mismo flujo sirve para avisar:
+
+| Elemento | Texto |
+|---|---|
+| Bajada del formulario | Te avisamos apenas abra el próximo grupo. / No te compromete a nada. |
+| Botón | Quiero que me avisen |
+| Éxito | Te escribiremos por WhatsApp apenas abra el próximo grupo. |
+| Pasos | Datos enviados · Te avisamos cuando abra el próximo grupo · Pagás y confirmás tu cupo (cuando abra tu grupo) · Tu primera clase (fecha por confirmar) |
+| Botón principal del éxito | Escribir por WhatsApp (sin botón de calendario) |
+
+## Qué recibe Jano
+Cada envío llega a una hoja de Google y genera un correo de aviso.
+
+| Columna | Quién la llena |
+|---|---|
+| Código, Fecha de registro, Última actualización, Convocatoria, Nombre, WhatsApp, Horario, Tipo | El sitio |
+| Estado (Nuevo, Contactado, Confirmado, Pagó, No continúa), Matrícula pagada, Primer mes pagado, Notas | La persona que atiende |
+
+Protecciones: un campo trampa contra robots y un máximo de 6 envíos cada 10 minutos.
+
+**Qué hacer con cada inscripción:** escribir el mismo día → enviar la cuenta si va a transferir → al recibir el pago, marcar "Matrícula pagada", "Primer mes pagado" y el estado "Pagó".
+
+La dirección del servicio va en `PUBLIC_FORM_ENDPOINT`. Si está vacía, el sitio funciona en modo demostración: muestra el éxito pero **no envía nada**.
+
+## Qué se mide
+Ver `docs/medicion.md`. En resumen: ver precios, tocar "Quiero inscribirme", empezar el formulario, tocar WhatsApp e inscripción enviada (solo la primera vez). **Nunca se envían nombres, teléfonos ni códigos.**
+
+## Oculto: aviso de otro día
+Existe `AvisoOtroDia.astro` ("¿No podés los martes? Te avisamos de otro día"), pero **no se muestra** (`ofrecerOtroDia = false` en `content/curso.ts`).
+
+## Pendiente
+- Preguntas frecuentes que necesitan respuesta de Jano: edad mínima y si se puede entrar con el curso empezado.
+- Antes del lanzamiento oficial: reemplazar los datos de ejemplo de "Sobre Jano" y confirmar horarios, fecha y dirección.

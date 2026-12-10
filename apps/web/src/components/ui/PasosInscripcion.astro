@@ -12,7 +12,7 @@ const pasos: { titulo: string; detalle: string; estado: Estado }[] = abre
   ? [
       { titulo: "Datos enviados", detalle: "Dejaste tu nombre y tu WhatsApp.", estado: "hecho" },
       { titulo: "Te escribimos por WhatsApp", detalle: "El mismo día, para coordinar tu pago.", estado: "actual" },
-      { titulo: "Pagás y confirmás tu cupo", detalle: `${textoPagoInicial().replace(" ", "\u00A0")} (matrícula + primer mes).\nEn la sede o por transferencia.`, estado: "pendiente" },
+      { titulo: "Pagás y confirmás tu cupo", detalle: `${textoPagoInicial().replace(" ", "\u00A0")} (matrícula + primer mes).\nEn la sede o por transferencia:\nte enviamos la cuenta por WhatsApp.`, estado: "pendiente" },
       { titulo: "Tu primera clase", detalle: `${abre.dia} ${convocatoria.fecha}, ${abre.hora.split(" – ")[0].replaceAll(" ", "\u00A0")}`, estado: "pendiente" },
     ]
   : [

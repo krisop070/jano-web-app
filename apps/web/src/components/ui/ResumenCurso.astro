@@ -68,9 +68,16 @@ const tieneUsd = Boolean(curso.matricula.usd && curso.mensualidad.usd);
       <dd><span class="monto" data-cs>{curso.matricula.cs}</span>{tieneUsd && <span class="monto" data-usd hidden>{curso.matricula.usd}</span>} <span>· pago único</span></dd>
     </div>
   </div>}
-  {conPrecios && !ficha && <div class="fila dos inversion">
-    <div><dt>Matrícula (pago único)</dt><dd class="precio">{curso.matricula.cs}</dd></div>
-    <div><dt><Icon nombre="wallet" tamano="sm" /> Mensualidad</dt><dd class="precio principal">{curso.mensualidad.cs}</dd></div>
+  <!-- Éxito: mismo orden que la ficha (mensualidad grande y matrícula debajo), sin busto ni cambio de moneda. -->
+  {conPrecios && !ficha && <div class="fila inversion">
+    <div>
+      <dt><Icon nombre="wallet" tamano="sm" /> Mensualidad</dt>
+      <dd class="precio principal">{curso.mensualidad.cs}<span class="por"> / mes</span></dd>
+    </div>
+    <div class="matricula">
+      <dt>Matrícula</dt>
+      <dd><span class="monto">{curso.matricula.cs}</span> <span>· pago único</span></dd>
+    </div>
   </div>}
 </dl>
 
@@ -80,8 +87,6 @@ const tieneUsd = Boolean(curso.matricula.usd && curso.mensualidad.usd);
   .resumen.caja { padding: var(--space-4) var(--space-16); border-radius: var(--radius-card-inner); background: color-mix(in srgb, var(--color-sand-100) 45%, var(--color-surface-card)); box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
   .fila { display: grid; gap: var(--space-2); padding-block: var(--space-12); }
   .resumen.caja .fila + .fila { border-block-start: 1px solid var(--color-border-subtle); } /* solo en la tarjeta de éxito; la ficha va sin líneas */
-  .fila.dos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); }
-  .fila.dos > div { display: grid; gap: var(--space-2); align-content: start; }
   dt { display: flex; align-items: center; gap: var(--space-8); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); color: var(--color-text-secondary); }
   dt :global(.icono) { flex: none; color: var(--color-icon-brand); }
   dd { margin: 0; font-size: var(--font-size-body-small); line-height: var(--line-height-body-small); font-weight: var(--font-weight-medium); color: var(--color-text-primary); }
@@ -92,13 +97,13 @@ const tieneUsd = Boolean(curso.matricula.usd && curso.mensualidad.usd);
   @media (hover: hover) and (pointer: fine) { .corregir:hover { color: var(--color-action-primary-hover); } }
   .mapas { display: block; margin-block-start: var(--space-4); font-size: var(--font-size-label-small); line-height: var(--line-height-label-small); font-weight: var(--font-weight-regular, 400); color: var(--color-text-secondary); }
   .mapas a { display: inline-block; padding-block: var(--space-12); margin-block: calc(var(--space-12) * -1); color: var(--color-text-link); font-weight: var(--font-weight-medium); text-decoration: none; }
-  .inversion { align-items: end; }
-  /* Precios centrados en su mitad de la fila, con una línea fina entre los dos. */
-  .inversion > div { justify-items: center; text-align: center; }
-  .inversion > div + div { border-inline-start: 1px solid var(--color-border-subtle); }
-  .inversion dt { justify-content: center; }
-  .precio { font-family: var(--font-family-body); font-weight: var(--font-weight-medium); font-size: var(--font-size-heading-h4); line-height: var(--line-height-heading-h4); letter-spacing: -0.01em; }
+  .precio { font-family: var(--font-family-body); letter-spacing: -0.01em; }
   .precio.principal { font-weight: 700; font-size: var(--font-size-heading-h3); line-height: var(--line-height-heading-h3); color: var(--color-action-primary); }
+  .inversion { gap: var(--space-4); }
+  .inversion > div:first-child { display: grid; gap: var(--space-2); }
+  .inversion .por { font-size: var(--font-size-body-small); font-weight: var(--font-weight-regular); color: var(--color-text-secondary); }
+  .inversion .matricula { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-8); }
+  .inversion .matricula dd span:not(.monto) { font-weight: var(--font-weight-regular); color: var(--color-text-secondary); }
   /* Ficha: la mensualidad es la cifra principal; la matrícula, un dato secundario debajo. */
   /* Contenedor crema muy suave, sin borde: ancla visual del precio. */
   .inversion-ficha { position: relative; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-md); background: var(--color-neutral-50); overflow: hidden; isolation: isolate; }

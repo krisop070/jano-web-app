@@ -206,7 +206,7 @@ function pintarEnLinea(form: HTMLFormElement, d: Inscripcion | null) {
   pintarCancelar(exito, form.dataset.whatsapp!, d.tipo, d);
   // Sin token (número ya registrado) no se puede corregir: se resolvería por WhatsApp.
   exito.querySelector<HTMLElement>("[data-corregir-inline]")!.hidden = Boolean(d.duplicado);
-  exito.querySelector<HTMLElement>("[data-exito-resumen]")!.textContent = `${d.nombre} · ${verTelefono(d.whatsapp)} · ${d.horario}`;
+  exito.querySelector<HTMLElement>("[data-exito-resumen]")!.textContent = `${conMayuscula(d.nombre)} · ${verTelefono(d.whatsapp)} · ${d.horario}`;
 }
 
 function rellenar(form: HTMLFormElement, d: Inscripcion) {
@@ -332,7 +332,7 @@ function mostrarExito(form: HTMLFormElement, d: { nombre: string; whatsapp: stri
   const corregirModal = p.exito.querySelector<HTMLElement>("[data-corregir]");
   if (corregirModal) corregirModal.hidden = Boolean(d.duplicado);
   const nombre = p.exito.querySelector<HTMLElement>("[data-exito-nombre]");
-  if (nombre) nombre.textContent = d.nombre;
+  if (nombre) nombre.textContent = conMayuscula(d.nombre);
   const telefono = p.exito.querySelector<HTMLElement>("[data-exito-telefono]");
   if (telefono) telefono.textContent = verTelefono(d.whatsapp);
   p.paso.hidden = true;
@@ -437,13 +437,15 @@ function pintarCancelar(contenedor: HTMLElement, numero: string, tipo: string, d
 
 // Textos de la pantalla de éxito (los usan el modal y el formulario en línea).
 // "+50588888888" -> "+505 8888 8888"
+// Al mostrarlo, el nombre empieza con mayúscula aunque la persona haya escrito "kris".
+const conMayuscula = (t: string) => t.replace(/^\p{L}/u, (l) => l.toLocaleUpperCase("es"));
 const verTelefono = (t: string) => `${t.slice(0, 4)} ${t.slice(4, 8)} ${t.slice(8)}`;
 
 function textosExito(form: HTMLFormElement, tipo: string, datos: { nombre: string; whatsapp: string; horario: string; codigo?: string; duplicado?: boolean }) {
-  const nombre = datos.nombre.split(/\s+/)[0];
+  const nombre = conMayuscula(datos.nombre.split(/\s+/)[0]);
   return {
-    titulo: datos.duplicado ? `¡Hola de nuevo, ${nombre}! Ya estás registrado` : `¡Listo, ${nombre}! Datos enviados`,
-    texto: datos.duplicado ? "Ese número ya estaba en nuestra lista. Te escribimos el mismo día por WhatsApp. Tu cupo se confirma cuando pagás."
+    titulo: datos.duplicado ? `¡Hola de nuevo, ${nombre}!\nYa estás en la lista` : `¡Listo, ${nombre}! Datos enviados`,
+    texto: datos.duplicado ? "Si todavía no te escribimos, escríbenos por WhatsApp."
       : tipo === "aviso" ? "Te escribiremos por WhatsApp apenas abra el próximo grupo."
       : "Te escribimos el mismo día por WhatsApp. Tu cupo se confirma cuando pagás.",
     enlace: `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(tipo === "aviso"

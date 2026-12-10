@@ -90,12 +90,14 @@ const tipo = abre ? "convocatoria" : "aviso";
         </header>
 
         <PasosInscripcion />
+        <!-- El calendario va con el paso "Tu primera clase". -->
+        {abre && <a class="agendar agendar-paso" href={`${base}inicio-del-curso.ics`} download="inicio-curso-jano.ics" data-agendar={enlaceGoogleCalendar()}><Icon nombre="calendar" tamano="sm" /> Agendar inicio en mi calendario</a>}
         </div>
 
         <div class="exito-lado">
         <ResumenCurso telefono etiqueta="Resumen de tu inscripción" />
         <p class="nota-otra nota-cancelar">{abre ? "¿No vas a poder?" : "¿Ya no querés el aviso?"} <a href={`https://wa.me/${escuela.whatsapp}`} target="_blank" rel="noopener" data-exito-cancelar>Avisanos por WhatsApp<span class="sr-only"> (se abre en otra pestaña)</span></a></p>
-        <p class="nota-otra">Tu inscripción sigue guardada. Para otra persona necesitás otro número de WhatsApp.</p>
+        <p class="nota-otra nota-guardada">Tu inscripción sigue guardada. Para otra persona necesitás otro número de WhatsApp.</p>
         <button type="button" class="borrar" data-borrar>Inscribir a otra persona</button>
         </div>
       </div>
@@ -108,7 +110,6 @@ const tipo = abre ? "convocatoria" : "aviso";
       <!-- Acciones de la pantalla de éxito: fijas abajo para que el botón de WhatsApp se vea sin hacer scroll. -->
       <div class="pie-exito">
         <Button href={`https://wa.me/${escuela.whatsapp}`} externo data-exito-whatsapp tamano="grande" class="exito-btn"><Icon nombre="whatsapp" tamano="md" /> {abre ? "Coordinar mi pago" : "Escribir por WhatsApp"}</Button>
-        {abre && <a class="agendar" href={`${base}inicio-del-curso.ics`} download="inicio-curso-jano.ics" data-agendar={enlaceGoogleCalendar()}><Icon nombre="calendar" tamano="sm" /> Agendar inicio en mi calendario</a>}
       </div>
     </footer>
   </form>
@@ -227,8 +228,13 @@ const tipo = abre ? "convocatoria" : "aviso";
     .exito { gap: var(--space-12); padding-block-start: 0; }
     .exito :global(.fila) { padding-block: var(--space-8); }
     /* Todo sube un poco (el sello trae aire transparente arriba) y los pasos respiran: más margen antes y después. */
-    .exito-cab { margin-block-start: calc(var(--space-16) * -1); }
+    .exito-cab { margin-block-start: calc(var(--space-8) * -1); }
     .exito :global(.pasos) { margin-block: var(--space-12); }
+  }
+  /* Móvil: menos aire arriba en el éxito, para que los pasos y el resumen se vean antes. */
+  @media (max-width: 767px) {
+    .asistente[data-estado="exito"] .cab { padding-block: var(--space-8) 0; }
+    .exito :global(.sello-exito) { inline-size: 3rem; }
   }
   @media (min-width: 768px) { .exito :global(.sello-exito) { inline-size: 5.5rem; } .exito .lectura { font-size: var(--font-size-body-default); line-height: var(--line-height-body-default); } }
 
@@ -241,12 +247,19 @@ const tipo = abre ? "convocatoria" : "aviso";
     mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-48)), transparent);
   }
 
-  /* Acciones del éxito, en el pie: agendar (principal) y debajo WhatsApp. */
+  /* Acción del éxito en el pie: WhatsApp. */
   .pie-exito :global(.exito-btn) { inline-size: 100%; }
   .agendar { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); min-block-size: var(--touch-min); font-size: var(--font-size-label-default); font-weight: var(--font-weight-medium); color: var(--color-text-link); text-decoration: none; }
   .agendar :global(.icono) { color: currentColor; }
   @media (hover: hover) and (pointer: fine) { .agendar:hover { color: var(--color-action-primary-hover); } }
   .pie-exito { display: none; flex: 1 1 100%; gap: var(--space-12); justify-items: center; }
+  /* Alineado con el texto de los pasos (marca de 1.75rem + separación). */
+  .agendar-paso { justify-self: center; justify-content: flex-start; inline-size: 100%; max-inline-size: 22rem; padding-inline-start: calc(1.75rem + var(--space-12)); margin-block-start: calc(var(--space-16) * -1); }
+  /* Escritorio: sin la nota del otro número, para no apilar tres textos bajo el resumen. */
+  @media (min-width: 1024px) { .nota-guardada { display: none; } }
+  /* Acción secundaria: letra e ícono pequeños; el área táctil sigue en 44px. */
+  .agendar.agendar-paso { font-size: var(--font-size-label-small); }
+  .agendar-paso :global(.icono) { inline-size: .875rem; block-size: .875rem; }
   .asistente[data-estado="exito"] .pie > :not(.pie-exito) { display: none !important; }
   .asistente[data-estado="exito"] .pie-exito { display: grid; }
     .texto-boton { display: none; }
