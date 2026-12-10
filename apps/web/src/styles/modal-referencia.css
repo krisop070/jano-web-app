@@ -126,8 +126,11 @@
   html .modal[data-modal] .exito .pasos .paso:not(:last-child) { padding-block-end: var(--space-8); }
 }
 
-/* Fondo más claro: blanco cálido, textura apenas visible y el resumen en blanco para que se separe. */
+/* Fondo más claro: blanco cálido, textura de papel suave y el resumen en blanco para que se separe. */
 html .modal[data-modal][data-modal] { background: color-mix(in srgb, var(--color-sand-100) 22%, var(--color-surface-card)) !important; }
 html .modal[data-modal] .cab { background: transparent; }
-html dialog.modal[data-modal][data-modal]::after { opacity: .05; }
+html dialog.modal[data-modal][data-modal]::after { opacity: .1; }
 html .modal[data-modal] .exito .resumen.caja { background: var(--color-surface-card); box-shadow: inset 0 0 0 1px var(--color-border-subtle), var(--shadow-card); }
+
+/* El encabezado del éxito queda por encima de los pasos, para que la explicación del código (tooltip) se lea entera. */
+html .modal[data-modal] .exito .exito-cab { z-index: 2; }
